@@ -1,15 +1,16 @@
 {
-  "required": true,
-  "minVersion": "0.8",
-  "package": "io.max.monumentum.client.mixin",
-  "compatibilityLevel": "JAVA_17",
-  "mixins": [
+  "required":true,
+  "minVersion":"0.8",
+  "package":"io.max.monumentum.client.mixin",
+  "compatibilityLevel":"JAVA_17",
+  "mixins":[
+	"item.BlockItemMixin","item.ThrowablePotionItemMixin"
   ],
-  "client": [
-    "MinecraftClientMixin",
-    "PlayerListHudMixin"
+  "client":[
+	"MinecraftClientMixin",
+	"PlayerListHudMixin"
   ],
-  "injectors": {
-    "defaultRequire": 1
+  "injectors":{
+	"defaultRequire":1
   }
 }
