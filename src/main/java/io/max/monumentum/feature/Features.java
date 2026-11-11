@@ -4,10 +4,10 @@ import static io.max.monumentum.Monumentum.LOGGER;
 
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.feature.features.CrimsonContractSwitchReminderFeature;
+import io.max.monumentum.feature.features.MultiloadHudFeature;
 import io.max.monumentum.feature.features.StrikeChestsHudFeature;
 import io.max.monumentum.hud.MonumentumHud;
 import io.max.monumentum.util.Ticker;
-import io.wispforest.owo.config.ConfigWrapper;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -26,6 +26,7 @@ public final class Features {
     Features all = new Features(hud, ticker);
 
     all.start(() -> new StrikeChestsHudFeature(MonumentumApi.strikes()));
+    all.start(MultiloadHudFeature::new);
     all.start(CrimsonContractSwitchReminderFeature::new);
   }
 

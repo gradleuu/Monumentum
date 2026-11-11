@@ -6,6 +6,7 @@ import io.max.monumentum.Monumentum;
 import io.max.monumentum.hud.screen.HudEditorScreen;
 import io.wispforest.owo.ui.core.Component;
 import io.wispforest.owo.ui.core.Positioning;
+import io.wispforest.owo.ui.core.Surface;
 import io.wispforest.owo.ui.hud.Hud;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -224,7 +225,7 @@ public final class MonumentumHud {
 
     @Override
     public Component buildComponent() {
-      textBox = new HudTextBox(text);
+      textBox = new HudTextBox(text, Surface.BLANK);
       return textBox.root();
     }
 

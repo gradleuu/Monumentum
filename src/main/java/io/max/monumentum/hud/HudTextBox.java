@@ -14,11 +14,11 @@ public final class HudTextBox {
   private final LabelComponent label;
   private final FlowLayout box;
 
-  public HudTextBox(Text text) {
+  public HudTextBox(Text text, Surface surface) {
     label = Components.label(text);
     box = Containers.horizontalFlow(Sizing.content(), Sizing.content());
     box.padding(Insets.of(3));
-    box.surface(Surface.flat(0x80000000));
+    box.surface(surface);
     box.child(label);
   }
 
