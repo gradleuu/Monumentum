@@ -7,6 +7,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 
 public final class MonumentaItemClassifier {
+
     private MonumentaItemClassifier() {
     }
 

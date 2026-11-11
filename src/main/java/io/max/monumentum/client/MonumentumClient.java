@@ -24,13 +24,7 @@ import io.max.monumentum.feature.Features;
 import io.max.monumentum.hud.MonumentumHud;
 import io.max.monumentum.net.ClientChannel;
 import io.max.monumentum.net.MessageRouter;
-import io.max.monumentum.service.AbilityService;
-import io.max.monumentum.service.ClassService;
-import io.max.monumentum.service.EffectService;
-import io.max.monumentum.service.ServerInfoService;
-import io.max.monumentum.service.ShardService;
-import io.max.monumentum.service.StatusService;
-import io.max.monumentum.service.StrikeChestService;
+import io.max.monumentum.service.*;
 import io.max.monumentum.util.Ticker;
 import io.max.monumentum.watcher.LocationWatcher;
 import io.max.monumentum.watcher.TablistWatcher;
@@ -59,6 +53,7 @@ public final class MonumentumClient implements ClientModInitializer {
     MonumentumApi.register(ClassApi.class, ClassService.create(router));
     MonumentumApi.register(AbilityApi.class, AbilityService.create(router));
     MonumentumApi.register(StatusApi.class, StatusService.create(router));
+    EquipmentService.register();
     initShards(MinecraftClient.getInstance(), router);
     initFeatures();
   }

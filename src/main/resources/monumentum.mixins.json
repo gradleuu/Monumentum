@@ -3,9 +3,7 @@
   "minVersion":"0.8",
   "package":"io.max.monumentum.client.mixin",
   "compatibilityLevel":"JAVA_17",
-  "mixins":[
-	"item.BlockItemMixin","item.ThrowablePotionItemMixin"
-  ],
+  "mixins":["item.BlockItemMixin","item.CrossbowItemMultiloadMixin","item.ThrowablePotionItemMixin"],
   "client":[
 	"MinecraftClientMixin",
 	"PlayerListHudMixin"

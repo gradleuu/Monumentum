@@ -23,7 +23,6 @@ public abstract class ThrowablePotionItemMixin {
         && EnchantmentHelper.getLevel(Enchantments.INFINITY, stack) > 0) {
       return;
     }
-
     stack.decrement(amount);
   }
 }
