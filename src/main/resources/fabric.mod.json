@@ -11,7 +11,7 @@
     "repo": "https://github.com/gradleuu/Monumentum"
   },
   "license": "BSD-3-Clause",
-  "icon": "assets/monumentum/icon.png",
+  "icon": "assets/icon.png",
   "accessWidener": "monumentum.accesswidener",
   "environment": "client",
   "entrypoints": {
