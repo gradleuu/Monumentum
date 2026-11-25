@@ -3,6 +3,7 @@ package io.max.monumentum.feature;
 import static io.max.monumentum.Monumentum.LOGGER;
 
 import io.max.monumentum.api.MonumentumApi;
+import io.max.monumentum.feature.features.AbilitiesHudFeature;
 import io.max.monumentum.feature.features.CrimsonContractSwitchReminderFeature;
 import io.max.monumentum.feature.features.MultiloadHudFeature;
 import io.max.monumentum.feature.features.StrikeChestsHudFeature;
@@ -25,9 +26,10 @@ public final class Features {
   public static void startAll(MonumentumHud hud, Ticker ticker) {
     Features all = new Features(hud, ticker);
 
+    all.start(AbilitiesHudFeature::new);
+    all.start(CrimsonContractSwitchReminderFeature::new);
     all.start(() -> new StrikeChestsHudFeature(MonumentumApi.strikes()));
     all.start(MultiloadHudFeature::new);
-    all.start(CrimsonContractSwitchReminderFeature::new);
   }
 
   private void start(Supplier<Feature> createFeature) {

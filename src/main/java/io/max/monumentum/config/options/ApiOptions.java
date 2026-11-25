@@ -1,4 +1,4 @@
-package io.max.monumentum.config;
+package io.max.monumentum.config.options;
 
 import java.util.ArrayList;
 import java.util.List;

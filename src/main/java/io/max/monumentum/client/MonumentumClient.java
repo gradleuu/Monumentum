@@ -15,12 +15,13 @@ import io.max.monumentum.api.shard.ShardApi;
 import io.max.monumentum.api.status.StatusApi;
 import io.max.monumentum.api.strike.StrikeApi;
 import io.max.monumentum.command.ShardCommand;
-import io.max.monumentum.config.ApiOptions;
+import io.max.monumentum.config.options.ApiOptions;
 import io.max.monumentum.data.ApiHost;
 import io.max.monumentum.data.ApiLocation;
 import io.max.monumentum.data.ShardCatalog;
 import io.max.monumentum.data.SourceRegistry;
 import io.max.monumentum.feature.Features;
+import io.max.monumentum.hud.AbilityIcons;
 import io.max.monumentum.hud.MonumentumHud;
 import io.max.monumentum.net.ClientChannel;
 import io.max.monumentum.net.MessageRouter;
@@ -56,6 +57,7 @@ public final class MonumentumClient implements ClientModInitializer {
     EquipmentService.register();
     initShards(MinecraftClient.getInstance(), router);
     initFeatures();
+    AbilityIcons.register();
   }
 
   private static ApiHost createHost(String baseUrlOverride, List<String> shardMirrors) {

@@ -1,7 +1,7 @@
 package io.max.monumentum.feature.features;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.CrimsonContractSwitchReminderOptions;
+import io.max.monumentum.config.options.CrimsonContractSwitchReminderOptions;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.hud.HudMessageSpot;
 import io.max.monumentum.util.Kaleidoscope;

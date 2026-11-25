@@ -6,6 +6,7 @@ import io.max.monumentum.api.strike.StrikeChests;
 import io.max.monumentum.api.strike.event.StrikeChestsChangeCallback;
 import io.max.monumentum.feature.OneLineTextHudFeature;
 import io.max.monumentum.util.font.Glyph;
+import io.wispforest.owo.ui.core.Surface;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -36,5 +37,10 @@ public final class StrikeChestsHudFeature extends OneLineTextHudFeature {
     return Glyph.CHEST
         .get()
         .append(Text.literal(" " + openedCount + "/" + chests.limit()).formatted(Formatting.WHITE));
+  }
+
+  @Override
+  protected Surface surface() {
+    return Surface.VANILLA_TRANSLUCENT;
   }
 }

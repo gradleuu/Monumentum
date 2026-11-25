@@ -1,4 +1,6 @@
-package io.max.monumentum.config;
+package io.max.monumentum.config.options;
+
+import io.max.monumentum.config.HudFeatureOptions;
 
 public class MultiLoadHudOptions extends HudFeatureOptions {
   public MultiLoadHudOptions() {

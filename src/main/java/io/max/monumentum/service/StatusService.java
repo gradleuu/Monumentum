@@ -28,6 +28,12 @@ public final class StatusService implements StatusApi {
           service.status = new PlayerStatus(message.silenceDuration(), System.nanoTime());
           service.sync();
         });
+    router.subscribe(
+        ServerMessage.ClassUpdate.class,
+        message -> {
+          service.status = PlayerStatus.NONE;
+          service.sync();
+        });
     // if the end of a silence was never observed, the timer is what ends it
     ClientTickEvents.END_CLIENT_TICK.register(
         mc -> {
