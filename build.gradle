@@ -10,6 +10,10 @@ base {
     archivesName = project.archives_base_name
 }
 
+loom {
+    accessWidenerPath = file("src/main/resources/monumentum.accesswidener")
+}
+
 repositories {
     maven {
         name = 'Xander Maven'
@@ -36,6 +40,10 @@ repositories {
     maven {
         url = uri('https://jitpack.io')
     }
+    maven {
+        name = 'Modrinth'
+        url = uri('https://api.modrinth.com/maven')
+    }
     mavenCentral()
 }
 
@@ -44,6 +52,9 @@ def owoVersion = libs.versions.owo.get()
 dependencies {
     minecraft("com.mojang:minecraft:${libs.versions.minecraft.get()}")
     mappings("net.fabricmc:yarn:${libs.versions.yarn.mappings.get()}:v2")
+
+    // NBT Tooltip
+    modLocalRuntime("maven.modrinth:G0GDoyVf:XXrJyS5k")
 
     modRuntimeOnly(libs.devauth)
     modImplementation(libs.fabric.loader)

@@ -1,23 +1,18 @@
 package io.max.monumentum.feature.features;
 
-import io.max.monumentum.Monumentum;
-import io.max.monumentum.api.strike.StrikeApi;
+import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.strike.StrikeChests;
 import io.max.monumentum.api.strike.event.StrikeChestsChangeCallback;
-import io.max.monumentum.feature.OneLineTextHudFeature;
+import io.max.monumentum.config.options.StrikeChestsOptions;
+import io.max.monumentum.feature.FeatureInfo;
+import io.max.monumentum.feature.type.OneLineTextGuiFeature;
 import io.max.monumentum.util.font.Glyph;
 import io.wispforest.owo.ui.core.Surface;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-public final class StrikeChestsHudFeature extends OneLineTextHudFeature {
-  private final StrikeApi strikeApi;
-
-  public StrikeChestsHudFeature(StrikeApi strikeApi) {
-    super("strike_chests", () -> Monumentum.CONFIG.get().strikeChests);
-    this.strikeApi = strikeApi;
-  }
-
+@FeatureInfo(id = "strike_chests", options = StrikeChestsOptions.class)
+public final class StrikeChestsHudFeature extends OneLineTextGuiFeature {
   @Override
   protected void listenForChanges() {
     StrikeChestsChangeCallback.EVENT.register((before, after) -> requestRedraw());
@@ -25,12 +20,12 @@ public final class StrikeChestsHudFeature extends OneLineTextHudFeature {
 
   @Override
   protected boolean hasSomethingToShow() {
-    return strikeApi.chests().isKnown();
+    return MonumentumApi.strikes().chests().isKnown();
   }
 
   @Override
   protected Text textToShow() {
-    StrikeChests chests = strikeApi.chests();
+    StrikeChests chests = MonumentumApi.strikes().chests();
     String openedCount =
         chests.count().isPresent() ? String.valueOf(chests.count().getAsInt()) : "??";
 

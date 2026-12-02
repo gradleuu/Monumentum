@@ -18,6 +18,8 @@ public final class LoreHelper {
   private LoreHelper() {}
 
   public static List<String> getLoreLines(NbtCompound root) {
+    if (isSkinned(root)) return readDisplayLore(root);
+
     List<String> plain = readPlainLore(root);
     return plain.isEmpty() ? readDisplayLore(root) : plain;
   }
@@ -83,5 +85,15 @@ public final class LoreHelper {
     if (element.isJsonArray()) {
       for (JsonElement child : element.getAsJsonArray()) flattenElement(child, builder);
     }
+  }
+
+  public static boolean isSkinned(NbtCompound root) {
+    if (!root.contains(DISPLAY, NbtElement.COMPOUND_TYPE)) return false;
+
+    NbtCompound display = root.getCompound(DISPLAY);
+    if (!display.contains(LORE, NbtElement.LIST_TYPE)) return false;
+
+    NbtList lore = display.getList(LORE, NbtElement.STRING_TYPE);
+    return !lore.isEmpty() && lore.getString(0).contains("Vanity skin:");
   }
 }

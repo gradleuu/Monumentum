@@ -1,20 +1,15 @@
-package io.max.monumentum.feature;
+package io.max.monumentum.feature.type;
 
-import io.max.monumentum.config.HudFeatureOptions;
 import io.max.monumentum.hud.HudTextBox;
 import io.wispforest.owo.ui.core.Component;
 import io.wispforest.owo.ui.core.Surface;
 import net.minecraft.text.Text;
 
-import java.util.function.Supplier;
-
-public abstract class OneLineTextHudFeature extends HudFeature {
+public abstract class OneLineTextGuiFeature extends GeneralGuiFeature {
   private HudTextBox textBox;
 
-  protected OneLineTextHudFeature(String name, Supplier<? extends HudFeatureOptions> options) {
-    super(name, options);
-  }
   protected abstract Text textToShow();
+
   protected Surface surface() {
     return Surface.BLANK;
   }

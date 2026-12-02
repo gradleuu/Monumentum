@@ -178,6 +178,7 @@ public final class HudEditorScreen extends Screen {
       dragEndedAt = System.currentTimeMillis();
       dragging = null;
     }
+    movedPositions.forEach(HudWidget::setPosition);
     return super.mouseReleased(mouseX, mouseY, button);
   }
 

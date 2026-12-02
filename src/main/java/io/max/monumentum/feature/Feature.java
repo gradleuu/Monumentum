@@ -6,8 +6,7 @@ import io.max.monumentum.Monumentum;
 import io.max.monumentum.config.FeatureOptions;
 import io.max.monumentum.hud.MonumentumHud;
 import io.max.monumentum.util.Ticker;
-import io.wispforest.owo.config.ConfigWrapper;
-import io.wispforest.owo.config.Option;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -15,42 +14,47 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.util.Identifier;
 
 public abstract class Feature {
-  final String name;
-  private final Identifier id;
+  private final FeatureInfo info =
+      Objects.requireNonNull(
+          getClass().getAnnotation(FeatureInfo.class),
+          () -> getClass().getName() + " needs @FeatureInfo");
+  private final Identifier id = new Identifier(Monumentum.MOD_ID, info.id());
   private MonumentumHud hud;
   private Ticker ticker;
-  private final Supplier<? extends FeatureOptions> options;
   private volatile boolean brokenByError;
-
-  protected Feature(String name, Supplier<? extends FeatureOptions> options) {
-    this.name = name;
-    this.options = options;
-    this.id = new Identifier(Monumentum.MOD_ID, name);
-  }
 
   public final Identifier id() {
     return id;
   }
 
+  private FeatureOptions raw() {
+    return Monumentum.CONFIG.options(info.id(), info.options());
+  }
+
+  @SuppressWarnings("unchecked")
+  protected final <O extends FeatureOptions> O options() {
+    return (O) raw();
+  }
+
   public final boolean isTurnedOn() {
-    return options.get().enabled;
+    return raw().enabled;
   }
 
   public final void setTurnedOn(boolean turnedOn) {
-    Monumentum.CONFIG.edit(() -> options.get().enabled = turnedOn);
+    Monumentum.CONFIG.edit(() -> raw().enabled = turnedOn);
   }
 
   protected final MonumentumHud hud() {
     return hud;
   }
 
-  final void startFeature(MonumentumHud hud, Ticker ticker) {
+  final void start(MonumentumHud hud, Ticker ticker) {
     this.hud = hud;
     this.ticker = ticker;
     try {
       hook();
     } catch (RuntimeException e) {
-      disableBecauseOf("starting", e);
+      disable("starting", e);
     }
   }
 
@@ -67,7 +71,7 @@ public abstract class Feature {
     try {
       code.run();
     } catch (RuntimeException e) {
-      disableBecauseOf(where, e);
+      disable(where, e);
     }
   }
 
@@ -78,7 +82,7 @@ public abstract class Feature {
     try {
       return code.get();
     } catch (RuntimeException e) {
-      disableBecauseOf(where, e);
+      disable(where, e);
       return fallback;
     }
   }
@@ -99,8 +103,9 @@ public abstract class Feature {
         () -> runOrDisableFeature(where, action));
   }
 
-  private void disableBecauseOf(String where, RuntimeException e) {
+  // for hot paths that can't afford a lambda per call
+  protected final void disable(String where, RuntimeException e) {
     brokenByError = true;
-    LOGGER.error("Feature {} broke in {} and is switched off", name, where, e);
+    LOGGER.error("Feature {} broke in {} and is switched off", id, where, e);
   }
 }

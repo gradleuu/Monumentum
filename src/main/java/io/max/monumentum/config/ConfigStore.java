@@ -7,6 +7,7 @@ import static java.nio.file.StandardWatchEventKinds.OVERFLOW;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,6 +16,8 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.WatchEvent;
 import java.nio.file.WatchKey;
 import java.nio.file.WatchService;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class ConfigStore {
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -37,6 +40,14 @@ public final class ConfigStore {
 
   public MonumentumConfig get() {
     return config;
+  }
+
+  private final Map<String, FeatureOptions> options = new ConcurrentHashMap<>();
+
+  public <T extends FeatureOptions> T options(String id, Class<T> type) {
+    return type.cast(
+            options.computeIfAbsent(
+                    id, key -> GSON.fromJson(config.features.getOrDefault(key, new JsonObject()), type)));
   }
 
   public synchronized void edit(Runnable change) {
@@ -66,6 +77,7 @@ public final class ConfigStore {
         throw new JsonParseException("empty file");
       }
       config = loaded;
+      options.clear();
       LOGGER.info("Reloaded {}", file.getFileName());
     } catch (JsonParseException e) {
       LOGGER.warn(
@@ -74,6 +86,7 @@ public final class ConfigStore {
   }
 
   private void write() {
+    options.forEach((id, o) -> config.features.put(id, GSON.toJsonTree(o).getAsJsonObject()));
     String json = GSON.toJson(config);
     try {
       Path temp = file.resolveSibling(file.getFileName() + ".tmp");

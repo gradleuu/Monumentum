@@ -2,51 +2,50 @@ package io.max.monumentum.feature;
 
 import static io.max.monumentum.Monumentum.LOGGER;
 
-import io.max.monumentum.api.MonumentumApi;
-import io.max.monumentum.feature.features.AbilitiesHudFeature;
-import io.max.monumentum.feature.features.CrimsonContractSwitchReminderFeature;
-import io.max.monumentum.feature.features.MultiloadHudFeature;
-import io.max.monumentum.feature.features.StrikeChestsHudFeature;
+import io.max.monumentum.feature.features.*;
 import io.max.monumentum.hud.MonumentumHud;
 import io.max.monumentum.util.Ticker;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import net.minecraft.util.Identifier;
 
 public final class Features {
-  private final MonumentumHud hud;
-  private final Ticker ticker;
-  private final Set<String> usedNames = new HashSet<>();
+  private static final List<Supplier<? extends Feature>> ALL =
+      List.of(
+          AbilitiesHudFeature::new,
+          BoSOverlayFeature::new,
+          CelestialGemUsedOverlayFeature::new,
+          CrimsonContractSwitchReminderFeature::new,
+          InjectorsShulkerOverlayFeature::new,
+          LimeTesseractAnvilCountFeature::new,
+          LoomFirmamentCountFeature::new,
+          LootboxFeature::new,
+          MultiloadHudFeature::new,
+          RarityBackdropFeature::new,
+          StrikeChestsHudFeature::new);
 
-  private Features(MonumentumHud hud, Ticker ticker) {
-    this.hud = hud;
-    this.ticker = ticker;
-  }
+  private Features() {}
 
   public static void startAll(MonumentumHud hud, Ticker ticker) {
-    Features all = new Features(hud, ticker);
-
-    all.start(AbilitiesHudFeature::new);
-    all.start(CrimsonContractSwitchReminderFeature::new);
-    all.start(() -> new StrikeChestsHudFeature(MonumentumApi.strikes()));
-    all.start(MultiloadHudFeature::new);
-  }
-
-  private void start(Supplier<Feature> createFeature) {
-    Feature feature;
-    try {
-      feature = createFeature.get();
-    } catch (RuntimeException | LinkageError e) {
-      LOGGER.error("A feature can't be created", e);
-      return;
-    }
-    try {
-      if (!usedNames.add(feature.name)) {
-        throw new IllegalStateException("the name " + feature.name + " is used twice");
+    Set<Identifier> used = new HashSet<>();
+    for (Supplier<? extends Feature> create : ALL) {
+      Feature feature;
+      try {
+        feature = create.get();
+      } catch (RuntimeException | LinkageError e) {
+        LOGGER.error("Feature can't be created", e);
+        continue;
       }
-      feature.startFeature(hud, ticker);
-    } catch (RuntimeException | LinkageError e) {
-      LOGGER.error("Feature {} can't be started", feature.name, e);
+      try {
+        if (!used.add(feature.id())) {
+          throw new IllegalStateException("the id " + feature.id() + " is used twice");
+        }
+        feature.start(hud, ticker);
+      } catch (RuntimeException | LinkageError e) {
+        LOGGER.error("Feature {} can't be started", feature.id(), e);
+      }
     }
   }
 }

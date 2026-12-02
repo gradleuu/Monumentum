@@ -1,13 +1,12 @@
 package io.max.monumentum.config;
 
-import io.max.monumentum.config.options.*;
+import com.google.gson.JsonObject;
+import io.max.monumentum.config.options.ApiOptions;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class MonumentumConfig {
-    public AbilitiesOptions abilities = new AbilitiesOptions();
     public ApiOptions api = new ApiOptions();
-    public CrimsonContractSwitchReminderOptions crimsonContractSwitchReminder =
-            new CrimsonContractSwitchReminderOptions();
-    public MultiLoadHudOptions multiLoadHudOptions = new MultiLoadHudOptions();
-    public StrikeChestsOptions strikeChests = new StrikeChestsOptions();
     public int messageColour = 0x802C62;
+    public Map<String, JsonObject> features = new LinkedHashMap<>();
 }
