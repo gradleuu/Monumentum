@@ -22,21 +22,22 @@ public final class RarityBackdropFeature extends ItemOverlayFeature {
   @Override
   protected int tint(NbtCompound tag) {
     return switch (MonumentaNbt.getTier(tag)) {
-      case "twisted" -> 0x703663;
+      case "obfuscated" -> 0x703663;
       case "legendary" -> 0xE49B20;
-      case "epic", "epiccharm" -> 0xFFAA00FF;
-      case "artifact" -> 0xFF971607;
-      case "rare", "rarecharm" -> 0xFF2CBAA8;
-      case "key" -> 0xFF00AAAA;
+      case "epic", "epiccharm" -> 0xAA00FF;
+      case "artifact" -> 0x971607;
+      case "relic", "reliccharm" -> 0x00A735;
+      case "rare", "rarecharm" -> 0x2CBAA8;
+      case "key" -> 0x00AAAA;
       case "fish" -> 0x28FACC;
-      case "currency", "event_currency" -> 0xFFEB7114;
+      case "currency", "event_currency" -> 0xEB7114;
       case "unique" -> 0xC8A2C8;
       case "uncommon" -> 0x70BC6D;
-      case "patron" -> 0xFF55FF55;
-      case "common", "1", "2", "3", "4", "5" -> 0xFF444444;
-      case "charm" -> 0xFFFFFF55;
-      case "tier" -> 0xFFCCCCCC;
-      default -> 0xFF444444;
+      case "patron" -> 0x55FF55;
+      case "common", "1", "2", "3", "4", "5" -> 0x444444;
+      case "charm" -> 0xFFFF55;
+      case "tier" -> 0xCCCCCC;
+      default -> 0x444444;
     };
   }
 }

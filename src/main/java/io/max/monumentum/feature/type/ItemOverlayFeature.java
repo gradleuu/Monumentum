@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.client.item.TooltipData;
@@ -50,7 +51,11 @@ public abstract class ItemOverlayFeature extends Feature {
     });
   }
 
-  public record Label(Text text, int x, int y) {}
+  public record Label(Text text, int x, int y, boolean replacesCount) {
+    public Label(Text text, int x, int y) {
+      this(text, x, y, false);
+    }
+  }
 
   private final ItemTarget target =
       Objects.requireNonNull(
@@ -109,13 +114,27 @@ public abstract class ItemOverlayFeature extends Feature {
 
     Label label = label(tag);
     if (label != null) {
-      context.drawText(
-          MinecraftClient.getInstance().textRenderer,
-          label.text(),
-          label.x(),
-          label.y(),
-          0xFFFFFF,
-          true);
+      TextRenderer renderer = MinecraftClient.getInstance().textRenderer;
+      int width = renderer.getWidth(label.text());
+
+      // keep the text inside the slot: shrink it to the space left between its edges (0 and
+      // vanilla's 17)
+      float left = Math.max(label.x(), 0);
+      float available = Math.min(label.x() + width, 17f) - left;
+
+      if (width > 0 && available > 0f) {
+        float scale = Math.min(1f, available / width);
+        MatrixStack matrices = context.getMatrices();
+        matrices.push();
+        try {
+          // shrunk text stays on the slot edge its label is nearer to
+          matrices.translate(left, label.y() > 4 ? label.y() + 8 * (1f - scale) : label.y(), 0f);
+          matrices.scale(scale, scale, 1f);
+          context.drawText(renderer, label.text(), 0, 0, 0xFFFFFF, true);
+        } finally {
+          matrices.pop();
+        }
+      }
     }
   }
 
@@ -154,6 +173,26 @@ public abstract class ItemOverlayFeature extends Feature {
         feature.draw(context, stack, x, y);
       }
     }
+  }
+
+  public static boolean replacesCount(ItemStack stack) {
+    List<ItemOverlayFeature> features = BY_LAYER.get(OverlayLayer.TOP);
+    if (features == null || stack.isEmpty()) {
+      return false;
+    }
+    for (ItemOverlayFeature feature : features) {
+      if (feature.isTurnedOnAndNotBroken() && feature.matches(stack)) {
+        try {
+          Label label = feature.label(Objects.requireNonNullElse(stack.getNbt(), NO_TAG));
+          if (label != null && label.replacesCount()) {
+            return true;
+          }
+        } catch (RuntimeException e) {
+          feature.disable("overlay", e);
+        }
+      }
+    }
+    return false;
   }
 
   private boolean matches(ItemStack stack) {

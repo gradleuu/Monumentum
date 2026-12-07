@@ -25,7 +25,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
-@FeatureInfo(id = "lootbox")
+@FeatureInfo(id = "lootbox_item_overlay")
 @ItemTarget(name = "Box of Endless Echoes")
 public final class LootboxFeature extends ItemOverlayFeature {
   private record Row(@Nullable ItemStack icon, Text text) {

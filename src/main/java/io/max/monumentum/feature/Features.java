@@ -18,13 +18,16 @@ public final class Features {
           BoSOverlayFeature::new,
           CelestialGemUsedOverlayFeature::new,
           CrimsonContractSwitchReminderFeature::new,
+          CZAscensionFeature::new,
+          GuiCountOverlayFeature::new,
           InjectorsShulkerOverlayFeature::new,
           LimeTesseractAnvilCountFeature::new,
           LoomFirmamentCountFeature::new,
           LootboxFeature::new,
           MultiloadHudFeature::new,
           RarityBackdropFeature::new,
-          StrikeChestsHudFeature::new);
+          StrikeChestsHudFeature::new,
+          TreasureScoreBonusOverlayFeature::new);
 
   private Features() {}
 
