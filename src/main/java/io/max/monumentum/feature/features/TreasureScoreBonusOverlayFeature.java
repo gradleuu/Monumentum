@@ -13,10 +13,8 @@ import net.minecraft.text.Text;
 @FeatureInfo(id = "treasure_score_bonus")
 @ItemTarget
 public final class TreasureScoreBonusOverlayFeature extends ItemOverlayFeature {
-  private final Label label = new Label(
-      Text.literal("✦").styled(style -> style.withColor(0xFFD700)),
-      0,
-      0);
+  private final Label label =
+      new Label(Text.literal("✦").styled(style -> style.withColor(0xFFD700)), 0, 0);
 
   @Override
   protected boolean accepts(ItemStack stack, NbtCompound tag) {
