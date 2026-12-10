@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "monumentum-api",
+  "version": "${version}",
+  "name": "Monumentum API",
+  "description": "Provides API for various Monumenta's packets and handles them.",
+  "authors": [
+    "Max Panicle"
+  ],
+  "contact": {
+    "repo": "https://github.com/gradleuu/Monumentum"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": ["library"]
+    }
+  },
+  "license": "BSD-3-Clause",
+  "icon": "assets/monumentum-api/icon.png",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=0.97.3"
+  }
+}

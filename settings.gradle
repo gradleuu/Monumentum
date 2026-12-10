@@ -7,3 +7,6 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
+rootProject.name = 'monumentum'
+include 'monumentum-api', 'monumentum-mod'

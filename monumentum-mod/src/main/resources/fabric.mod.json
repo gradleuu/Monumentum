@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "monumentum",
+  "version": "${version}",
+  "name": "Monumentum",
+  "description": "An unofficial, client-side utility mod for the Monumenta MMORPG server.",
+  "authors": [
+    "Max Panicle"
+  ],
+  "contact": {
+    "repo": "https://github.com/gradleuu/Monumentum"
+  },
+  "entrypoints": {
+    "main": [
+      "io.max.monumentum.Monumentum"
+    ],
+    "client": [
+      "io.max.monumentum.client.MonumentumClient"
+    ]
+  },
+  "mixins": [
+    "monumentum.mixins.json"
+  ],
+  "license": "BSD-3-Clause",
+  "icon": "assets/monumentum/icon.png",
+  "environment": "client",
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=0.97.3",
+    "minecraft": "${minecraft_version}",
+    "monumentum-api": ">=${monumentum_api_version}"
+  }
+}

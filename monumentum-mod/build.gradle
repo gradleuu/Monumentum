@@ -62,13 +62,17 @@ dependencies {
     modImplementation(libs.modmenu)
     modImplementation("io.wispforest:owo-lib:${owoVersion}")
 
+    modImplementation project(path: ':monumentum-api', configuration: 'namedElements')
+    include project(path: ':monumentum-api')
+
     include("io.wispforest:owo-sentinel:${owoVersion}")
 }
 
 def resourceProperties = [
         version: project.version,
         minecraft_version: libs.versions.minecraft.get(),
-        loader_version: libs.versions.fabric.loader.get()
+        loader_version: libs.versions.fabric.loader.get(),
+        monumentum_api_version: project.monumentum_api_version
 ]
 
 tasks.named('processResources') {
