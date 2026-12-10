@@ -8,7 +8,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 
@@ -31,13 +30,6 @@ public final class CZAscensionFeature extends ItemOverlayFeature {
     int ascension = Integer.parseInt(matcher.group(1));
 
     return cache.computeIfAbsent(
-        ascension,
-        value -> {
-          Text count = Text.literal(Integer.toString(value));
-          return new Label(
-              count,
-              17 - MinecraftClient.getInstance().textRenderer.getWidth(count),
-              VANILLA_TEXT_Y);
-        });
+        ascension, value -> Label.count(Text.literal(Integer.toString(value))));
   }
 }

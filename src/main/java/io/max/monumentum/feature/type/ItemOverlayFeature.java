@@ -1,5 +1,6 @@
 package io.max.monumentum.feature.type;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.util.TextMatch;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
@@ -55,7 +57,26 @@ public abstract class ItemOverlayFeature extends Feature {
     public Label(Text text, int x, int y) {
       this(text, x, y, false);
     }
+
+    /**
+     * A label right-aligned to the vanilla item-count position: pinned to the slot's bottom-right
+     * corner, shrinking inward from the 17px slot width as the text gets wider.
+     */
+    public static Label count(Text text) {
+      return count(text, false);
+    }
+
+    /** Same as {@link #count(Text)}, but also replacing the vanilla stack-count text. */
+    public static Label count(Text text, boolean replacesCount) {
+      int width = MinecraftClient.getInstance().textRenderer.getWidth(text);
+      return new Label(text, 17 - width, VANILLA_TEXT_Y, replacesCount);
+    }
   }
+
+  // a sentinel so computeIfAbsent (which never caches null) can still memoize a "no value" result
+  private static final Object NULL_SENTINEL = new Object();
+
+  private final Map<Object, Object> cache = new MapMaker().weakKeys().makeMap();
 
   private final ItemTarget target =
       Objects.requireNonNull(
@@ -72,6 +93,20 @@ public abstract class ItemOverlayFeature extends Feature {
   private final OverlayLayer layer = target.layer();
   private final TextMatch match = target.match();
   private final String[] names = target.name();
+
+  /**
+   * Memoizes {@code compute} under {@code key} for the lifetime of {@code key} (weakly held, so an
+   * entry never outlives the {@link NbtCompound} or other object it's keyed on - usually the
+   * stack's tag). {@code compute} may return {@code null}; that result is cached too, so subclasses
+   * don't need their own sentinel or {@code Optional} wrapper to memoize a "no match" outcome
+   */
+  protected final <K, V> V cached(K key, Supplier<V> compute) {
+    Object cached =
+        cache.computeIfAbsent(key, k -> Objects.requireNonNullElse(compute.get(), NULL_SENTINEL));
+    @SuppressWarnings("unchecked")
+    V value = cached == NULL_SENTINEL ? null : (V) cached;
+    return value;
+  }
 
   protected void onStart() {}
 

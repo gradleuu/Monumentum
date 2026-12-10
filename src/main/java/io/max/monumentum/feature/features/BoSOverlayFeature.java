@@ -1,10 +1,8 @@
 package io.max.monumentum.feature.features;
 
-import com.google.common.collect.MapMaker;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.type.ItemOverlayFeature;
 import io.max.monumentum.feature.type.ItemTarget;
-import java.util.Map;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
@@ -24,16 +22,10 @@ public final class BoSOverlayFeature extends ItemOverlayFeature {
   private static final String TYPE_PREFIX = "Type:";
   private static final String NAME_PREFIX = "Book of Souls - ";
 
-  private final Map<NbtCompound, ItemStack> cache = new MapMaker().weakKeys().makeMap();
-
   @Override
   protected void render(DrawContext context, ItemStack stack, NbtCompound tag) {
-    ItemStack icon = cache.get(tag);
-    if (icon == null) {
-      icon = resolve(stack, tag);
-      cache.put(tag, icon);
-    }
-    if (!icon.isEmpty()) {
+    ItemStack icon = cached(tag, () -> resolve(stack, tag));
+    if (icon != null && !icon.isEmpty()) {
       context.drawItem(icon, -4, -4);
     }
   }

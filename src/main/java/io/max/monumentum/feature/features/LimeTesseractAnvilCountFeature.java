@@ -6,7 +6,6 @@ import io.max.monumentum.feature.type.ItemTarget;
 import io.max.monumentum.util.TextMatch;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -34,11 +33,7 @@ public final class LimeTesseractAnvilCountFeature extends ItemOverlayFeature {
           if (!text.startsWith(PREFIX)) {
             return null;
           }
-          Text count = Text.literal(text.substring(PREFIX.length()));
-          return new Label(
-              count,
-              17 - MinecraftClient.getInstance().textRenderer.getWidth(count),
-              VANILLA_TEXT_Y);
+          return Label.count(Text.literal(text.substring(PREFIX.length())));
         });
   }
 }

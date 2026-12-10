@@ -1,13 +1,9 @@
 package io.max.monumentum.feature.features;
 
-import com.google.common.collect.MapMaker;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.type.ItemOverlayFeature;
 import io.max.monumentum.feature.type.ItemTarget;
 import io.max.monumentum.util.TextMatch;
-import java.util.Map;
-import java.util.Optional;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -40,38 +36,29 @@ import net.minecraft.util.Formatting;
       "minecraft:black_shulker_box"
     })
 public final class LoomFirmamentCountFeature extends ItemOverlayFeature {
-  private final Map<NbtList, Optional<Label>> cache = new MapMaker().weakKeys().makeMap();
-
   @Override
   protected Label label(NbtCompound tag) {
     if (!tag.contains("BlockEntityTag", NbtElement.COMPOUND_TYPE)) {
       return null;
     }
+    return cached(tag, () -> build(tag));
+  }
 
+  private static Label build(NbtCompound tag) {
     NbtList items = tag.getCompound("BlockEntityTag").getList("Items", NbtElement.COMPOUND_TYPE);
 
-    return cache
-        .computeIfAbsent(
-            items,
-            key -> {
-              int count = 0;
-              for (int i = 0; i < key.size(); i++) {
-                ItemStack item = ItemStack.fromNbt(key.getCompound(i));
-                if (item.getItem() instanceof BlockItem) {
-                  count += item.getCount();
-                }
-              }
+    int count = 0;
+    for (int i = 0; i < items.size(); i++) {
+      ItemStack item = ItemStack.fromNbt(items.getCompound(i));
+      if (item.getItem() instanceof BlockItem) {
+        count += item.getCount();
+      }
+    }
 
-              Text text = Text.literal(String.valueOf(count));
-              if (count <= 64) {
-                text = text.copy().formatted(Formatting.RED).formatted(Formatting.BOLD);
-              }
-              return Optional.of(
-                  new Label(
-                      text,
-                      17 - MinecraftClient.getInstance().textRenderer.getWidth(text),
-                      VANILLA_TEXT_Y));
-            })
-        .orElse(null);
+    Text text = Text.literal(String.valueOf(count));
+    if (count <= 64) {
+      text = text.copy().formatted(Formatting.RED).formatted(Formatting.BOLD);
+    }
+    return Label.count(text);
   }
 }

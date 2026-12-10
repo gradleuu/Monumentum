@@ -1,6 +1,5 @@
 package io.max.monumentum.feature.features;
 
-import com.google.common.collect.MapMaker;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.type.ItemOverlayFeature;
 import io.max.monumentum.feature.type.ItemTarget;
@@ -10,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -42,8 +40,6 @@ public final class LootboxFeature extends ItemOverlayFeature {
 
   private static final Summary NONE = new Summary(null, null);
 
-  private final Map<NbtCompound, Summary> cache = new MapMaker().weakKeys().makeMap();
-
   @Override
   protected Label label(NbtCompound tag) {
     return summary(tag).label();
@@ -55,12 +51,7 @@ public final class LootboxFeature extends ItemOverlayFeature {
   }
 
   private Summary summary(NbtCompound tag) {
-    Summary summary = cache.get(tag);
-    if (summary == null) {
-      summary = build(tag);
-      cache.put(tag, summary);
-    }
-    return summary;
+    return cached(tag, () -> build(tag));
   }
 
   private static Summary build(NbtCompound tag) {
@@ -136,13 +127,7 @@ public final class LootboxFeature extends ItemOverlayFeature {
     }
 
     int shares = box.getInt("ShareCount");
-    Label label = null;
-    if (shares > 0) {
-      Text text = Text.literal(String.valueOf(shares));
-      label =
-          new Label(
-              text, 17 - MinecraftClient.getInstance().textRenderer.getWidth(text), VANILLA_TEXT_Y);
-    }
+    Label label = shares > 0 ? Label.count(Text.literal(String.valueOf(shares))) : null;
     return new Summary(label, tooltip);
   }
 
