@@ -1,0 +1,3 @@
+[submodule "Potentia"]
+	path = Potentia
+	url = https://github.com/gradleuu/Potentia.git

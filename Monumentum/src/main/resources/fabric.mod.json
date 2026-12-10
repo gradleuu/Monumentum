@@ -23,6 +23,7 @@
   ],
   "license": "BSD-3-Clause",
   "icon": "assets/monumentum/icon.png",
+  "accessWidener": "monumentum.accesswidener",
   "environment": "client",
   "depends": {
     "fabricloader": ">=${loader_version}",

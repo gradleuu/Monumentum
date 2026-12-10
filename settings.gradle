@@ -10,3 +10,10 @@ pluginManagement {
 
 rootProject.name = 'Monumentum'
 include 'MonumentumApi', 'Monumentum'
+
+// Potentia is a git submodule (gradleuu/Potentia); a clone without --recursive leaves it empty.
+if (file('Potentia/build.gradle').exists()) {
+    include 'Potentia'
+} else {
+    logger.warn("Potentia submodule is not checked out, skipping it. Run: git submodule update --init")
+}

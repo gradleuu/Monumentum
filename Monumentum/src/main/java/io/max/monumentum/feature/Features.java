@@ -14,7 +14,6 @@ import net.minecraft.util.Identifier;
 public final class Features {
   private static final List<Supplier<? extends Feature>> ALL =
       List.of(
-          AbilitiesHudFeature::new,
           BoSOverlayFeature::new,
           CelestialGemUsedOverlayFeature::new,
           CrimsonContractSwitchReminderFeature::new,
