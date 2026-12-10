@@ -62,8 +62,8 @@ dependencies {
     modImplementation(libs.modmenu)
     modImplementation("io.wispforest:owo-lib:${owoVersion}")
 
-    modImplementation project(path: ':monumentum-api', configuration: 'namedElements')
-    include project(path: ':monumentum-api')
+    implementation project(path: ':MonumentumApi', configuration: 'namedElements')
+    include project(path: ':MonumentumApi')
 
     include("io.wispforest:owo-sentinel:${owoVersion}")
 }

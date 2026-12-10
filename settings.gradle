@@ -8,5 +8,5 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'monumentum'
-include 'monumentum-api', 'monumentum-mod'
+rootProject.name = 'Monumentum'
+include 'MonumentumApi', 'Monumentum'

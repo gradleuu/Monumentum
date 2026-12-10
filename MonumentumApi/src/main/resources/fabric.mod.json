@@ -16,7 +16,7 @@
     }
   },
   "license": "BSD-3-Clause",
-  "icon": "assets/monumentum-api/icon.png",
+  "icon": "assets/monumentumapi/icon.png",
   "environment": "*",
   "depends": {
     "fabricloader": ">=${loader_version}",
