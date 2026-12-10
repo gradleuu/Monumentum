@@ -14,7 +14,7 @@ import java.util.Optional;
  *     <p>The list is not every skill of the class. The server only sends abilities that have a
  *     cooldown or charges, plus a few special passive ones.
  * @param name the class name, like {@code "Scout"}, or {@value #UNKNOWN_NAME}
- * @param abilities the abilities, in order of name.
+ * @param abilities the abilities, in the order the server sent them.
  */
 public record ClassInfo(String name, List<AbilityInfo> abilities) {
   public static final String UNKNOWN_NAME = "unknown";

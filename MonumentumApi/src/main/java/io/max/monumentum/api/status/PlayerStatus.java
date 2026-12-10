@@ -15,11 +15,22 @@ public final class PlayerStatus {
 
   public static final PlayerStatus NONE = new PlayerStatus(0, System.nanoTime());
 
+  private final int silenceTicks;
   private final long silenceEndsNanos;
 
   @ApiStatus.Internal
   public PlayerStatus(int silenceTicks, long nowNanos) {
+    this.silenceTicks = Math.max(0, silenceTicks);
     this.silenceEndsNanos = silenceTicks > 0 ? nowNanos + silenceTicks * TICK_NANOS : NONE_NANOS;
+  }
+
+  /**
+   * How long the silence was when the server last told about it, for drawing how much is left.
+   *
+   * @return the ticks, {@code 0} when the player was not silenced
+   */
+  public int initialSilenceTicks() {
+    return silenceTicks;
   }
 
   /**

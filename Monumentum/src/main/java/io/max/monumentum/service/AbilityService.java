@@ -91,6 +91,7 @@ public final class AbilityService implements AbilityApi {
                   s.mode(),
                   s.remainingCooldown(),
                   orZero(s.remainingDuration()),
+                  orZero(s.initialDuration()),
                   pending.atNanos()));
         }
       }
@@ -103,6 +104,7 @@ public final class AbilityService implements AbilityApi {
               u.mode(),
               u.remainingCooldown(),
               orZero(u.remainingDuration()),
+              orZero(u.initialDuration()),
               pending.atNanos()));
     }
   }

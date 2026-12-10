@@ -58,11 +58,7 @@ public final class ClassService implements ClassApi {
     if (named.isEmpty()) {
       return ClassInfo.NONE;
     }
-    List<AbilityInfo> abilities =
-        named.stream()
-            .map(ClassService::toInfo)
-            .sorted(Comparator.comparing(AbilityInfo::name))
-            .toList();
+    List<AbilityInfo> abilities = named.stream().map(ClassService::toInfo).toList();
     return new ClassInfo(className(named), abilities);
   }
 

@@ -25,6 +25,7 @@ public final class Ability {
   private final Optional<String> mode;
   private final long cooldownEndsNanos;
   private final long durationEndsNanos;
+  private final int initialDurationTicks;
 
   @ApiStatus.Internal
   public Ability(
@@ -33,6 +34,7 @@ public final class Ability {
       @Nullable String mode,
       int remainingCooldownTicks,
       int remainingDurationTicks,
+      int initialDurationTicks,
       long nowNanos) {
     this.name = Objects.requireNonNull(name, "name");
     this.charges = charges;
@@ -41,6 +43,7 @@ public final class Ability {
         remainingCooldownTicks > 0 ? nowNanos + remainingCooldownTicks * TICK_NANOS : NONE;
     this.durationEndsNanos =
         remainingDurationTicks > 0 ? nowNanos + remainingDurationTicks * TICK_NANOS : NONE;
+    this.initialDurationTicks = Math.max(0, initialDurationTicks);
   }
 
   /**
@@ -92,6 +95,15 @@ public final class Ability {
    */
   public int remainingDurationTicks() {
     return remaining(durationEndsNanos, System.nanoTime());
+  }
+
+  /**
+   * How long the ability runs in total when activated, as the server said with this update.
+   *
+   * @return the ticks, {@code 0} when the server did not say
+   */
+  public int initialDurationTicks() {
+    return initialDurationTicks;
   }
 
   /**
