@@ -5,6 +5,41 @@
 <p align="justify">
   Monumentum is an <strong>unofficial</strong>, client-side Fabric mod built specifically for the <a href="https://www.playmonumenta.com/">Monumenta Complete-the-Monument MMORPG↗</a> server. It adds features made specifically for that server's gameplay. While feedback and feature suggestions are more than welcome, this project remains a personal tool at its core. It was originally developed solely for my own use before being made publicly available; consequently, development priorities, updates, and overall maintenance are driven *mostly by my own needs.</p>
 <p align="justify">
-If future Monumenta's rules update alters the legality of certain features, it remains your responsibility to disable those features or remove the mod until an update is published. Monumentum is <b>use-at-your-own-risk</b>. Even though its features are designed to stay within Monumenta's rules - some may or not fall into gray areas. Therefore I'm not responsible for any bans resulting from misuse. 
+If future Monumenta's rules update alters the legality of certain features, it remains your responsibility to disable those features or remove the mod until an update is published. Monumentum is <b>use-at-your-own-risk</b>. Even though its features are designed to stay within Monumenta's rules - some may or not fall into gray areas. Therefore, I'm not responsible for any bans resulting from misuse. 
 
 Monumentum is <b>not</b> affiliated with Team Monumenta - Monumentum is only tested and designed to work on their server, Monumenta.</p>
+
+
+> [!WARNING]
+> Monumentum is not compatible with the [UMM's](https://github.com/Njol/UnofficialMonumentaMod) ability HUD and I believe some of its other functionality. For this I've made a mod [Potentia](https://github.com/gradleuu/Potentia/) as an alternative for it, with some of my own tweaks and additional functionality.
+
+### API
+Monumentum exposes most of its data through [MonumentumApi](https://github.com/gradleuu/Monumentum/packages/3458904), a small library mod other mods can depend on. It versions independently of the mod itself (`monumentum_api_version` in `gradle.properties`).
+
+#### Read data
+```java
+ShardApi shards = MonumentumApi.shards();
+StatusApi status = MonumentumApi.status();
+...
+```
+Each accessor throws `IllegalStateException` if Monumentum hasn't started yet, so don't call these during your own mod's init.
+
+#### Including your own data sources
+To have Monumentum pull shard data from your own source, implement `MonumentumEntrypoint` and register it under the `monumentum` entrypoint key:
+
+> [!NOTE]
+> `MonumentumApi` services aren't registered yet inside `configureSources` so don't call them there.
+
+```java
+public class ExampleEntrypoint implements MonumentumEntrypoint {
+    @Override
+    public void configureSources(ApiSources sources) {
+        sources.append(ApF.SHARDS, URI.create("https://example.com/shards.json"));
+    }
+}
+```
+```json
+"entrypoints": {
+    "monumentum": [ "com.example.ExampleEntrypoint" ]
+}
+```
