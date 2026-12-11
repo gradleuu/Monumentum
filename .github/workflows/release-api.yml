@@ -1,0 +1,48 @@
+name: Release API
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    name: Tag MonumentumApi
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create and push tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          VERSION="$(sed -n 's/^monumentum_api_version=//p' gradle.properties | head -n 1 | tr -d '\r')"
+
+          if [[ -z "$VERSION" ]]; then
+            echo "::error::Could not find monumentum_api_version in gradle.properties"
+            exit 1
+          fi
+
+          TAG="api-v${VERSION}"
+
+          if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "${TAG}"; then
+            echo "::error::Tag ${TAG} already exists - bump monumentum_api_version in gradle.properties first"
+            exit 1
+          fi
+
+          git tag "$TAG" "$GITHUB_SHA"
+          git push origin "$TAG"
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        shell: bash
+        run: |
+          curl -s -m 60 "https://jitpack.io/com/github/gradleuu/Monumentum/MonumentumApi/${TAG}/" || true
