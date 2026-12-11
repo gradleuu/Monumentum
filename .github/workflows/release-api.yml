@@ -5,10 +5,11 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 jobs:
   tag:
-    name: Tag MonumentumApi
+    name: Tag and publish MonumentumApi
     runs-on: ubuntu-latest
 
     steps:
@@ -40,7 +41,23 @@ jobs:
 
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Build
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: ./gradlew --no-daemon :MonumentumApi:publishGithubPackagesPublicationToGitHubPackagesRepository
+
+      - name: JitPack build
         env:
           TAG: ${{ steps.tag.outputs.tag }}
         shell: bash
