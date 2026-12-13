@@ -48,11 +48,11 @@ jobs:
         shell: bash
         run: |
           TAG="v${VERSION}"
-          JAR="build/libs/Monumentum-${VERSION}.jar"
+          JAR="Monumentum/build/libs/Monumentum-${VERSION}.jar"
 
           if [[ ! -f "$JAR" ]]; then
             echo "::error::JAR not found: $JAR"
-            ls -lah build/libs
+            ls -lah Monumentum/build/libs
             exit 1
           fi
 
