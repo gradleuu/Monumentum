@@ -57,7 +57,7 @@ public enum Glyph {
   GLYPH_EC26('\uEC26'),
   GLYPH_EC27('\uEC27'),
   GLYPH_EC28('\uEC28'),
-  GLYPH_EC29('\uEC29'),
+  CLOCK('\uEC29'),
 
   GLYPH_EC2A('\uEC2A'),
   GLYPH_EC2B('\uEC2B'),
@@ -70,6 +70,10 @@ public enum Glyph {
   private static final Identifier FONT_ID = new Identifier(Monumentum.MOD_ID, "custom");
   private final char character;
   @Nullable private final TextColor defaultColor;
+
+  public static Identifier customFont() {
+    return FONT_ID;
+  }
 
   Glyph(char character) {
     this(character, (TextColor) null);
