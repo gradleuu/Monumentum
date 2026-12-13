@@ -20,6 +20,7 @@ dependencies {
 
 def resourceProperties = [
         version: project.version,
+        minecraft_version: libs.versions.minecraft.get(),
         loader_version: libs.versions.fabric.loader.get()
 ]
 

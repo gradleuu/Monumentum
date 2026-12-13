@@ -12,8 +12,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jetbrains.annotations.ApiStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class MonumentumApi {
+  public static final String MOD_ID = "monumentum-api";
+  public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
   private static final Map<Class<?>, Object> SERVICES = new ConcurrentHashMap<>();
 
   private MonumentumApi() {}
@@ -26,8 +31,7 @@ public final class MonumentumApi {
         .orElseThrow(
             () ->
                 new IllegalStateException(
-                    type.getSimpleName()
-                        + " is not available (Monumentum's not initialized yet?)"));
+                    type.getSimpleName() + " is not available (too early, or a dedicated server?)"));
   }
 
   public static <T> Optional<T> find(Class<T> type) {
@@ -36,7 +40,7 @@ public final class MonumentumApi {
 
   /**
    * @return the shards service, never {@code null}
-   * @throws IllegalStateException if Monumentum has not started yet
+   * @throws IllegalStateException if MonumentumApi has not finished starting yet
    */
   public static ShardApi shards() {
     return get(ShardApi.class);
@@ -44,7 +48,7 @@ public final class MonumentumApi {
 
   /**
    * @return the strikes service, never {@code null}
-   * @throws IllegalStateException if Monumentum has not started yet
+   * @throws IllegalStateException if MonumentumApi has not finished starting yet
    */
   public static StrikeApi strikes() {
     return get(StrikeApi.class);
@@ -52,7 +56,7 @@ public final class MonumentumApi {
 
   /**
    * @return the server information service, never {@code null}
-   * @throws IllegalStateException if Monumentum has not started yet
+   * @throws IllegalStateException if MonumentumApi has not finished starting yet
    */
   public static ServerInfoApi serverInfo() {
     return get(ServerInfoApi.class);
@@ -60,7 +64,7 @@ public final class MonumentumApi {
 
   /**
    * @return the effect service, never {@code null}
-   * @throws IllegalStateException if Monumentum has not started yet
+   * @throws IllegalStateException if MonumentumApi has not finished starting yet
    */
   public static EffectApi effects() {
     return get(EffectApi.class);
@@ -68,7 +72,7 @@ public final class MonumentumApi {
 
   /**
    * @return the class service, never {@code null}
-   * @throws IllegalStateException if Monumentum has not started yet
+   * @throws IllegalStateException if MonumentumApi has not finished starting yet
    */
   public static ClassApi playerClass() {
     return get(ClassApi.class);
@@ -76,7 +80,7 @@ public final class MonumentumApi {
 
   /**
    * @return the ability service, never {@code null}
-   * @throws IllegalStateException if Monumentum has not started yet
+   * @throws IllegalStateException if MonumentumApi has not finished starting yet
    */
   public static AbilityApi abilities() {
     return get(AbilityApi.class);
@@ -84,7 +88,7 @@ public final class MonumentumApi {
 
   /**
    * @return the status service, never {@code null}
-   * @throws IllegalStateException if Monumentum has not started yet
+   * @throws IllegalStateException if MonumentumApi has not finished starting yet
    */
   public static StatusApi status() {
     return get(StatusApi.class);

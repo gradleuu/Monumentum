@@ -10,6 +10,14 @@
   "contact": {
     "repo": "https://github.com/gradleuu/Monumentum"
   },
+  "entrypoints": {
+    "client": [
+      "io.max.monumentum.api.client.MonumentumApiClient"
+    ]
+  },
+  "mixins": [
+    "monumentumapi.mixins.json"
+  ],
   "custom": {
     "modmenu": {
       "badges": ["library"]
@@ -17,9 +25,10 @@
   },
   "license": "BSD-3-Clause",
   "icon": "assets/monumentumapi/icon.png",
-  "environment": "*",
+  "environment": "client",
   "depends": {
     "fabricloader": ">=${loader_version}",
-    "fabric-api": ">=0.97.3"
+    "fabric-api": ">=0.97.3",
+    "minecraft": "${minecraft_version}"
   }
 }
