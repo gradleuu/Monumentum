@@ -119,7 +119,7 @@ public final class TablistTextUtil {
     while (!stack.isEmpty()) {
       Run run = stack.pop();
       var own = run.text().getStyle().getColor();
-      Integer color = own != null ? own.getRgb() : run.inherited();
+      Integer color = own != null ? Integer.valueOf(own.getRgb()) : run.inherited();
 
       List<Text> siblings = run.text().getSiblings();
       for (int i = siblings.size() - 1; i >= 0; i--) {
