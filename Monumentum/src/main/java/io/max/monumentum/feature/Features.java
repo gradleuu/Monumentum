@@ -2,6 +2,7 @@ package io.max.monumentum.feature;
 
 import static io.max.monumentum.Monumentum.LOGGER;
 
+import io.max.monumentum.feature.features.compass.CompassWaypointFeature;
 import io.max.monumentum.feature.features.*;
 import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsFeature;
 import io.max.monumentum.feature.features.tablist.MonumentumTablistFeature;
@@ -19,6 +20,7 @@ public final class Features {
       List.of(
           BoSOverlayFeature::new,
           CelestialGemUsedOverlayFeature::new,
+          CompassWaypointFeature::new,
           CrimsonContractSwitchReminderFeature::new,
           CZAscensionFeature::new,
           GuiCountOverlayFeature::new,
