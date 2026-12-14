@@ -3,6 +3,7 @@ package io.max.monumentum.feature;
 import static io.max.monumentum.Monumentum.LOGGER;
 
 import io.max.monumentum.feature.features.*;
+import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsFeature;
 import io.max.monumentum.feature.features.tablist.MonumentumTablistFeature;
 import io.max.monumentum.hud.MonumentumHud;
 import io.max.monumentum.util.Ticker;
@@ -21,6 +22,7 @@ public final class Features {
           CZAscensionFeature::new,
           GuiCountOverlayFeature::new,
           InjectorsShulkerOverlayFeature::new,
+          InventoryButtonsFeature::new,
           LimeTesseractAnvilCountFeature::new,
           LoomFirmamentCountFeature::new,
           LootboxFeature::new,
