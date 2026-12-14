@@ -4,9 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 final class TablistLayout {
   private static final int TOP = 10;
+  private static final int FRAME_BORDER = 6;
 
   private final List<TablistBox> boxes;
   private final int columns;
@@ -16,7 +19,8 @@ final class TablistLayout {
 
   private boolean backdropEnabled = false;
   private int backdropColor = 0x80000000;
-  private int backdropPadding = 4;
+  private int backdropPadding = -3;
+  @Nullable private Identifier frame;
 
   private int bgMinX, bgMinY, bgMaxX, bgMaxY;
   private boolean hasBackdropBounds;
@@ -35,13 +39,21 @@ final class TablistLayout {
     this.backdropPadding = Math.max(0, padding);
   }
 
+  void setFrame(@Nullable Identifier frame) {
+    this.frame = frame;
+  }
+
+  private int padding() {
+    return frame == null ? backdropPadding : Math.max(backdropPadding, FRAME_BORDER);
+  }
+
   void addBox(TablistBox box) {
     boxes.add(box);
   }
 
   void calculateLayout() {
     List<TablistBox> active = getActiveBoxes();
-    int top = TOP + backdropPadding;
+    int top = TOP + padding();
 
     int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
     int bottom = top;
@@ -98,13 +110,18 @@ final class TablistLayout {
   }
 
   void render(DrawContext context) {
-    if (backdropEnabled && hasBackdropBounds) {
-      context.fill(
-          Math.max(0, bgMinX - backdropPadding),
-          Math.max(0, bgMinY - backdropPadding),
-          Math.min(screenWidth, bgMaxX + backdropPadding),
-          Math.min(screenHeight, bgMaxY + backdropPadding),
-          backdropColor);
+    if (hasBackdropBounds) {
+      int padding = padding();
+      int left = Math.max(0, bgMinX - padding);
+      int top = Math.max(0, bgMinY - padding);
+      int right = Math.min(screenWidth, bgMaxX + padding);
+      int bottom = Math.min(screenHeight, bgMaxY + padding);
+      if (backdropEnabled) {
+        context.fill(left, top, right, bottom, backdropColor);
+      }
+      if (frame != null) {
+        context.drawGuiTexture(frame, left - FRAME_BORDER / 2, top  - FRAME_BORDER / 2, right - left + FRAME_BORDER, bottom - top + FRAME_BORDER);
+      }
     }
     for (TablistBox box : getActiveBoxes()) {
       box.render(context);

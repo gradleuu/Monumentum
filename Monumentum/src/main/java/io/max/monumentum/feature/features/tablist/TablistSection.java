@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public enum TablistSection {
-  TIMERS("Info", 0xFFFFFFFF, false),
+  TIMERS("Clocks", 0xFFFFFFFF, false),
 
   PATREON_SHRINE("Shrines", 0xFFFFAA00, false) {
     @Override

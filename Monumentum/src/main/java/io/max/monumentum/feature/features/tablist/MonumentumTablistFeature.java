@@ -18,10 +18,13 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.PlayerListHud;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.PlainTextContent;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 @FeatureInfo(id = "monumentum_tablist", options = TablistOptions.class)
 public final class MonumentumTablistFeature extends TablistFeature {
@@ -64,6 +67,7 @@ public final class MonumentumTablistFeature extends TablistFeature {
     TablistLayout layout =
         new TablistLayout(columns, settings.boxSpacing, scaledWidth, scaledHeight);
     layout.setBackdrop(settings.showBackdrop, settings.backdropColor, settings.backdropPadding);
+    layout.setFrame(frameSprite(settings));
 
     for (TablistSection section : TablistSection.values()) {
       if (section == TablistSection.UNKNOWN) {
@@ -212,6 +216,36 @@ public final class MonumentumTablistFeature extends TablistFeature {
       case PLAYERS -> List.of(right);
       default -> columns == 2 ? List.of(right) : IntStream.range(1, right).boxed().toList();
     };
+  }
+
+  @Nullable
+  private static Identifier frameSprite(TablistOptions settings) {
+    String style = settings.frameStyle;
+    if (style == null || style.isBlank() || style.equalsIgnoreCase("none")) {
+      return null;
+    }
+    if (settings.shardBasedFrame) {
+      String shard = MonumentumApi.shards().context().shardId().name();
+      Identifier shardFrame = frameId(shard);
+      if (spriteExists(shardFrame)) {
+        return shardFrame;
+      }
+    }
+    Identifier styleFrame = frameId(style.toLowerCase(Locale.ROOT));
+    return spriteExists(styleFrame) ? styleFrame : null;
+  }
+
+  private static Identifier frameId(String name) {
+    return new Identifier("monumentum", "tablist/frame/" + name);
+  }
+
+  private static boolean spriteExists(Identifier sprite) {
+    return !MinecraftClient.getInstance()
+        .getGuiAtlasManager()
+        .getSprite(sprite)
+        .getContents()
+        .getId()
+        .equals(MissingSprite.getMissingSpriteId());
   }
 
   private static boolean isSneaking() {

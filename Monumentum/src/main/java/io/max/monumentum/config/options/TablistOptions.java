@@ -42,4 +42,8 @@ public class TablistOptions extends FeatureOptions {
   public boolean showCapIndicator = true;
 
   public boolean inheritServerColors = true;
+
+  public String frameStyle = "metal";
+
+  public boolean shardBasedFrame = true;
 }
