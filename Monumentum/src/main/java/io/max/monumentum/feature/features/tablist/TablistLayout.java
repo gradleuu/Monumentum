@@ -1,11 +1,21 @@
 package io.max.monumentum.feature.features.tablist;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 final class TablistLayout {
   private static final int TOP = 10;
@@ -120,12 +130,61 @@ final class TablistLayout {
         context.fill(left, top, right, bottom, backdropColor);
       }
       if (frame != null) {
-        context.drawGuiTexture(frame, left - FRAME_BORDER / 2, top  - FRAME_BORDER / 2, right - left + FRAME_BORDER, bottom - top + FRAME_BORDER);
+        drawFrame(
+            context,
+            left - FRAME_BORDER / 2,
+            top - FRAME_BORDER / 2,
+            right + FRAME_BORDER / 2,
+            bottom + FRAME_BORDER / 2);
       }
     }
     for (TablistBox box : getActiveBoxes()) {
       box.render(context);
     }
+  }
+
+  private void drawFrame(DrawContext context, int x1, int y1, int x2, int y2) {
+    Sprite sprite = MinecraftClient.getInstance().getGuiAtlasManager().getSprite(frame);
+    int texW = sprite.getContents().getWidth();
+    int texH = sprite.getContents().getHeight();
+    int b = FRAME_BORDER;
+
+    int[] xs = {x1, x1 + b, x2 - b, x2};
+    int[] ys = {y1, y1 + b, y2 - b, y2};
+    float[] us = {
+      sprite.getMinU(), u(sprite, (float) b / texW), u(sprite, (float) (texW - b) / texW), sprite.getMaxU()
+    };
+    float[] vs = {
+      sprite.getMinV(), v(sprite, (float) b / texH), v(sprite, (float) (texH - b) / texH), sprite.getMaxV()
+    };
+
+    RenderSystem.setShaderTexture(0, sprite.getAtlasId());
+    RenderSystem.setShader(GameRenderer::getPositionTexProgram);
+    RenderSystem.enableBlend();
+    RenderSystem.defaultBlendFunc();
+    Matrix4f matrix = context.getMatrices().peek().getPositionMatrix();
+    BufferBuilder buffer = Tessellator.getInstance().getBuffer();
+    buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+    for (int row = 0; row < 3; row++) {
+      for (int col = 0; col < 3; col++) {
+        float qx1 = xs[col], qx2 = xs[col + 1], qy1 = ys[row], qy2 = ys[row + 1];
+        float u1 = us[col], u2 = us[col + 1], v1 = vs[row], v2 = vs[row + 1];
+        buffer.vertex(matrix, qx1, qy1, 0).texture(u1, v1).next();
+        buffer.vertex(matrix, qx1, qy2, 0).texture(u1, v2).next();
+        buffer.vertex(matrix, qx2, qy2, 0).texture(u2, v2).next();
+        buffer.vertex(matrix, qx2, qy1, 0).texture(u2, v1).next();
+      }
+    }
+    BufferRenderer.drawWithGlobalProgram(buffer.end());
+    RenderSystem.disableBlend();
+  }
+
+  private static float u(Sprite sprite, float fraction) {
+    return sprite.getMinU() + (sprite.getMaxU() - sprite.getMinU()) * fraction;
+  }
+
+  private static float v(Sprite sprite, float fraction) {
+    return sprite.getMinV() + (sprite.getMaxV() - sprite.getMinV()) * fraction;
   }
 
   private int getShortestColumn(int[] colHeights, List<Integer> allowed) {
