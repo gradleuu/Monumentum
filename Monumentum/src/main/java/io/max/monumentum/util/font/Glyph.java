@@ -35,7 +35,7 @@ public enum Glyph {
   GLYPH_EC13('\uEC13'),
   GLYPH_EC14('\uEC14'),
 
-  GLYPH_EC15('\uEC15'),
+  CHARM_POWER('\uEC15'),
   GLYPH_EC16('\uEC16'),
   GLYPH_EC17('\uEC17'),
   GLYPH_EC18('\uEC18'),

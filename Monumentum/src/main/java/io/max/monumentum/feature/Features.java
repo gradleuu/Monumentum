@@ -24,6 +24,7 @@ public final class Features {
           ChannelShortcutsFeature::new,
           ChatEnhancerFeature::new,
           CelestialGemUsedOverlayFeature::new,
+          CharmPowerOverlayFeature::new,
           CompassWaypointFeature::new,
           CrimsonContractSwitchReminderFeature::new,
           CZAscensionFeature::new,
