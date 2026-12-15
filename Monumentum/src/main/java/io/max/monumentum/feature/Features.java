@@ -8,6 +8,8 @@ import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsFeatu
 import io.max.monumentum.feature.features.tablist.MonumentumTablistFeature;
 import io.max.monumentum.feature.features.vitals.PlayerVitalsFeature;
 import io.max.monumentum.hud.MonumentumHud;
+import io.max.monumentum.feature.features.chat.ChannelShortcutsFeature;
+import io.max.monumentum.feature.features.chat.ChatEnhancerFeature;
 import io.max.monumentum.util.Ticker;
 import java.util.HashSet;
 import java.util.List;
@@ -19,6 +21,8 @@ public final class Features {
   private static final List<Supplier<? extends Feature>> ALL =
       List.of(
           BoSOverlayFeature::new,
+          ChannelShortcutsFeature::new,
+          ChatEnhancerFeature::new,
           CelestialGemUsedOverlayFeature::new,
           CompassWaypointFeature::new,
           CrimsonContractSwitchReminderFeature::new,
