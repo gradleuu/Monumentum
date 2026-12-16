@@ -59,12 +59,12 @@ public enum Glyph {
   GLYPH_EC28('\uEC28'),
   CLOCK('\uEC29'),
 
-  GLYPH_EC2A('\uEC2A'),
-  GLYPH_EC2B('\uEC2B'),
-  GLYPH_EC2C('\uEC2C'),
-  GLYPH_EC2D('\uEC2D'),
-  GLYPH_EC2E('\uEC2E'),
-  GLYPH_EC2F('\uEC2F'),
+  BUST('\uEC2A'),
+  SHINE('\uEC2B'),
+  SHIELD('\uEC2C'),
+  HAMMER('\uEC2D'),
+  RHOMBUS('\uEC2E'),
+  PATREON('\uEC2F'),
   GLYPH_EC30('\uEC30');
 
   private static final Identifier FONT_ID = new Identifier(Monumentum.MOD_ID, "custom");
