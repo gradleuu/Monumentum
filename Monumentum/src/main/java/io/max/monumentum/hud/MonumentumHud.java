@@ -3,25 +3,25 @@ package io.max.monumentum.hud;
 import static io.max.monumentum.Monumentum.LOGGER;
 
 import io.max.monumentum.hud.screen.HudEditorScreen;
-import io.wispforest.owo.ui.core.Component;
-import io.wispforest.owo.ui.core.Positioning;
-import io.wispforest.owo.ui.hud.Hud;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 
 public final class MonumentumHud {
+  private static final float Z_OFFSET = 100f;
+
   private final List<Entry> entries = new ArrayList<>();
 
-  public void startTicking() {
+  public void start() {
     ClientTickEvents.END_CLIENT_TICK.register(client -> {
-      int screenWidth = client.getWindow().getScaledWidth();
-      int screenHeight = client.getWindow().getScaledHeight();
       for (Entry entry : entries) {
-        entry.update(screenWidth, screenHeight);
+        entry.update();
       }
     });
+    HudRenderCallback.EVENT.register((context, tickDelta) -> render(context));
   }
 
   public void addWidget(HudWidget widget) {
@@ -39,21 +39,32 @@ public final class MonumentumHud {
     client.setScreen(new HudEditorScreen(this, client.currentScreen));
   }
 
+  private void render(DrawContext context) {
+    int screenWidth = context.getScaledWindowWidth();
+    int screenHeight = context.getScaledWindowHeight();
+    context.getMatrices().push();
+    context.getMatrices().translate(0f, 0f, Z_OFFSET);
+    try {
+      for (Entry entry : entries) {
+        entry.render(context, screenWidth, screenHeight);
+      }
+    } finally {
+      context.getMatrices().pop();
+    }
+  }
+
   private static final class Entry {
     private final HudWidget widget;
     private volatile boolean dirty = true;
     private boolean broken;
     private boolean shown;
     private boolean lastTurnedOn;
-    private Component component;
-    private int appliedLeft = Integer.MIN_VALUE;
-    private int appliedTop = Integer.MIN_VALUE;
 
     private Entry(HudWidget widget) {
       this.widget = widget;
     }
 
-    private void update(int screenWidth, int screenHeight) {
+    private void update() {
       if (broken) {
         return;
       }
@@ -62,57 +73,34 @@ public final class MonumentumHud {
         if (dirty || turnedOn != lastTurnedOn) {
           dirty = false;
           lastTurnedOn = turnedOn;
-          showHideAndRefresh(turnedOn);
-        }
-        if (shown) {
-          placeOnScreen(screenWidth, screenHeight);
+          shown = turnedOn && widget.isVisibleNow();
+          if (shown) {
+            widget.refresh();
+          }
         }
       } catch (RuntimeException e) {
         hideBecauseOf(e);
       }
     }
 
-    private void showHideAndRefresh(boolean turnedOn) {
-      if (!turnedOn || !widget.isVisibleNow()) {
-        hide();
+    private void render(DrawContext context, int screenWidth, int screenHeight) {
+      if (broken || !shown) {
         return;
       }
-      if (component == null) {
-        component = widget.buildComponent();
-      }
-      widget.updateComponent(component);
-      if (!shown) {
-        Hud.add(widget.id(), () -> component);
-        shown = true;
-        appliedLeft = Integer.MIN_VALUE;
-      }
-    }
-
-    private void placeOnScreen(int screenWidth, int screenHeight) {
-      HudPosition position = widget.position();
-      int left = position.leftEdge(screenWidth, component.width());
-      int top = position.topEdge(screenHeight, component.height());
-      if (left != appliedLeft || top != appliedTop) {
-        component.positioning(Positioning.absolute(left, top));
-        appliedLeft = left;
-        appliedTop = top;
-      }
-    }
-
-    private void hide() {
-      if (shown) {
-        Hud.remove(widget.id());
-        shown = false;
+      try {
+        HudPosition position = widget.position();
+        int left = position.leftEdge(screenWidth, widget.width());
+        int top = position.topEdge(screenHeight, widget.height());
+        widget.render(context, left, top);
+      } catch (RuntimeException e) {
+        hideBecauseOf(e);
       }
     }
 
     private void hideBecauseOf(RuntimeException e) {
       broken = true;
+      shown = false;
       LOGGER.error("HUD widget {} broke and is hidden", widget.id(), e);
-      try {
-        hide();
-      } catch (RuntimeException ignored) {
-      }
     }
   }
 }

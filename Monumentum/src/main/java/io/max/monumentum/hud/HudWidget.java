@@ -1,6 +1,6 @@
 package io.max.monumentum.hud;
 
-import io.wispforest.owo.ui.core.Component;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
 
 public interface HudWidget {
@@ -14,9 +14,13 @@ public interface HudWidget {
 
 	boolean isVisibleNow();
 
-	Component buildComponent();
+	void refresh();
 
-	void updateComponent(Component component);
+	int width();
+
+	int height();
+
+	void render(DrawContext context, int left, int top);
 
 	HudPosition position();
 

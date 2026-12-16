@@ -22,7 +22,7 @@ public final class MonumentumClient implements ClientModInitializer {
 
   private static void initFeatures() {
     MonumentumHud hud = new MonumentumHud();
-    hud.startTicking();
+    hud.start();
     Ticker ticker = new Ticker();
     ticker.start();
     Features.startAll(hud, ticker);

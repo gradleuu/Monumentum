@@ -6,8 +6,8 @@ import io.max.monumentum.api.strike.event.StrikeChestsChangeCallback;
 import io.max.monumentum.config.options.StrikeChestsOptions;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.type.OneLineTextGuiFeature;
+import io.max.monumentum.hud.HudBackground;
 import io.max.monumentum.util.font.Glyph;
-import io.wispforest.owo.ui.core.Surface;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -35,7 +35,7 @@ public final class StrikeChestsHudFeature extends OneLineTextGuiFeature {
   }
 
   @Override
-  protected Surface surface() {
-    return Surface.VANILLA_TRANSLUCENT;
+  protected HudBackground background() {
+    return HudBackground.TRANSLUCENT;
   }
 }

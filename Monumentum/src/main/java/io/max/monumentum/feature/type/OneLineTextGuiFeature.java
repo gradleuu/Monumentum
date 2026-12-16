@@ -1,8 +1,8 @@
 package io.max.monumentum.feature.type;
 
+import io.max.monumentum.hud.HudBackground;
 import io.max.monumentum.hud.HudTextBox;
-import io.wispforest.owo.ui.core.Component;
-import io.wispforest.owo.ui.core.Surface;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 
 public abstract class OneLineTextGuiFeature extends GeneralGuiFeature {
@@ -10,18 +10,34 @@ public abstract class OneLineTextGuiFeature extends GeneralGuiFeature {
 
   protected abstract Text textToShow();
 
-  protected Surface surface() {
-    return Surface.BLANK;
+  protected HudBackground background() {
+    return HudBackground.NONE;
   }
 
   @Override
-  public final Component buildComponent() {
-    textBox = new HudTextBox(textToShow(), surface());
-    return textBox.root();
+  public final void refresh() {
+    textBox().setText(textToShow());
   }
 
   @Override
-  public final void updateComponent(Component component) {
-    textBox.setText(textToShow());
+  public final int width() {
+    return textBox().width();
+  }
+
+  @Override
+  public final int height() {
+    return textBox().height();
+  }
+
+  @Override
+  public final void render(DrawContext context, int left, int top) {
+    textBox().render(context, left, top);
+  }
+
+  private HudTextBox textBox() {
+    if (textBox == null) {
+      textBox = new HudTextBox(background());
+    }
+    return textBox;
   }
 }

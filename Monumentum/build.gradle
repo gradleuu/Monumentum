@@ -32,9 +32,6 @@ repositories {
         }
     }
     maven {
-        url = uri('https://maven.wispforest.io/releases/')
-    }
-    maven {
         url = uri('https://maven.shedaniel.me/')
     }
     maven {
@@ -47,8 +44,6 @@ repositories {
     mavenCentral()
 }
 
-def owoVersion = libs.versions.owo.get()
-
 dependencies {
     minecraft("com.mojang:minecraft:${libs.versions.minecraft.get()}")
     mappings("net.fabricmc:yarn:${libs.versions.yarn.mappings.get()}:v2")
@@ -60,12 +55,9 @@ dependencies {
     modImplementation(libs.fabric.loader)
     modImplementation(libs.fabric.api)
     modImplementation(libs.modmenu)
-    modImplementation("io.wispforest:owo-lib:${owoVersion}")
 
     implementation project(path: ':MonumentumApi', configuration: 'namedElements')
     include project(path: ':MonumentumApi')
-
-    include("io.wispforest:owo-sentinel:${owoVersion}")
 }
 
 def resourceProperties = [

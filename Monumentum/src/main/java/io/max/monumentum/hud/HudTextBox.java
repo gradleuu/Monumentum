@@ -1,32 +1,41 @@
 package io.max.monumentum.hud;
 
-import io.wispforest.owo.ui.component.Components;
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.container.Containers;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.core.Component;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.core.Surface;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 
 public final class HudTextBox {
-  private final LabelComponent label;
-  private final FlowLayout box;
+  private static final int PADDING = 3;
+  private static final int TEXT_COLOR = 0xFF_FF_FF_FF;
 
-  public HudTextBox(Text text, Surface surface) {
-    label = Components.label(text);
-    box = Containers.horizontalFlow(Sizing.content(), Sizing.content());
-    box.padding(Insets.of(3));
-    box.surface(surface);
-    box.child(label);
-  }
+  private final HudBackground background;
+  private Text text = Text.empty();
+  private int textWidth;
 
-  public Component root() {
-    return box;
+  public HudTextBox(HudBackground background) {
+    this.background = background;
   }
 
   public void setText(Text text) {
-    label.text(text);
+    this.text = text;
+    this.textWidth = textRenderer().getWidth(text);
+  }
+
+  public int width() {
+    return textWidth + PADDING * 2;
+  }
+
+  public int height() {
+    return textRenderer().fontHeight + PADDING * 2;
+  }
+
+  public void render(DrawContext context, int left, int top) {
+    background.draw(context, left, top, width(), height());
+    context.drawText(textRenderer(), text, left + PADDING, top + PADDING, TEXT_COLOR, false);
+  }
+
+  private static TextRenderer textRenderer() {
+    return MinecraftClient.getInstance().textRenderer;
   }
 }
