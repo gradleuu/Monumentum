@@ -27,6 +27,8 @@
   "text.config.monumentum.category.api.description": "Endpoints and shard mirrors",
   "text.config.monumentum.category.crimson_contract_switch_reminder": "Contract Reminder",
   "text.config.monumentum.category.crimson_contract_switch_reminder.description": "Reminds you to switch contract if you surpass a set XP level",
+  "text.config.monumentum.category.effects_hud": "Effects HUD",
+  "text.config.monumentum.category.effects_hud.description": "Shows your Monumenta effects as a movable HUD",
   "text.config.monumentum.category.general": "General",
   "text.config.monumentum.category.general.description": "General settings",
   "text.config.monumentum.category.strike_chests": "Strikes",
@@ -37,5 +39,14 @@
   "text.config.monumentum.option.crimson_contract_switch_reminder.levelCapAfterWhichPlayerGetsReminded": "Remind if above this level",
   "text.config.monumentum.option.crimson_contract_switch_reminder.levelCapAfterWhichPlayerGetsReminded.tooltip": "At which level to sho",
   "text.config.monumentum.option.crimson_contract_switch_reminder.showForSeconds": "Show a reminder for (seconds)",
+  "text.config.monumentum.option.effects_hud.alignRight": "Align right",
+  "text.config.monumentum.option.effects_hud.background": "Background",
+  "text.config.monumentum.option.effects_hud.combine": "Combine effects with the same name",
+  "text.config.monumentum.option.effects_hud.combineModes": "How effects add up, per name",
+  "text.config.monumentum.option.effects_hud.enabled": "Enabled",
+  "text.config.monumentum.option.effects_hud.hideHiddenVanillaEffects": "Hide vanilla effects without an icon",
+  "text.config.monumentum.option.effects_hud.maxWidth": "Max row width (0 = no limit)",
+  "text.config.monumentum.option.effects_hud.showStackCount": "Show how many were combined",
+  "text.config.monumentum.option.effects_hud.showVanillaEffects": "Show vanilla effects",
   "text.config.monumentum.option.strike_chests.enabled": "Chest counter"
 }

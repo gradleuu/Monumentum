@@ -4,6 +4,7 @@ import static io.max.monumentum.Monumentum.LOGGER;
 
 import io.max.monumentum.feature.features.compass.CompassWaypointFeature;
 import io.max.monumentum.feature.features.*;
+import io.max.monumentum.feature.features.effects.EffectsHudFeature;
 import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsFeature;
 import io.max.monumentum.feature.features.tablist.MonumentumTablistFeature;
 import io.max.monumentum.feature.features.vitals.PlayerVitalsFeature;
@@ -28,6 +29,7 @@ public final class Features {
           CompassWaypointFeature::new,
           CrimsonContractSwitchReminderFeature::new,
           CZAscensionFeature::new,
+          EffectsHudFeature::new,
           GuiCountOverlayFeature::new,
           InjectorsShulkerOverlayFeature::new,
           InventoryButtonsFeature::new,

@@ -7,6 +7,7 @@ import io.max.monumentum.config.options.TablistOptions;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.type.TablistFeature;
 import io.max.monumentum.util.ClientUtil;
+import io.max.monumentum.util.EffectFormat;
 import io.max.monumentum.util.ResetTimers;
 import io.max.monumentum.util.TablistTextUtil;
 import io.max.monumentum.util.font.Glyph;
@@ -141,20 +142,13 @@ public final class MonumentumTablistFeature extends TablistFeature {
         Text.literal(effect.name())
             .styled(s -> s.withColor(effect.positive() ? POSITIVE_COLOR : NEGATIVE_COLOR));
     if (effect.power() != 0) {
-      String power = formatPower(effect.power()) + (effect.percentage() ? "%" : "");
+      String power = EffectFormat.power(effect.power(), effect.percentage());
       line.append(Text.literal(" " + power).styled(s -> s.withColor(VALUE_COLOR)));
     }
-    long seconds = (effect.remainingTicks() + 19) / 20;
     line.append(
-        Text.literal(" " + ResetTimers.format(seconds)).styled(s -> s.withColor(MUTED_COLOR)));
+        Text.literal(" " + EffectFormat.time(effect.remainingTicks()))
+            .styled(s -> s.withColor(MUTED_COLOR)));
     return line;
-  }
-
-  private static String formatPower(double power) {
-    if (power == Math.rint(power)) {
-      return String.valueOf((long) power);
-    }
-    return String.format(Locale.ROOT, "%.1f", power);
   }
 
   private static Text currentFooter() {
