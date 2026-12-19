@@ -6,9 +6,12 @@ import io.max.monumentum.api.shard.ShardId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import io.max.monumentum.util.font.Glyph;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -280,10 +283,13 @@ final class TablistBox {
     int entryCount = section.getEntries().size();
     String instanceId = "(" + normalizedInstance(context.shardId()) + ")";
 
-    return Text.literal(shardName)
-        .append(" ")
-        .append(Text.literal(instanceId).formatted(Formatting.DARK_GRAY))
-        .append(" • " + entryCount);
+    return Text.literal(context.shard().emoji())
+        .setStyle(Style.EMPTY.withFont(Glyph.customFont()))
+        .append(
+            Text.literal(" " + shardName)
+                .append(" ")
+                .append(Text.literal(instanceId).formatted(Formatting.DARK_GRAY))
+                .append(" • " + entryCount));
   }
 
   private static int normalizedInstance(ShardId shardId) {
