@@ -7,6 +7,7 @@ import io.max.monumentum.feature.features.*;
 import io.max.monumentum.feature.features.effects.EffectsHudFeature;
 import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsFeature;
 import io.max.monumentum.feature.features.multitool.MultitoolPredictionFeature;
+import io.max.monumentum.feature.features.optigui.OptiguiMonumentaFixFeature;
 import io.max.monumentum.feature.features.tablist.MonumentumTablistFeature;
 import io.max.monumentum.feature.features.vitals.PlayerVitalsFeature;
 import io.max.monumentum.hud.MonumentumHud;
@@ -40,6 +41,7 @@ public final class Features {
           MonumentumTablistFeature::new,
           MultiloadHudFeature::new,
           MultitoolPredictionFeature::new,
+          OptiguiMonumentaFixFeature::new,
           PlayerVitalsFeature::new,
           RarityBackdropFeature::new,
           StrikeChestsHudFeature::new,

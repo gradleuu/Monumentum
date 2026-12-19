@@ -56,6 +56,8 @@ dependencies {
     modImplementation(libs.fabric.api)
     modImplementation(libs.modmenu)
 
+    modCompileOnly("maven.modrinth:optigui:2.3.0-beta.9+1.20.2")
+
     implementation project(path: ':MonumentumApi', configuration: 'namedElements')
     include project(path: ':MonumentumApi')
 }

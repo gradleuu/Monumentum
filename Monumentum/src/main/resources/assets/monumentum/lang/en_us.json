@@ -33,6 +33,8 @@
   "text.config.monumentum.category.general.description": "General settings",
   "text.config.monumentum.category.multitool_prediction": "Multitool prediction",
   "text.config.monumentum.category.multitool_prediction.description": "Swaps a Multitool tool right away instead of waiting for the server",
+  "text.config.monumentum.category.optigui_item_containers": "OptiGUI for item containers",
+  "text.config.monumentum.category.optigui_item_containers.description": "Lets OptiGUI texture shulker boxes and portable ender chests opened from an inventory",
   "text.config.monumentum.category.strike_chests": "Strikes",
   "text.config.monumentum.category.strike_chests.description": "Various features for strikes",
   "text.config.monumentum.option.api.baseUrl": "Base URL",
@@ -54,5 +56,6 @@
   "text.config.monumentum.option.multitool_prediction.enabled": "Enabled",
   "text.config.monumentum.option.multitool_prediction.revertAfterTicks": "Undo an unconfirmed swap after (ticks)",
   "text.config.monumentum.option.multitool_prediction.trigger": "Swap trigger (match your server setting)",
+  "text.config.monumentum.option.optigui_item_containers.enabled": "Enabled",
   "text.config.monumentum.option.strike_chests.enabled": "Chest counter"
 }

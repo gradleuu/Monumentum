@@ -4,7 +4,7 @@
   "package":"io.max.monumentum.client.mixin",
   "compatibilityLevel":"JAVA_17",
   "mixins":["item.BlockItemMixin","item.CrossbowItemMultiloadMixin","item.ThrowablePotionItemMixin"],
-  "client":["ChatHudMixin","ClientCommonNetworkHandlerMixin","ClientPlayerEntityMixin","ChatInputSuggestorMixin","SuggestionWindowMixin","PlayerListHudMixin","DrawContextMixin","ScreenMixin","ItemStackTooltipMixin","accessor.PlayerListHudAccessor"],
+  "client":["ChatHudMixin","ClientCommonNetworkHandlerMixin","ClientPlayerEntityMixin","ClientPlayerInteractionManagerMixin","ChatInputSuggestorMixin","SuggestionWindowMixin","PlayerListHudMixin","DrawContextMixin","ScreenMixin","ItemStackTooltipMixin","accessor.PlayerListHudAccessor"],
   "injectors":{
 	"defaultRequire":1
   }
