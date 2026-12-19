@@ -2,7 +2,6 @@ package io.max.monumentum.feature.features.vitals;
 
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.playerclass.ClassApi;
-import io.max.monumentum.config.options.PlayerVitalsOptions;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.util.render.WorldProjection;

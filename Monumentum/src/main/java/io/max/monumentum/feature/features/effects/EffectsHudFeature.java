@@ -1,7 +1,6 @@
 package io.max.monumentum.feature.features.effects;
 
 import io.max.monumentum.api.MonumentumApi;
-import io.max.monumentum.config.options.EffectsHudOptions;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.type.GeneralGuiFeature;
 import io.max.monumentum.hud.HudBackground;

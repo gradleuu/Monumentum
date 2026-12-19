@@ -1,10 +1,9 @@
 package io.max.monumentum.feature.features.multitool;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.options.MultitoolPredictionOptions;
-import io.max.monumentum.config.options.MultitoolPredictionOptions.Trigger;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
+import io.max.monumentum.feature.features.multitool.MultitoolPredictionOptions.Trigger;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;

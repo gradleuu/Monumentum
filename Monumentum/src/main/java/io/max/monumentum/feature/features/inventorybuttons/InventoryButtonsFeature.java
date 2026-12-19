@@ -1,11 +1,10 @@
 package io.max.monumentum.feature.features.inventorybuttons;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.options.InventoryButtonsOptions;
-import io.max.monumentum.config.options.InventoryButtonsOptions.Entry;
-import io.max.monumentum.config.options.InventoryButtonsOptions.Side;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
+import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsOptions.Entry;
+import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsOptions.Side;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;

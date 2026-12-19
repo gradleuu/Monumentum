@@ -1,6 +1,5 @@
 package io.max.monumentum.feature.features.tablist;
 
-import io.max.monumentum.util.TablistTextUtil;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.network.ClientPlayNetworkHandler;

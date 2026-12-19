@@ -1,6 +1,6 @@
 package io.max.monumentum.feature.features.effects;
 
-import io.max.monumentum.config.options.EffectsHudOptions.CombineMode;
+import io.max.monumentum.feature.features.effects.EffectsHudOptions.CombineMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

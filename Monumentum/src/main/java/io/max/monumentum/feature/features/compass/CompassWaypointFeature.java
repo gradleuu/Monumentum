@@ -1,6 +1,5 @@
 package io.max.monumentum.feature.features.compass;
 
-import io.max.monumentum.config.options.CompassWaypointOptions;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.util.render.WorldProjection;
@@ -44,7 +43,7 @@ public final class CompassWaypointFeature extends Feature {
     CompassWaypointOptions o = options();
     boolean show =
         o.showWhenInInventory
-            ? player.getInventory().containsAny(stack -> stack.isOf(Items.COMPASS))
+            ? player.getInventory().containsAny(CompassWaypointFeature::isCompass)
             : isCompass(player.getMainHandStack()) || isCompass(player.getOffHandStack());
     ClientWorld world = MinecraftClient.getInstance().world;
     target = show && world != null ? world.getSpawnPos() : null;

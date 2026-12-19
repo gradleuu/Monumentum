@@ -1,7 +1,6 @@
 package io.max.monumentum.feature.features.chat;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.options.ChannelShortcutsOptions;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import java.util.ArrayDeque;

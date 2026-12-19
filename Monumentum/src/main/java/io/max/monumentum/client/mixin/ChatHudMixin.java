@@ -1,6 +1,6 @@
 package io.max.monumentum.client.mixin;
 
-import io.max.monumentum.feature.features.chat.ChatEnhancerFeature;
+import io.max.monumentum.feature.features.chatenhancer.ChatEnhancerFeature;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;

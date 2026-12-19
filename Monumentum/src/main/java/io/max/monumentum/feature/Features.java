@@ -2,17 +2,30 @@ package io.max.monumentum.feature;
 
 import static io.max.monumentum.Monumentum.LOGGER;
 
+import io.max.monumentum.feature.features.bos.BookOfSoulsItemOverlayFeature;
+import io.max.monumentum.feature.features.celestialgem.CelestialGemUsedItemOverlayFeature;
+import io.max.monumentum.feature.features.cz.CZAscensionSelectorItemOverlayFeature;
+import io.max.monumentum.feature.features.chat.ChannelShortcutsFeature;
+import io.max.monumentum.feature.features.charmpower.CharmPowerItemOverlayFeature;
+import io.max.monumentum.feature.features.chatenhancer.ChatEnhancerFeature;
 import io.max.monumentum.feature.features.compass.CompassWaypointFeature;
-import io.max.monumentum.feature.features.*;
+import io.max.monumentum.feature.features.crimsoncontract.CrimsonContractSwitchReminderFeature;
 import io.max.monumentum.feature.features.effects.EffectsHudFeature;
+import io.max.monumentum.feature.features.placeholdercount.PlaceholderCountItemOverlayFeature;
+import io.max.monumentum.feature.features.injectors.InjectorsShulkerItemOverlayFeature;
 import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsFeature;
+import io.max.monumentum.feature.features.limetesseract.LimeTesseractAnvilCountItemOverlayFeature;
+import io.max.monumentum.feature.features.loomfirmament.LoomFirmamentCountItemOverlayFeature;
+import io.max.monumentum.feature.features.lootbox.LootboxItemOverlayFeature;
+import io.max.monumentum.feature.features.multiload.MultiloadHudFeature;
 import io.max.monumentum.feature.features.multitool.MultitoolPredictionFeature;
 import io.max.monumentum.feature.features.optigui.OptiguiMonumentaFixFeature;
+import io.max.monumentum.feature.features.raritybackdrop.RarityBackdropItemOverlayFeature;
+import io.max.monumentum.feature.features.strikechests.StrikeChestsHudFeature;
 import io.max.monumentum.feature.features.tablist.MonumentumTablistFeature;
+import io.max.monumentum.feature.features.treasurescore.TreasureTreeItemOverlayFeature;
 import io.max.monumentum.feature.features.vitals.PlayerVitalsFeature;
 import io.max.monumentum.hud.MonumentumHud;
-import io.max.monumentum.feature.features.chat.ChannelShortcutsFeature;
-import io.max.monumentum.feature.features.chat.ChatEnhancerFeature;
 import io.max.monumentum.util.Ticker;
 import java.util.HashSet;
 import java.util.List;
@@ -23,29 +36,29 @@ import net.minecraft.util.Identifier;
 public final class Features {
   private static final List<Supplier<? extends Feature>> ALL =
       List.of(
-          BoSOverlayFeature::new,
+          BookOfSoulsItemOverlayFeature::new,
           ChannelShortcutsFeature::new,
           ChatEnhancerFeature::new,
-          CelestialGemUsedOverlayFeature::new,
-          CharmPowerOverlayFeature::new,
+          CelestialGemUsedItemOverlayFeature::new,
+          CharmPowerItemOverlayFeature::new,
           CompassWaypointFeature::new,
           CrimsonContractSwitchReminderFeature::new,
-          CZAscensionFeature::new,
+          CZAscensionSelectorItemOverlayFeature::new,
           EffectsHudFeature::new,
-          GuiCountOverlayFeature::new,
-          InjectorsShulkerOverlayFeature::new,
+          InjectorsShulkerItemOverlayFeature::new,
           InventoryButtonsFeature::new,
-          LimeTesseractAnvilCountFeature::new,
-          LoomFirmamentCountFeature::new,
-          LootboxFeature::new,
+          LimeTesseractAnvilCountItemOverlayFeature::new,
+          LoomFirmamentCountItemOverlayFeature::new,
+          LootboxItemOverlayFeature::new,
           MonumentumTablistFeature::new,
           MultiloadHudFeature::new,
           MultitoolPredictionFeature::new,
           OptiguiMonumentaFixFeature::new,
+          PlaceholderCountItemOverlayFeature::new,
           PlayerVitalsFeature::new,
-          RarityBackdropFeature::new,
+          RarityBackdropItemOverlayFeature::new,
           StrikeChestsHudFeature::new,
-          TreasureScoreBonusOverlayFeature::new);
+          TreasureTreeItemOverlayFeature::new);
 
   private Features() {}
 
