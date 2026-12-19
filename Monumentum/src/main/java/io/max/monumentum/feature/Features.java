@@ -6,6 +6,7 @@ import io.max.monumentum.feature.features.compass.CompassWaypointFeature;
 import io.max.monumentum.feature.features.*;
 import io.max.monumentum.feature.features.effects.EffectsHudFeature;
 import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsFeature;
+import io.max.monumentum.feature.features.multitool.MultitoolPredictionFeature;
 import io.max.monumentum.feature.features.tablist.MonumentumTablistFeature;
 import io.max.monumentum.feature.features.vitals.PlayerVitalsFeature;
 import io.max.monumentum.hud.MonumentumHud;
@@ -38,6 +39,7 @@ public final class Features {
           LootboxFeature::new,
           MonumentumTablistFeature::new,
           MultiloadHudFeature::new,
+          MultitoolPredictionFeature::new,
           PlayerVitalsFeature::new,
           RarityBackdropFeature::new,
           StrikeChestsHudFeature::new,

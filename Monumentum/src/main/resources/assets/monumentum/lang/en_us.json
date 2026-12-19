@@ -31,6 +31,8 @@
   "text.config.monumentum.category.effects_hud.description": "Shows your Monumenta effects as a movable HUD",
   "text.config.monumentum.category.general": "General",
   "text.config.monumentum.category.general.description": "General settings",
+  "text.config.monumentum.category.multitool_prediction": "Multitool prediction",
+  "text.config.monumentum.category.multitool_prediction.description": "Swaps a Multitool tool right away instead of waiting for the server",
   "text.config.monumentum.category.strike_chests": "Strikes",
   "text.config.monumentum.category.strike_chests.description": "Various features for strikes",
   "text.config.monumentum.option.api.baseUrl": "Base URL",
@@ -48,5 +50,9 @@
   "text.config.monumentum.option.effects_hud.maxWidth": "Max row width (0 = no limit)",
   "text.config.monumentum.option.effects_hud.showStackCount": "Show how many were combined",
   "text.config.monumentum.option.effects_hud.showVanillaEffects": "Show vanilla effects",
+  "text.config.monumentum.option.multitool_prediction.autoSwap": "Left-click auto-swap",
+  "text.config.monumentum.option.multitool_prediction.enabled": "Enabled",
+  "text.config.monumentum.option.multitool_prediction.revertAfterTicks": "Undo an unconfirmed swap after (ticks)",
+  "text.config.monumentum.option.multitool_prediction.trigger": "Swap trigger (match your server setting)",
   "text.config.monumentum.option.strike_chests.enabled": "Chest counter"
 }
