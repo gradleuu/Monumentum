@@ -30,7 +30,7 @@ public final class RarityBackdropItemOverlayFeature extends ItemOverlayFeature {
       case "rare", "rarecharm" -> 0x2CBAA8;
       case "key" -> 0x00AAAA;
       case "fish" -> 0x28FACC;
-      case "currency", "event_currency" -> 0xEB7114;
+      case "currency", "event_currency", "eventcurrency" -> 0xEB7114;
       case "unique" -> 0xC8A2C8;
       case "uncommon" -> 0x70BC6D;
       case "patron" -> 0x55FF55;
