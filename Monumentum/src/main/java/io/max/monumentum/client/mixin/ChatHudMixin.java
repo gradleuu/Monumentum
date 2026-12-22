@@ -14,7 +14,7 @@ public abstract class ChatHudMixin {
       method =
           "addMessage(Lnet/minecraft/text/Text;Lnet/minecraft/network/message/MessageSignatureData;Lnet/minecraft/client/gui/hud/MessageIndicator;)V",
       at = @At("HEAD"),
-      argsOnly = true, name = "message")
+      argsOnly = true)
   private Text monumentum$enhance(Text message) {
     return Triggers.chain(Trigger.CHAT_LINE, message);
   }
