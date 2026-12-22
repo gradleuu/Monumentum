@@ -1,5 +1,6 @@
-package io.max.monumentum.util.render;
+package io.max.monumentum.util;
 
+import java.util.Locale;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.util.math.Vec3d;
@@ -8,8 +9,8 @@ import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector4f;
 
-public final class WorldProjection {
-  private static final WorldProjection INSTANCE = new WorldProjection();
+public final class Projector {
+  private static final Projector INSTANCE = new Projector();
   private static boolean registered;
 
   private final Matrix4f view = new Matrix4f();
@@ -18,9 +19,9 @@ public final class WorldProjection {
   private Vec3d camera = Vec3d.ZERO;
   private boolean captured;
 
-  private WorldProjection() {}
+  private Projector() {}
 
-  public static synchronized WorldProjection get() {
+  public static synchronized Projector get() {
     if (!registered) {
       registered = true;
       WorldRenderEvents.AFTER_SETUP.register(INSTANCE::capture);
@@ -55,5 +56,12 @@ public final class WorldProjection {
       return null;
     }
     return new Vector2f((ndcX + 1f) / 2f * scaledWidth, (1f - ndcY) / 2f * scaledHeight);
+  }
+
+  public static String distance(Vec3d from, Vec3d to) {
+    int metres = (int) from.distanceTo(to);
+    return metres >= 1000
+        ? String.format(Locale.ROOT, "%.1fkm", metres / 1000.0)
+        : metres + "m";
   }
 }

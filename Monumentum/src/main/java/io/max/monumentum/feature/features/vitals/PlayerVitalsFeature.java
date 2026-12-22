@@ -1,16 +1,19 @@
 package io.max.monumentum.feature.features.vitals;
 
+import static io.max.monumentum.feature.Trigger.HUD_RENDER;
+import static io.max.monumentum.feature.Trigger.TICK;
+
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.playerclass.ClassApi;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
-import io.max.monumentum.util.render.WorldProjection;
+import io.max.monumentum.feature.On;
+import io.max.monumentum.util.Projector;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -23,26 +26,16 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector2f;
 
-@FeatureInfo(id = "player_vitals", options = PlayerVitalsOptions.class)
+@FeatureInfo(id = "player_vitals", options = PlayerVitalsOptions.class, enabledByDefault = false)
 public final class PlayerVitalsFeature extends Feature {
   private static final int GAP = 2;
 
   private record Entry(PlayerVitals vitals, Text label, int labelWidth) {}
 
   private final Map<UUID, Entry> shown = new HashMap<>();
-  private WorldProjection projection;
+  private final Projector projector = Projector.get();
 
-  @Override
-  protected void hook() {
-    projection = WorldProjection.get();
-    everyTickWhileInGame("tick", this::refresh);
-    HudRenderCallback.EVENT.register((context, tickDelta) -> {
-      if (!shown.isEmpty()) {
-        runOrDisableFeature("render", () -> render(context, tickDelta));
-      }
-    });
-  }
-
+  @On(TICK)
   private void refresh(ClientPlayerEntity self) {
     ClientWorld world = MinecraftClient.getInstance().world;
     PlayerVitalsOptions o = options();
@@ -80,10 +73,11 @@ public final class PlayerVitalsFeature extends Feature {
     return o.classes != null && o.classes.stream().anyMatch(current::equalsIgnoreCase);
   }
 
+  @On(HUD_RENDER)
   private void render(DrawContext context, float tickDelta) {
     MinecraftClient client = MinecraftClient.getInstance();
     ClientWorld world = client.world;
-    if (world == null) {
+    if (shown.isEmpty() || world == null) {
       return;
     }
     PlayerVitalsOptions o = options();
@@ -95,7 +89,7 @@ public final class PlayerVitalsFeature extends Feature {
         continue;
       }
       Vec3d anchor = player.getLerpedPos(tickDelta).add(0, player.getHeight() * o.anchorHeight, 0);
-      Vector2f pos = projection.toScreen(anchor, width, height);
+      Vector2f pos = projector.toScreen(anchor, width, height);
       if (pos != null) {
         draw(
             context, client.textRenderer, clientPlayer, e.getValue(), pos, Math.max(1, o.faceSize));

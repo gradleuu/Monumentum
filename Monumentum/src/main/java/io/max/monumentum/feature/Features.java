@@ -11,7 +11,9 @@ import io.max.monumentum.feature.features.chatenhancer.ChatEnhancerFeature;
 import io.max.monumentum.feature.features.compass.CompassWaypointFeature;
 import io.max.monumentum.feature.features.crimsoncontract.CrimsonContractSwitchReminderFeature;
 import io.max.monumentum.feature.features.effects.EffectsHudFeature;
+import io.max.monumentum.feature.features.firmament.FirmamentPlacementFeature;
 import io.max.monumentum.feature.features.placeholdercount.PlaceholderCountItemOverlayFeature;
+import io.max.monumentum.feature.features.potion.InfinitePotionFeature;
 import io.max.monumentum.feature.features.injectors.InjectorsShulkerItemOverlayFeature;
 import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsFeature;
 import io.max.monumentum.feature.features.limetesseract.LimeTesseractAnvilCountItemOverlayFeature;
@@ -25,12 +27,17 @@ import io.max.monumentum.feature.features.strikechests.StrikeChestsHudFeature;
 import io.max.monumentum.feature.features.tablist.MonumentumTablistFeature;
 import io.max.monumentum.feature.features.treasurescore.TreasureTreeItemOverlayFeature;
 import io.max.monumentum.feature.features.vitals.PlayerVitalsFeature;
+import io.max.monumentum.feature.type.ItemOverlayFeature;
+import io.max.monumentum.feature.type.TablistFeature;
+import io.max.monumentum.hud.HudWidget;
 import io.max.monumentum.hud.MonumentumHud;
 import io.max.monumentum.util.Ticker;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Identifier;
 
 public final class Features {
@@ -45,6 +52,8 @@ public final class Features {
           CrimsonContractSwitchReminderFeature::new,
           CZAscensionSelectorItemOverlayFeature::new,
           EffectsHudFeature::new,
+          FirmamentPlacementFeature::new,
+          InfinitePotionFeature::new,
           InjectorsShulkerItemOverlayFeature::new,
           InventoryButtonsFeature::new,
           LimeTesseractAnvilCountItemOverlayFeature::new,
@@ -76,7 +85,24 @@ public final class Features {
         if (!used.add(feature.id())) {
           throw new IllegalStateException("the id " + feature.id() + " is used twice");
         }
-        feature.start(hud, ticker);
+        List<String> missing =
+            Arrays.stream(feature.info().requires())
+                .filter(mod -> !FabricLoader.getInstance().isModLoaded(mod))
+                .toList();
+        if (!missing.isEmpty()) {
+          LOGGER.info("Feature {} is off, it needs {}", feature.id(), missing);
+          continue;
+        }
+        if (feature instanceof HudWidget widget) {
+          hud.addWidget(widget);
+        }
+        if (feature instanceof ItemOverlayFeature overlay) {
+          ItemOverlayFeature.add(overlay);
+        }
+        if (feature instanceof TablistFeature tablist) {
+          TablistFeature.use(tablist);
+        }
+        Triggers.bind(feature, ticker);
       } catch (RuntimeException | LinkageError e) {
         LOGGER.error("Feature {} can't be started", feature.id(), e);
       }

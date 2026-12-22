@@ -1,7 +1,7 @@
 package io.max.monumentum.client.mixin;
 
 import com.mojang.brigadier.suggestion.Suggestions;
-import io.max.monumentum.feature.features.chat.ChannelSuggestionHints;
+import io.max.monumentum.client.chat.SuggestionHints;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.gui.screen.ChatInputSuggestor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +18,7 @@ public abstract class ChatInputSuggestorMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/MathHelper;clamp(III)I"),
       index = 2)
   private int monumentum$clampForChannelNames(int max) {
-    return max - ChannelSuggestionHints.extraWidth(pendingSuggestions.join().getList());
+    return max - SuggestionHints.extraWidth(pendingSuggestions.join().getList());
   }
 
   @ModifyArg(
@@ -30,6 +30,6 @@ public abstract class ChatInputSuggestorMixin {
                   "Lnet/minecraft/client/gui/screen/ChatInputSuggestor$SuggestionWindow;<init>(Lnet/minecraft/client/gui/screen/ChatInputSuggestor;IIILjava/util/List;Z)V"),
       index = 3)
   private int monumentum$widenForChannelNames(int width) {
-    return ChannelSuggestionHints.widen(width, pendingSuggestions.join().getList());
+    return SuggestionHints.widen(width, pendingSuggestions.join().getList());
   }
 }

@@ -1,16 +1,20 @@
 package io.max.monumentum.feature.features.chat;
 
+import static io.max.monumentum.feature.Trigger.COMMAND_SENT;
+import static io.max.monumentum.feature.Trigger.GAME_MESSAGE;
+import static io.max.monumentum.feature.Trigger.SCREEN_OPENED;
+import static io.max.monumentum.feature.Trigger.SUGGESTION_HINT;
+
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
+import io.max.monumentum.feature.On;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -32,43 +36,24 @@ public final class ChannelShortcutsFeature extends Feature {
 
   private record Pending(String digit, long sentAt) {}
 
-  private static volatile ChannelShortcutsFeature instance;
-
   private final Deque<Pending> pending = new ArrayDeque<>();
 
-  public static @Nullable String nameFor(String digit) {
-    ChannelShortcutsFeature feature = instance;
-    if (feature == null) {
-      return null;
-    }
-    return feature.getOrDisableFeature(
-        "lookup",
-        null,
-        () -> {
-          String account = account();
-          return account == null ? null : feature.lookup(account, digit);
-        });
+  @On(SUGGESTION_HINT)
+  private @Nullable String channelOf(String suggestion) {
+    Matcher m = SENT.matcher(suggestion);
+    String account = account();
+    return m.matches() && account != null ? lookup(account, m.group(1)) : null;
   }
 
-  @Override
-  protected void hook() {
-    instance = this;
-    ClientSendMessageEvents.COMMAND.register(
-        command -> runOrDisableFeature("send", () -> onSent(command)));
-    ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-      if (!overlay) {
-        runOrDisableFeature("receive", () -> onReceived(message.getString()));
-      }
-    });
-    ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-      if (screen instanceof ChatScreen chat) {
-        ScreenEvents.afterRender(screen)
-            .register((s, context, mouseX, mouseY, delta) ->
+  @On(SCREEN_OPENED)
+  private void chatOpened(ChatScreen chat) {
+    ScreenEvents.afterRender(chat)
+        .register(
+            (s, context, mouseX, mouseY, delta) ->
                 runOrDisableFeature("render", () -> renderHint(chat, context)));
-      }
-    });
   }
 
+  @On(COMMAND_SENT)
   private void onSent(String command) {
     Matcher m = SENT.matcher(command);
     if (m.matches()) {
@@ -76,7 +61,9 @@ public final class ChannelShortcutsFeature extends Feature {
     }
   }
 
-  private void onReceived(String message) {
+  @On(GAME_MESSAGE)
+  private void onReceived(Text text) {
+    String message = text.getString();
     Matcher assigned = ASSIGNED.matcher(message);
     if (assigned.matches()) {
       remember(assigned.group(1), assigned.group(2));

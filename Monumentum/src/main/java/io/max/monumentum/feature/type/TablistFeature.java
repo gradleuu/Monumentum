@@ -11,9 +11,8 @@ public abstract class TablistFeature extends Feature {
 
   protected abstract void render(DrawContext context, int scaledWidth, int scaledHeight);
 
-  @Override
-  protected void hook() {
-    active = this;
+  public static void use(TablistFeature feature) {
+    active = feature;
   }
 
   public static boolean render(

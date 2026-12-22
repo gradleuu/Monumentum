@@ -1,7 +1,7 @@
 package io.max.monumentum.client.mixin.item;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
+import io.max.monumentum.feature.Trigger;
+import io.max.monumentum.feature.Triggers;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ThrowablePotionItem;
@@ -16,11 +16,9 @@ public abstract class ThrowablePotionItemMixin {
   @Redirect(
       method = "use",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;decrement(I)V"))
-  private void monumentum$preserveInfinitePotionDisplay(
+  private void monumentum$keepThrown(
       ItemStack stack, int amount, World world, PlayerEntity user, Hand hand) {
-    if (world.isClient
-        && stack.getCount() == 1
-        && EnchantmentHelper.getLevel(Enchantments.INFINITY, stack) > 0) {
+    if (world.isClient && Triggers.any(Trigger.KEEP_THROWN, stack)) {
       return;
     }
     stack.decrement(amount);

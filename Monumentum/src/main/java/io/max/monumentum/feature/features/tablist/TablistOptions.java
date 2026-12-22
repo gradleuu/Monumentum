@@ -3,10 +3,6 @@ package io.max.monumentum.feature.features.tablist;
 import io.max.monumentum.config.FeatureOptions;
 
 public class TablistOptions extends FeatureOptions {
-  public TablistOptions() {
-    enabled = false;
-  }
-
   public int columns = 2;
 
   public int backgroundColor = 0x20FFFFFF;

@@ -1,8 +1,11 @@
 package io.max.monumentum.feature.features.inventorybuttons;
 
+import static io.max.monumentum.feature.Trigger.SCREEN_OPENED;
+
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
+import io.max.monumentum.feature.On;
 import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsOptions.Entry;
 import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsOptions.Side;
 import java.util.ArrayList;
@@ -20,15 +23,7 @@ import net.minecraft.util.Identifier;
 public final class InventoryButtonsFeature extends Feature {
   private static final int MAX_COMMAND_LENGTH = 256;
 
-  @Override
-  protected void hook() {
-    ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-      if (screen instanceof InventoryScreen inventory) {
-        runOrDisableFeature("init", () -> attach(inventory));
-      }
-    });
-  }
-
+  @On(SCREEN_OPENED)
   private void attach(InventoryScreen screen) {
     InventoryButtonsOptions o = options();
     if (o.buttons == null || o.buttons.isEmpty()) {
@@ -127,7 +122,7 @@ public final class InventoryButtonsFeature extends Feature {
     }
     Identifier parsed = Identifier.tryParse(id.strip());
     if (parsed == null || !Registries.ITEM.containsId(parsed)) {
-      Monumentum.LOGGER.warn("[inventory_buttons] unknown icon item '{}'", id);
+      Monumentum.LOGGER.warn("unknown icon item '{}'", id);
       return ItemStack.EMPTY;
     }
     return new ItemStack(Registries.ITEM.get(parsed));

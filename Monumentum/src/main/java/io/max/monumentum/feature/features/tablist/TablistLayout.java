@@ -2,9 +2,10 @@ package io.max.monumentum.feature.features.tablist;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.stream.IntStream;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
@@ -21,112 +22,88 @@ final class TablistLayout {
   private static final int TOP = 10;
   private static final int FRAME_BORDER = 6;
 
-  private final List<TablistBox> boxes;
+  private final List<TablistBox> boxes = new ArrayList<>();
   private final int columns;
   private final int spacing;
   private final int screenWidth;
   private final int screenHeight;
-
-  private boolean backdropEnabled = false;
-  private int backdropColor = 0x80000000;
-  private int backdropPadding = -3;
-  @Nullable private Identifier frame;
+  private final boolean backdrop;
+  private final int backdropColor;
+  private final int padding;
+  @Nullable private final Identifier frame;
 
   private int bgMinX, bgMinY, bgMaxX, bgMaxY;
-  private boolean hasBackdropBounds;
+  private boolean hasBounds;
 
-  TablistLayout(int columns, int spacing, int screenWidth, int screenHeight) {
-    this.boxes = new ArrayList<>();
-    this.columns = columns;
-    this.spacing = spacing;
+  TablistLayout(TablistOptions settings, int screenWidth, int screenHeight, @Nullable Identifier frame) {
+    this.columns = Math.max(1, settings.columns);
+    this.spacing = settings.boxSpacing;
     this.screenWidth = screenWidth;
     this.screenHeight = screenHeight;
-  }
-
-  void setBackdrop(boolean enabled, int color, int padding) {
-    this.backdropEnabled = enabled;
-    this.backdropColor = color;
-    this.backdropPadding = Math.max(0, padding);
-  }
-
-  void setFrame(@Nullable Identifier frame) {
+    this.backdrop = settings.showBackdrop;
+    this.backdropColor = settings.backdropColor;
     this.frame = frame;
+    int backdropPadding = Math.max(0, settings.backdropPadding);
+    this.padding = frame == null ? backdropPadding : Math.max(backdropPadding, FRAME_BORDER);
   }
 
-  private int padding() {
-    return frame == null ? backdropPadding : Math.max(backdropPadding, FRAME_BORDER);
+  int columns() {
+    return columns;
   }
 
-  void addBox(TablistBox box) {
+  void add(TablistBox box) {
     boxes.add(box);
   }
 
-  void calculateLayout() {
-    List<TablistBox> active = getActiveBoxes();
-    int top = TOP + padding();
-
-    int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
-    int bottom = top;
-
-    if (!active.isEmpty()) {
-      int[] colHeights = new int[columns];
-      int[] colWidths = new int[columns];
-
-      for (TablistBox box : active) {
-        int col = getShortestColumn(colHeights, box.getAllowedColumns());
-        colWidths[col] = Math.max(colWidths[col], box.getWidth());
-        colHeights[col] += box.getHeight() + spacing;
-      }
-
-      int startX = (screenWidth - getTotalWidth(colWidths)) / 2;
-      for (int i = 0; i < columns; i++) {
-        colHeights[i] = top - TablistBox.FILL_INSET;
-      }
-
-      for (TablistBox box : active) {
-        int col = getShortestColumn(colHeights, box.getAllowedColumns());
-
-        int x = startX;
-        for (int j = 0; j < col; j++) {
-          x += colWidths[j] + spacing;
-        }
-
-        int y = colHeights[col];
-        box.setPosition(x, y);
-        colHeights[col] += box.getHeight() + spacing;
-
-        minX = Math.min(minX, x + TablistBox.FILL_INSET);
-        maxX = Math.max(maxX, x + box.getWidth() - TablistBox.FILL_INSET);
-        bottom = Math.max(bottom, y + box.getHeight() - TablistBox.FILL_INSET);
-      }
+  void arrange() {
+    int top = TOP + padding;
+    int[] heights = new int[columns];
+    int[] widths = new int[columns];
+    for (TablistBox box : boxes) {
+      int column = shortest(heights, box.allowedColumns());
+      widths[column] = Math.max(widths[column], box.width());
+      heights[column] += box.height() + spacing;
     }
 
-    hasBackdropBounds = minX <= maxX;
-    if (hasBackdropBounds) {
-      bgMinX = minX;
-      bgMaxX = maxX;
-      bgMinY = top;
-      bgMaxY = bottom;
-    }
-  }
-
-  private int getTotalWidth(int[] colWidths) {
-    int total = 0;
-    for (int w : colWidths) {
+    int total = spacing * (columns - 1);
+    for (int w : widths) {
       total += w;
     }
-    total += spacing * (colWidths.length - 1);
-    return total;
+    int startX = (screenWidth - total) / 2;
+    Arrays.fill(heights, top - TablistBox.FILL_INSET);
+
+    int minX = Integer.MAX_VALUE;
+    int maxX = Integer.MIN_VALUE;
+    int bottom = top;
+    for (TablistBox box : boxes) {
+      int column = shortest(heights, box.allowedColumns());
+      int x = startX;
+      for (int j = 0; j < column; j++) {
+        x += widths[j] + spacing;
+      }
+      int y = heights[column];
+      box.moveTo(x, y);
+      heights[column] += box.height() + spacing;
+
+      minX = Math.min(minX, x + TablistBox.FILL_INSET);
+      maxX = Math.max(maxX, x + box.width() - TablistBox.FILL_INSET);
+      bottom = Math.max(bottom, y + box.height() - TablistBox.FILL_INSET);
+    }
+
+    hasBounds = minX <= maxX;
+    bgMinX = minX;
+    bgMaxX = maxX;
+    bgMinY = top;
+    bgMaxY = bottom;
   }
 
   void render(DrawContext context) {
-    if (hasBackdropBounds) {
-      int padding = padding();
+    if (hasBounds) {
       int left = Math.max(0, bgMinX - padding);
       int top = Math.max(0, bgMinY - padding);
       int right = Math.min(screenWidth, bgMaxX + padding);
       int bottom = Math.min(screenHeight, bgMaxY + padding);
-      if (backdropEnabled) {
+      if (backdrop) {
         context.fill(left, top, right, bottom, backdropColor);
       }
       if (frame != null) {
@@ -138,11 +115,11 @@ final class TablistLayout {
             bottom + FRAME_BORDER / 2);
       }
     }
-    for (TablistBox box : getActiveBoxes()) {
-      box.render(context);
+    TextRenderer font = MinecraftClient.getInstance().textRenderer;
+    for (TablistBox box : boxes) {
+      box.render(context, font);
     }
   }
-
   private void drawFrame(DrawContext context, int x1, int y1, int x2, int y2) {
     Sprite sprite = MinecraftClient.getInstance().getGuiAtlasManager().getSprite(frame);
     int texW = sprite.getContents().getWidth();
@@ -187,19 +164,22 @@ final class TablistLayout {
     return sprite.getMinV() + (sprite.getMaxV() - sprite.getMinV()) * fraction;
   }
 
-  private int getShortestColumn(int[] colHeights, List<Integer> allowed) {
-    List<Integer> candidates =
-        allowed != null ? allowed : IntStream.range(0, colHeights.length).boxed().toList();
-    int minCol = candidates.get(0);
-    for (int c : candidates) {
-      if (colHeights[c] < colHeights[minCol]) {
-        minCol = c;
+  private int shortest(int[] heights, int[] allowed) {
+    if (allowed == null) {
+      int min = 0;
+      for (int c = 1; c < heights.length; c++) {
+        if (heights[c] < heights[min]) {
+          min = c;
+        }
+      }
+      return min;
+    }
+    int min = allowed[0];
+    for (int c : allowed) {
+      if (heights[c] < heights[min]) {
+        min = c;
       }
     }
-    return minCol;
-  }
-
-  private List<TablistBox> getActiveBoxes() {
-    return boxes.stream().filter(box -> !box.getSection().isEmpty()).toList();
+    return min;
   }
 }

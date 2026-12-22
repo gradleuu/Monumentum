@@ -1,6 +1,7 @@
 package io.max.monumentum.client.mixin.item;
 
-import io.max.monumentum.client.item.MonumentaItemClassifier;
+import io.max.monumentum.feature.Trigger;
+import io.max.monumentum.feature.Triggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.item.BlockItem;
@@ -19,7 +20,7 @@ public abstract class BlockItemMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;decrement(I)V"))
   private void monumentum$preserveFirmamentStack(
       ItemStack stack, int amount, ItemPlacementContext context) {
-    if (context.getWorld().isClient && MonumentaItemClassifier.isPlacementProtected(stack)) {
+    if (context.getWorld().isClient && Triggers.first(Trigger.PLACEMENT_PREVIEW, stack) != null) {
       return;
     }
 
@@ -33,7 +34,7 @@ public abstract class BlockItemMixin {
       return;
     }
 
-    Block preview = MonumentaItemClassifier.getPlacementPreview(context.getStack());
+    Block preview = Triggers.first(Trigger.PLACEMENT_PREVIEW, context.getStack());
     if (preview != null) {
       cir.setReturnValue(preview.getDefaultState());
     }

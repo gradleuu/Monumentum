@@ -1,9 +1,13 @@
 package io.max.monumentum.feature.features.effects;
 
+import static io.max.monumentum.feature.Trigger.TICK;
+
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.feature.FeatureInfo;
+import io.max.monumentum.feature.On;
 import io.max.monumentum.feature.type.GeneralGuiFeature;
 import io.max.monumentum.hud.HudBackground;
+import io.max.monumentum.util.Teal;
 import io.max.monumentum.util.EffectFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -18,9 +22,11 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-@FeatureInfo(id = "effects_hud", options = EffectsHudOptions.class)
+@FeatureInfo(
+    id = "effects_hud",
+    options = EffectsHudOptions.class,
+    anchor = @FeatureInfo.Anchor(y = 0.45f, offsetX = 2))
 public final class EffectsHudFeature extends GeneralGuiFeature {
-  private static final int REFRESH_TICKS = 5;
   private static final int PADDING = 3;
   private static final int LINE_GAP = 1;
   private static final int TEXT_COLOR = 0xFF_FF_FF_FF;
@@ -34,11 +40,7 @@ public final class EffectsHudFeature extends GeneralGuiFeature {
   private int width;
   private int height;
 
-  @Override
-  protected void listenForChanges() {
-    everyNTicksWhileInGame("reading effects", REFRESH_TICKS, this::read);
-  }
-
+  @On(value = TICK, every = 5)
   private void read(ClientPlayerEntity player) {
     EffectsHudOptions o = options();
     List<EffectRow> next =
@@ -130,7 +132,7 @@ public final class EffectsHudFeature extends GeneralGuiFeature {
     String power =
         row.hasPower() ? " " + EffectFormat.power(Math.abs(row.power()), row.percentage()) : "";
     String stacks = o.showStackCount && row.stacks() > 1 ? " x" + row.stacks() : "";
-    String time = row.isInfinite() ? "" : " " + EffectFormat.time(row.ticks());
+    String time = row.isInfinite() ? "" : " " + Teal.ticks(row.ticks());
 
     String name = row.name();
     if (o.maxWidth > 0) {

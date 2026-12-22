@@ -1,10 +1,12 @@
 package io.max.monumentum.feature.features.compass;
 
+import static io.max.monumentum.feature.Trigger.HUD_RENDER;
+import static io.max.monumentum.feature.Trigger.TICK;
+
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
-import io.max.monumentum.util.render.WorldProjection;
-import java.util.Locale;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import io.max.monumentum.feature.On;
+import io.max.monumentum.util.Projector;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -24,21 +26,10 @@ public final class CompassWaypointFeature extends Feature {
   private static final int TEXT_BELOW_CENTER = 10;
 
   private final ItemStack compass = new ItemStack(Items.COMPASS);
-  private WorldProjection projection;
+  private final Projector projector = Projector.get();
   private @Nullable BlockPos target;
 
-  @Override
-  protected void hook() {
-    projection = WorldProjection.get();
-    everyTickWhileInGame("tick", this::refresh);
-    HudRenderCallback.EVENT.register(
-        (context, tickDelta) -> {
-          if (target != null) {
-            runOrDisableFeature("render", () -> render(context));
-          }
-        });
-  }
-
+  @On(TICK)
   private void refresh(ClientPlayerEntity player) {
     CompassWaypointOptions o = options();
     boolean show =
@@ -53,7 +44,8 @@ public final class CompassWaypointFeature extends Feature {
     return stack.getItem() instanceof CompassItem;
   }
 
-  private void render(DrawContext context) {
+  @On(HUD_RENDER)
+  private void render(DrawContext context, float tickDelta) {
     MinecraftClient client = MinecraftClient.getInstance();
     ClientPlayerEntity player = client.player;
     BlockPos pos = target;
@@ -61,7 +53,7 @@ public final class CompassWaypointFeature extends Feature {
       return;
     }
     Vector2f raw =
-        projection.toScreen(
+        projector.toScreen(
             Vec3d.ofCenter(pos),
             client.getWindow().getScaledWidth(),
             client.getWindow().getScaledHeight());
@@ -72,7 +64,7 @@ public final class CompassWaypointFeature extends Feature {
     int y = Math.round(raw.y);
     CompassWaypointOptions o = options();
     TextRenderer font = client.textRenderer;
-    String label = distanceLabel(player, pos);
+    String label = Projector.distance(player.getPos(), Vec3d.of(pos));
 
     if (o.showIcon) {
       context.drawItem(player, compass, x - ICON / 2, y - ICON / 2, 0);
@@ -81,15 +73,5 @@ public final class CompassWaypointFeature extends Feature {
     } else {
       context.drawTextWithShadow(font, label, x - font.getWidth(label) / 2, y, o.textColor);
     }
-  }
-
-  private static String distanceLabel(ClientPlayerEntity player, BlockPos target) {
-    double dx = target.getX() - player.getX();
-    double dy = target.getY() - player.getY();
-    double dz = target.getZ() - player.getZ();
-    int distance = (int) Math.sqrt(dx * dx + dy * dy + dz * dz);
-    return distance >= 1000
-        ? String.format(Locale.ROOT, "%.1fkm", distance / 1000.0)
-        : distance + "m";
   }
 }

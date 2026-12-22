@@ -20,5 +20,7 @@ public @interface ItemTarget {
 
   Class<? extends Item> type() default Item.class;
 
+  boolean shulker() default false;
+
   OverlayLayer layer() default OverlayLayer.TOP;
 }

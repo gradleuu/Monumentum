@@ -6,9 +6,12 @@ import io.max.monumentum.api.shard.ShardContext;
 import io.max.monumentum.api.shard.ShardId;
 import io.max.monumentum.util.font.Glyph;
 import java.util.ArrayDeque;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -21,14 +24,14 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
 
-final class TablistTextUtil {
+final class TablistText {
   private static final Pattern SHARD_PATTERN = Pattern.compile("<([a-z0-9]+)(?:-(\\d+))?>");
 
   private static final Pattern GUILD_TAG_CAPTURE = Pattern.compile("\\[(\\w+)]");
 
   private static final Pattern GUILD_TAG_STRIP = Pattern.compile("\\[.*?]\\s*");
 
-  private TablistTextUtil() {}
+  private TablistText() {}
 
   public record Options(
       boolean showShardEmojis,
@@ -60,54 +63,9 @@ final class TablistTextUtil {
     return processPlayersOnSameShard(original);
   }
 
+  @Nullable
   public static Text processShrineEntry(Text original) {
     return replaceShrine(original);
-  }
-
-  public static void parse(ClientPlayNetworkHandler connection, Options options) {
-    for (TablistSection section : TablistSection.values()) {
-      section.clear();
-    }
-
-    TablistSection current = null;
-    Text guildTag = null;
-
-    List<PlayerListEntry> slots =
-        connection.getPlayerList().stream()
-            .filter(entry -> entry.getProfile().getName().startsWith("|slot_"))
-            .sorted(Comparator.comparing(entry -> entry.getProfile().getName()))
-            .filter(entry -> entry.getDisplayName() != null)
-            .toList();
-
-    for (PlayerListEntry slot : slots) {
-      Text name = slot.getDisplayName();
-      String raw = name.getString().trim();
-
-      if (raw.isEmpty()) {
-        current = null;
-        continue;
-      }
-
-      if (!raw.startsWith("<")) {
-        TablistSection header = TablistSection.fromHeader(raw);
-        if (header != TablistSection.UNKNOWN) {
-          current = header;
-          if (options.inheritServerColors() && header != TablistSection.GUILD) {
-            header.setServerTitleColor(serverColor(name));
-          }
-          continue;
-        }
-      }
-
-      if (current != null) {
-        if (current == TablistSection.GUILD && options.showGuildTag() && guildTag == null) {
-          guildTag = detectGuildTag(name);
-        }
-        current.add(name, slot.getSkinTextures().texture(), connection, options);
-      }
-    }
-
-    TablistSection.GUILD.setDetectedTag(options.showGuildTag() ? guildTag : null);
   }
 
   @Nullable
@@ -293,22 +251,25 @@ final class TablistTextUtil {
     return Text.literal(node.getString());
   }
 
-  public static Text appendPing(Text processed, Text raw, ClientPlayNetworkHandler connection) {
-    String cleanName = cleanPlayerName(raw.getString());
-    if (cleanName.isEmpty()) {
-      return processed;
-    }
-
+  static Map<String, Integer> latencies(ClientPlayNetworkHandler connection) {
+    Map<String, Integer> out = new HashMap<>();
     for (PlayerListEntry real : connection.getPlayerList()) {
-      String profileName = real.getProfile().getName();
-      if (!profileName.startsWith("|slot_") && profileName.equals(cleanName)) {
-        int ping = real.getLatency();
-        return Text.empty()
-            .append(processed)
-            .append(Text.literal(" " + ping + "ms").styled(s -> s.withColor(pingColor(ping))));
+      String name = real.getProfile().getName();
+      if (!name.startsWith("|slot_")) {
+        out.put(name, real.getLatency());
       }
     }
-    return processed;
+    return out;
+  }
+
+  static Text appendPing(Text processed, Text raw, Map<String, Integer> latencies) {
+    Integer ping = latencies.get(cleanPlayerName(raw.getString()));
+    if (ping == null) {
+      return processed;
+    }
+    return Text.empty()
+        .append(processed)
+        .append(Text.literal(" " + ping + "ms").styled(s -> s.withColor(pingColor(ping))));
   }
 
   private static int pingColor(int ping) {
@@ -371,5 +332,46 @@ final class TablistTextUtil {
       offset += ownText.length();
     }
     return Style.EMPTY;
+  }
+
+  static List<Text> footerTimers(Text footer, boolean keepStyle) {
+    List<MutableText> segments = new ArrayList<>();
+    MutableText[] current = {Text.empty()};
+    splitPiped(footer, Style.EMPTY, keepStyle, segments, current);
+    segments.add(current[0]);
+
+    List<Text> result = new ArrayList<>();
+    for (MutableText segment : segments) {
+      String flat = segment.getString();
+      if (!flat.isBlank() && !flat.toLowerCase(Locale.ROOT).contains("total players")) {
+        result.add(segment);
+      }
+    }
+    return result;
+  }
+
+  private static void splitPiped(
+      Text node,
+      Style parent,
+      boolean keepStyle,
+      List<MutableText> segments,
+      MutableText[] current) {
+    Style style = node.getStyle().withParent(parent);
+    if (node.getContent() instanceof PlainTextContent.Literal literal) {
+      String[] parts = literal.string().replace(":", "").split("\\s*\\|\\s*", -1);
+      for (int i = 0; i < parts.length; i++) {
+        if (i > 0) {
+          segments.add(current[0]);
+          current[0] = Text.empty();
+        }
+        if (!parts[i].isEmpty()) {
+          MutableText piece = Text.literal(parts[i]);
+          current[0].append(keepStyle ? piece.setStyle(style) : piece);
+        }
+      }
+    }
+    for (Text sibling : node.getSiblings()) {
+      splitPiped(sibling, style, keepStyle, segments, current);
+    }
   }
 }

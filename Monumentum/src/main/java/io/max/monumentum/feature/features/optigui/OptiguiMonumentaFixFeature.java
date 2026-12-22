@@ -1,9 +1,12 @@
 package io.max.monumentum.feature.features.optigui;
 
+import static io.max.monumentum.feature.Trigger.SLOT_CLICKED;
+import static io.max.monumentum.feature.Trigger.START;
+
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
+import io.max.monumentum.feature.On;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -24,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * inventory, so OptiGUI never sees a block and can't pick the shulker color or
  * that it's an ender chest. This fix attempts to fix that.
  */
-@FeatureInfo(id = "optigui_monumenta_fix")
+@FeatureInfo(id = "optigui_monumenta_fix", requires = "optigui")
 public final class OptiguiMonumentaFixFeature extends Feature {
   private static final Identifier ENDER_CHEST = new Identifier("ender_chest");
 
@@ -33,18 +36,12 @@ public final class OptiguiMonumentaFixFeature extends Feature {
   private static final Set<String> PORTABLE_ENDER_NAMES =
       Set.of("Remnant of the Rose", "Bottomless Present");
 
-  private static volatile OptiguiMonumentaFixFeature instance;
-
   private record Clicked(Identifier container, boolean enderChest, long at) {}
 
   private @Nullable Clicked clicked;
 
-  @Override
-  protected void hook() {
-    if (!FabricLoader.getInstance().isModLoaded("optigui")) {
-      return;
-    }
-    instance = this;
+  @On(START)
+  private void hookIntoOptigui() {
     try {
       OptiguiBridge.beforeRetexturing(
           screen -> runOrDisableFeature("retexturing", () -> onScreenOpening(screen)));
@@ -53,16 +50,8 @@ public final class OptiguiMonumentaFixFeature extends Feature {
     }
   }
 
-  public static void onSlotClicked(
-      ScreenHandler handler, int slotId, int button, SlotActionType action) {
-    OptiguiMonumentaFixFeature feature = instance;
-    if (feature != null) {
-      feature.runOrDisableFeature(
-          "reading a click", () -> feature.remember(handler, slotId, button, action));
-    }
-  }
-
   // the click that opens one: right click with an empty cursor
+  @On(SLOT_CLICKED)
   private void remember(ScreenHandler handler, int slotId, int button, SlotActionType action) {
     if (action != SlotActionType.PICKUP
         || button != 1 // 1's a right click

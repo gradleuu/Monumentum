@@ -2,8 +2,8 @@ package io.max.monumentum.client;
 
 import io.max.monumentum.command.ShardCommand;
 import io.max.monumentum.feature.Features;
+import io.max.monumentum.feature.Triggers;
 import io.max.monumentum.hud.MonumentumHud;
-import io.max.monumentum.service.EquipmentService;
 import io.max.monumentum.util.Ticker;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -15,7 +15,7 @@ import org.lwjgl.glfw.GLFW;
 public final class MonumentumClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
-    EquipmentService.register();
+    Triggers.install();
     ShardCommand.register();
     initFeatures();
   }

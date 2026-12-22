@@ -11,16 +11,8 @@ public abstract class GeneralGuiFeature extends Feature implements HudWidget {
 
   protected abstract boolean hasSomethingToShow();
 
-  protected abstract void listenForChanges();
-
   protected final void requestRedraw() {
     redrawRequest.run();
-  }
-
-  @Override
-  protected final void hook() {
-    hud().addWidget(this);
-    listenForChanges();
   }
 
   @Override

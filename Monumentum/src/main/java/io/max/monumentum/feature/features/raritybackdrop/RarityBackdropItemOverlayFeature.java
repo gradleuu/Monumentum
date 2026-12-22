@@ -4,8 +4,7 @@ import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.type.ItemOverlayFeature;
 import io.max.monumentum.feature.type.ItemTarget;
 import io.max.monumentum.feature.type.OverlayLayer;
-import io.max.monumentum.util.nbt.MonumentaNbt;
-import net.minecraft.nbt.NbtCompound;
+import io.max.monumentum.util.Probe;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Identifier;
 
@@ -15,13 +14,18 @@ public final class RarityBackdropItemOverlayFeature extends ItemOverlayFeature {
   private static final Identifier SPRITE = new Identifier("monumentum", "rarity");
 
   @Override
-  protected Identifier texture(NbtCompound tag) {
-    return tag.getCompound("Monumenta").contains("Tier", NbtElement.STRING_TYPE) ? SPRITE : null;
+  protected boolean accepts(Probe item) {
+    return item.monumenta().contains("Tier", NbtElement.STRING_TYPE);
   }
 
   @Override
-  protected int tint(NbtCompound tag) {
-    return switch (MonumentaNbt.getTier(tag)) {
+  protected Identifier texture(Probe item) {
+    return SPRITE;
+  }
+
+  @Override
+  protected int tint(Probe item) {
+    return switch (item.tier()) {
       case "obfuscated" -> 0x703663;
       case "legendary" -> 0xE49B20;
       case "epic", "epiccharm" -> 0xAA00FF;
@@ -34,7 +38,6 @@ public final class RarityBackdropItemOverlayFeature extends ItemOverlayFeature {
       case "unique" -> 0xC8A2C8;
       case "uncommon" -> 0x70BC6D;
       case "patron" -> 0x55FF55;
-      case "common", "1", "2", "3", "4", "5" -> 0x444444;
       case "charm" -> 0xFFFF55;
       case "tier" -> 0xCCCCCC;
       default -> 0x444444;

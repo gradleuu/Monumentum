@@ -1,7 +1,7 @@
 package io.max.monumentum.client.mixin;
 
 import com.mojang.brigadier.suggestion.Suggestion;
-import io.max.monumentum.feature.features.chat.ChannelSuggestionHints;
+import io.max.monumentum.client.chat.SuggestionHints;
 import java.util.List;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.math.Rect2i;
@@ -22,6 +22,6 @@ public abstract class SuggestionWindowMixin {
   @Inject(method = "render", at = @At("TAIL"))
   private void monumentum$channelNames(
       DrawContext context, int mouseX, int mouseY, CallbackInfo ci) {
-    ChannelSuggestionHints.render(context, area, suggestions, inWindowIndex, selection);
+    SuggestionHints.render(context, area, suggestions, inWindowIndex, selection);
   }
 }

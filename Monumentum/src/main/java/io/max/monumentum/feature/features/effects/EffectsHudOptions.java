@@ -17,9 +17,6 @@ public class EffectsHudOptions extends HudFeatureOptions {
   public Map<String, CombineMode> combineModes = new LinkedHashMap<>();
 
   public EffectsHudOptions() {
-    anchorX = 0f;
-    anchorY = 0.45f;
-    offsetX = 2;
     combineModes.put("Knockback Resistance", CombineMode.ADDITIVE);
     combineModes.put("Ability Cooldowns", CombineMode.INVERSE_MULTIPLICATIVE);
   }

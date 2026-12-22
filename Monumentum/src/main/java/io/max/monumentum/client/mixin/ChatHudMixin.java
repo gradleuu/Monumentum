@@ -1,6 +1,7 @@
 package io.max.monumentum.client.mixin;
 
-import io.max.monumentum.feature.features.chatenhancer.ChatEnhancerFeature;
+import io.max.monumentum.feature.Trigger;
+import io.max.monumentum.feature.Triggers;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,8 +14,8 @@ public abstract class ChatHudMixin {
       method =
           "addMessage(Lnet/minecraft/text/Text;Lnet/minecraft/network/message/MessageSignatureData;Lnet/minecraft/client/gui/hud/MessageIndicator;)V",
       at = @At("HEAD"),
-      argsOnly = true)
+      argsOnly = true, name = "message")
   private Text monumentum$enhance(Text message) {
-    return ChatEnhancerFeature.enhance(message);
+    return Triggers.chain(Trigger.CHAT_LINE, message);
   }
 }

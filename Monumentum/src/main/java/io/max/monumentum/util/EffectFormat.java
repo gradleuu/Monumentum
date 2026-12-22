@@ -13,8 +13,4 @@ public final class EffectFormat {
             : String.format(Locale.ROOT, "%.1f", rounded);
     return percentage ? number + "%" : number;
   }
-
-  public static String time(int ticks) {
-    return ResetTimers.format((ticks + 19) / 20);
-  }
 }

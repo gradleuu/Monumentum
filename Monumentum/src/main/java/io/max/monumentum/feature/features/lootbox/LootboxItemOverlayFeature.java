@@ -3,11 +3,11 @@ package io.max.monumentum.feature.features.lootbox;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.type.ItemOverlayFeature;
 import io.max.monumentum.feature.type.ItemTarget;
+import io.max.monumentum.util.Probe;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TreeMap;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -36,32 +36,15 @@ public final class LootboxItemOverlayFeature extends ItemOverlayFeature {
     }
   }
 
-  private record Summary(@Nullable Label label, @Nullable Tooltip tooltip) {}
-
-  private static final Summary NONE = new Summary(null, null);
-
   @Override
-  protected Label label(NbtCompound tag) {
-    return summary(tag).label();
+  protected Label label(Probe item) {
+    int shares = item.playerModified().getCompound("Lootbox").getInt("ShareCount");
+    return shares > 0 ? Label.count(Text.literal(String.valueOf(shares))) : null;
   }
 
   @Override
-  protected TooltipData tooltip(ItemStack stack, NbtCompound tag) {
-    return summary(tag).tooltip();
-  }
-
-  private Summary summary(NbtCompound tag) {
-    return cached(tag, () -> build(tag));
-  }
-
-  private static Summary build(NbtCompound tag) {
-    NbtCompound box =
-        tag.getCompound("Monumenta").getCompound("PlayerModified").getCompound("Lootbox");
-    if (box.isEmpty()) {
-      return NONE;
-    }
-
-    NbtCompound index = box.getCompound("Index");
+  protected TooltipData tooltip(Probe item) {
+    NbtCompound index = item.playerModified().getCompound("Lootbox").getCompound("Index");
     Map<String, ItemStack> icons = new LinkedHashMap<>();
     Map<String, Integer> currencies = new LinkedHashMap<>();
     Map<String, Integer> tiers = new TreeMap<>();
@@ -72,10 +55,7 @@ public final class LootboxItemOverlayFeature extends ItemOverlayFeature {
         continue;
       }
       int amount = entry.getInt("amount");
-      String tier =
-          Objects.requireNonNullElse(stack.getNbt(), new NbtCompound())
-              .getCompound("Monumenta")
-              .getString("Tier");
+      String tier = Probe.of(stack).monumenta().getString("Tier");
       if (tier.equals("currency") || tier.equals("event_currency")) {
         String name = stack.getName().getString();
         icons.putIfAbsent(name, stack);
@@ -111,34 +91,23 @@ public final class LootboxItemOverlayFeature extends ItemOverlayFeature {
       (tier.equals("rare") ? always : onShift).add(row);
     });
 
-    Tooltip tooltip = null;
-    if (!always.isEmpty() || !onShift.isEmpty()) {
-      List<Row> collapsed = new ArrayList<>(always);
-      if (!onShift.isEmpty()) {
-        collapsed.add(
-            new Row(
-                null,
-                Text.literal("Hold SHIFT for full list")
-                    .formatted(Formatting.DARK_GRAY, Formatting.ITALIC)));
-      }
-      List<Row> expanded = new ArrayList<>(always);
-      expanded.addAll(onShift);
-      tooltip = new Tooltip(collapsed.toArray(Row[]::new), expanded.toArray(Row[]::new));
+    if (always.isEmpty() && onShift.isEmpty()) {
+      return null;
     }
-
-    int shares = box.getInt("ShareCount");
-    Label label = shares > 0 ? Label.count(Text.literal(String.valueOf(shares))) : null;
-    return new Summary(label, tooltip);
+    List<Row> collapsed = new ArrayList<>(always);
+    if (!onShift.isEmpty()) {
+      collapsed.add(
+          new Row(
+              null,
+              Text.literal("Hold SHIFT for full list")
+                  .formatted(Formatting.DARK_GRAY, Formatting.ITALIC)));
+    }
+    List<Row> expanded = new ArrayList<>(always);
+    expanded.addAll(onShift);
+    return new Tooltip(collapsed.toArray(Row[]::new), expanded.toArray(Row[]::new));
   }
 
-  private static final class Tooltip implements TooltipData, TooltipComponent {
-    private final Row[] collapsed;
-    private final Row[] expanded;
-
-    private Tooltip(Row[] collapsed, Row[] expanded) {
-      this.collapsed = collapsed;
-      this.expanded = expanded;
-    }
+  private record Tooltip(Row[] collapsed, Row[] expanded) implements TooltipData, TooltipComponent {
 
     private Row[] rows() {
       return Screen.hasShiftDown() ? expanded : collapsed;

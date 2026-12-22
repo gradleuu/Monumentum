@@ -18,6 +18,7 @@ import java.nio.file.WatchKey;
 import java.nio.file.WatchService;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 public final class ConfigStore {
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -44,10 +45,19 @@ public final class ConfigStore {
 
   private final Map<String, FeatureOptions> options = new ConcurrentHashMap<>();
 
-  public <T extends FeatureOptions> T options(String id, Class<T> type) {
+  public <T extends FeatureOptions> T options(
+      String id, Class<T> type, Consumer<? super T> defaults) {
     return type.cast(
-            options.computeIfAbsent(
-                    id, key -> GSON.fromJson(config.features.getOrDefault(key, new JsonObject()), type)));
+        options.computeIfAbsent(
+            id,
+            key -> {
+              JsonObject saved = config.features.get(key);
+              T fresh = GSON.fromJson(saved == null ? new JsonObject() : saved, type);
+              if (saved == null) {
+                defaults.accept(fresh);
+              }
+              return fresh;
+            }));
   }
 
   public synchronized void edit(Runnable change) {

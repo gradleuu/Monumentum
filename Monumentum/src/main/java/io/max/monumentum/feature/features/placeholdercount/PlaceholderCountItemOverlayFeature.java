@@ -3,13 +3,10 @@ package io.max.monumentum.feature.features.placeholdercount;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.type.ItemOverlayFeature;
 import io.max.monumentum.feature.type.ItemTarget;
+import io.max.monumentum.util.Probe;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.text.Text;
 
 @FeatureInfo(id = "gui_placeholder_count_item_overlay")
@@ -17,59 +14,29 @@ import net.minecraft.text.Text;
 public final class PlaceholderCountItemOverlayFeature extends ItemOverlayFeature {
   private static final Pattern LEADING_COUNT = Pattern.compile("^(\\d+)");
   private static final Pattern TOTAL_COUNT = Pattern.compile("\\((\\d+) total\\)");
-  @Override
-  protected boolean accepts(ItemStack stack, NbtCompound tag) {
-    return tag.contains("Gui", NbtElement.COMPOUND_TYPE)
-        && tag.getCompound("Gui").getInt("Placeholder") == 1;
-  }
 
   @Override
-  protected Label label(NbtCompound tag) {
-    return cached(tag, () -> buildLabel(tag));
+  protected boolean accepts(Probe item) {
+    return item.at("Gui").getInt("Placeholder") == 1;
   }
 
-  private static Label buildLabel(NbtCompound tag) {
-    final String name;
-    try {
-      name = Text.Serialization.fromJson(tag.getCompound("display").getString("Name")).getString();
-    } catch (RuntimeException e) {
+  @Override
+  protected Label label(Probe item) {
+    Matcher leading = LEADING_COUNT.matcher(item.name());
+    if (!leading.find()) {
       return null;
     }
-
-    Matcher leadingCount = LEADING_COUNT.matcher(name);
-    if (!leadingCount.find()) {
-      return null;
-    }
-
-    String count = leadingCount.group(1);
-    Matcher totalCount = TOTAL_COUNT.matcher(name);
-    if (totalCount.find()) {
-      count = totalCount.group(1);
-    }
-
-    String displayCount = abbreviate(count);
-    Text text = Text.literal(displayCount);
-    int x = 17 - MinecraftClient.getInstance().textRenderer.getWidth(text);
-    return new Label(text, x, VANILLA_TEXT_Y, true);
+    Matcher total = TOTAL_COUNT.matcher(item.name());
+    long count = Long.parseLong(total.find() ? total.group(1) : leading.group(1));
+    return Label.count(Text.literal(abbreviate(count)), true);
   }
 
-  private static String abbreviate(String digits) {
-    long value;
-    try {
-      value = Long.parseLong(digits);
-    } catch (NumberFormatException e) {
-      return digits;
+  private static String abbreviate(long count) {
+    if (count < 1_000) {
+      return String.valueOf(count);
     }
-
-    if (value < 1_000) {
-      return digits;
-    }
-
-    double thousands = value / 1_000.0;
-    String formatted = String.format(Locale.ROOT, "%.1f", thousands);
-    if (formatted.endsWith(".0")) {
-      formatted = formatted.substring(0, formatted.length() - 2);
-    }
-    return formatted + "k";
+    String formatted = String.format(Locale.ROOT, "%.1f", count / 1_000.0);
+    return (formatted.endsWith(".0") ? formatted.substring(0, formatted.length() - 2) : formatted)
+        + "k";
   }
 }

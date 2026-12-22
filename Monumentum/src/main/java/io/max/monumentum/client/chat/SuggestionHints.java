@@ -1,9 +1,9 @@
-package io.max.monumentum.feature.features.chat;
+package io.max.monumentum.client.chat;
 
 import com.mojang.brigadier.suggestion.Suggestion;
+import io.max.monumentum.feature.Trigger;
+import io.max.monumentum.feature.Triggers;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -11,13 +11,12 @@ import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.util.math.Rect2i;
 import org.jetbrains.annotations.Nullable;
 
-public final class ChannelSuggestionHints {
-  private static final Pattern SHORTCUT = Pattern.compile("c([0-9])");
+public final class SuggestionHints {
   private static final int ROW_HEIGHT = 12;
   private static final int COLOR = 0x777777;
   private static final int COLOR_SELECTED = 0xAAAA44;
 
-  private ChannelSuggestionHints() {}
+  private SuggestionHints() {}
 
   public static int widen(int width, List<Suggestion> suggestions) {
     if (!inChat()) {
@@ -66,12 +65,8 @@ public final class ChannelSuggestionHints {
     if (s.getRange().getStart() != 1) {
       return null;
     }
-    Matcher m = SHORTCUT.matcher(s.getText());
-    if (!m.matches()) {
-      return null;
-    }
-    String name = ChannelShortcutsFeature.nameFor(m.group(1));
-    return name == null ? null : " → " + name;
+    String hint = Triggers.first(Trigger.SUGGESTION_HINT, s.getText());
+    return hint == null ? null : " → " + hint;
   }
 
   private static boolean inChat() {

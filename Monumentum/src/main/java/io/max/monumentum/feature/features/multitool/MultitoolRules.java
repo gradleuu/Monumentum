@@ -1,6 +1,6 @@
 package io.max.monumentum.feature.features.multitool;
 
-import io.max.monumentum.util.nbt.MonumentaEnchantmentParser;
+import io.max.monumentum.util.Probe;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -58,7 +58,7 @@ final class MultitoolRules {
   private MultitoolRules() {}
 
   static int level(ItemStack stack) {
-    return MonumentaEnchantmentParser.getLevel(stack, ENCHANTMENT);
+    return Probe.of(stack).level(ENCHANTMENT);
   }
 
   static boolean keepsToolOnUse(BlockState block) {

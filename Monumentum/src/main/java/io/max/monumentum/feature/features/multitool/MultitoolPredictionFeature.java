@@ -1,10 +1,15 @@
 package io.max.monumentum.feature.features.multitool;
 
+import static io.max.monumentum.feature.Trigger.GAME_MESSAGE;
+import static io.max.monumentum.feature.Trigger.KEEP_ON_DROP;
+import static io.max.monumentum.feature.Trigger.PACKET_SENT;
+import static io.max.monumentum.feature.Trigger.TICK;
+
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
+import io.max.monumentum.feature.On;
 import io.max.monumentum.feature.features.multitool.MultitoolPredictionOptions.Trigger;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -16,6 +21,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
+import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,8 +31,6 @@ public final class MultitoolPredictionFeature extends Feature {
   private static final String AUTO_SWAP_OFF = "Multitool Auto-Swap disabled.";
   private static final int SWAP_COOLDOWN_TICKS = 2;
 
-  private static volatile MultitoolPredictionFeature instance;
-
   private record Guess(
       ClientPlayerEntity player, int slot, ItemStack before, ItemStack guessed, int madeAt) {}
 
@@ -34,34 +38,7 @@ public final class MultitoolPredictionFeature extends Feature {
   private int ticks;
   private int lastSwapAt = -SWAP_COOLDOWN_TICKS;
 
-  @Override
-  protected void hook() {
-    instance = this;
-    everyTickWhileInGame("checking the guess", this::tick);
-    ClientReceiveMessageEvents.GAME.register(
-        (message, overlay) -> {
-          if (!overlay) {
-            runOrDisableFeature("reading auto-swap", () -> trackAutoSwap(message.getString()));
-          }
-        });
-  }
-
-  public static void onPacketSent(Packet<?> packet) {
-    MultitoolPredictionFeature feature = instance;
-    if (feature != null
-        && (packet instanceof PlayerActionC2SPacket
-            || packet instanceof PlayerInteractBlockC2SPacket
-            || packet instanceof PlayerInteractItemC2SPacket)) {
-      feature.runOrDisableFeature("guessing", () -> feature.onPacket(packet));
-    }
-  }
-
-  public static boolean keepOnDrop(ClientPlayerEntity player) {
-    MultitoolPredictionFeature feature = instance;
-    return feature != null
-        && feature.getOrDisableFeature("guessing a drop", false, () -> feature.onDrop(player));
-  }
-
+  @On(PACKET_SENT)
   private void onPacket(Packet<?> packet) {
     MinecraftClient client = MinecraftClient.getInstance();
     ClientPlayerEntity player = client.player;
@@ -99,6 +76,7 @@ public final class MultitoolPredictionFeature extends Feature {
     }
   }
 
+  @On(KEEP_ON_DROP)
   private boolean onDrop(ClientPlayerEntity player) {
     if (player.isCreative() || MultitoolRules.level(player.getMainHandStack()) <= 0) {
       return false;
@@ -149,6 +127,7 @@ public final class MultitoolPredictionFeature extends Feature {
     guess = new Guess(player, slot, before, guessed, ticks);
   }
 
+  @On(TICK)
   private void tick(ClientPlayerEntity player) {
     ticks++;
     Guess g = guess;
@@ -165,12 +144,12 @@ public final class MultitoolPredictionFeature extends Feature {
     }
   }
 
-  private void trackAutoSwap(String message) {
-    String text = message.trim();
+  @On(GAME_MESSAGE)
+  private void trackAutoSwap(Text message) {
+    String text = message.getString().trim();
     boolean on = text.equals(AUTO_SWAP_ON);
     if (on || text.equals(AUTO_SWAP_OFF)) {
-      MultitoolPredictionOptions o = options();
-      Monumentum.CONFIG.edit(() -> o.autoSwap = on);
+      Monumentum.CONFIG.edit(() -> this.<MultitoolPredictionOptions>options().autoSwap = on);
     }
   }
 }
