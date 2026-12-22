@@ -4,7 +4,7 @@ import io.max.monumentum.command.ShardCommand;
 import io.max.monumentum.feature.Features;
 import io.max.monumentum.feature.Triggers;
 import io.max.monumentum.hud.MonumentumHud;
-import io.max.monumentum.util.Ticker;
+import io.max.monumentum.util.Teal;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -23,9 +23,8 @@ public final class MonumentumClient implements ClientModInitializer {
   private static void initFeatures() {
     MonumentumHud hud = new MonumentumHud();
     hud.start();
-    Ticker ticker = new Ticker();
-    ticker.start();
-    Features.startAll(hud, ticker);
+    Teal.start();
+    Features.startAll(hud);
 
     KeyBinding openHudEditor =
         KeyBindingHelper.registerKeyBinding(

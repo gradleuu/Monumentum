@@ -31,7 +31,6 @@ import io.max.monumentum.feature.type.ItemOverlayFeature;
 import io.max.monumentum.feature.type.TablistFeature;
 import io.max.monumentum.hud.HudWidget;
 import io.max.monumentum.hud.MonumentumHud;
-import io.max.monumentum.util.Ticker;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -71,7 +70,7 @@ public final class Features {
 
   private Features() {}
 
-  public static void startAll(MonumentumHud hud, Ticker ticker) {
+  public static void startAll(MonumentumHud hud) {
     Set<Identifier> used = new HashSet<>();
     for (Supplier<? extends Feature> create : ALL) {
       Feature feature;
@@ -102,7 +101,7 @@ public final class Features {
         if (feature instanceof TablistFeature tablist) {
           TablistFeature.use(tablist);
         }
-        Triggers.bind(feature, ticker);
+        Triggers.bind(feature);
       } catch (RuntimeException | LinkageError e) {
         LOGGER.error("Feature {} can't be started", feature.id(), e);
       }

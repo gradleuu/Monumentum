@@ -1,6 +1,6 @@
 package io.max.monumentum.feature;
 
-import io.max.monumentum.util.Ticker;
+import io.max.monumentum.util.Teal;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -80,7 +80,7 @@ public final class Triggers {
     return value;
   }
 
-  static void bind(Feature feature, Ticker ticker) {
+  static void bind(Feature feature) {
     for (Class<?> type = feature.getClass(); type != Feature.class; type = type.getSuperclass()) {
       for (Method method : type.getDeclaredMethods()) {
         On on = method.getAnnotation(On.class);
@@ -90,7 +90,7 @@ public final class Triggers {
         Binding binding = new Binding(feature, method, on.value());
         switch (on.value()) {
           case START -> binding.call();
-          case TICK -> ticker.everyNTicks(on.every(), binding::call);
+          case TICK -> Teal.everyNTicks(on.every(), binding::call);
           default -> BOUND.computeIfAbsent(on.value(), t -> new ArrayList<>()).add(binding);
         }
       }
