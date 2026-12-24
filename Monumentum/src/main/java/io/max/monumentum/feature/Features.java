@@ -12,6 +12,8 @@ import io.max.monumentum.feature.features.compass.CompassWaypointFeature;
 import io.max.monumentum.feature.features.crimsoncontract.CrimsonContractSwitchReminderFeature;
 import io.max.monumentum.feature.features.effects.EffectsHudFeature;
 import io.max.monumentum.feature.features.firmament.FirmamentPlacementFeature;
+import io.max.monumentum.feature.features.hidehud.HideActionBarFeature;
+import io.max.monumentum.feature.features.hidehud.HideHeldItemTooltipFeature;
 import io.max.monumentum.feature.features.placeholdercount.PlaceholderCountItemOverlayFeature;
 import io.max.monumentum.feature.features.potion.InfinitePotionFeature;
 import io.max.monumentum.feature.features.injectors.InjectorsShulkerItemOverlayFeature;
@@ -52,6 +54,8 @@ public final class Features {
           CZAscensionSelectorItemOverlayFeature::new,
           EffectsHudFeature::new,
           FirmamentPlacementFeature::new,
+          HideActionBarFeature::new,
+          HideHeldItemTooltipFeature::new,
           InfinitePotionFeature::new,
           InjectorsShulkerItemOverlayFeature::new,
           InventoryButtonsFeature::new,

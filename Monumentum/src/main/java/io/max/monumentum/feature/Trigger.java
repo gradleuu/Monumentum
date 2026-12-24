@@ -20,10 +20,13 @@ public enum Trigger {
   PACKET_SENT(Result.NONE, Packet.class),
   SLOT_CLICKED(Result.NONE, ScreenHandler.class, int.class, int.class, SlotActionType.class),
   CHAT_LINE(Result.CHAIN, Text.class),
+  CHAT_CLEARED(Result.NONE),
   SUGGESTION_HINT(Result.FIRST, String.class),
   KEEP_ON_DROP(Result.ANY, ClientPlayerEntity.class),
   CROSSBOW_CHARGED(Result.ANY, ItemStack.class),
   PLACEMENT_PREVIEW(Result.FIRST, ItemStack.class),
+  HIDE_ACTION_BAR(Result.ANY),
+  HIDE_HELD_ITEM_TOOLTIP(Result.ANY),
   KEEP_THROWN(Result.ANY, ItemStack.class);
 
   enum Result {
