@@ -15,7 +15,7 @@ public abstract class TablistFeature extends Feature {
     active = feature;
   }
 
-  public static boolean render(
+  public static boolean dispatch(
       DrawContext context,
       int scaledWidth,
       int scaledHeight,

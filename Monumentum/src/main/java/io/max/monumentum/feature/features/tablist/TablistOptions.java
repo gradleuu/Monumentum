@@ -9,8 +9,6 @@ public class TablistOptions extends FeatureOptions {
 
   public boolean showShardEmojis = false;
 
-  public boolean expandOnSneak = false;
-
   public int maxEntriesPerColumn = 18;
 
   public boolean groupedColumns = true;
@@ -29,13 +27,9 @@ public class TablistOptions extends FeatureOptions {
 
   public int boxSpacing = 1;
 
-  public boolean showPing = false;
-
   public boolean showGuildTag = false;
 
   public boolean showResetTimers = true;
-
-  public boolean showCapIndicator = true;
 
   public boolean inheritServerColors = true;
 

@@ -1,9 +1,16 @@
 package io.max.monumentum.feature.features.tablist;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import io.max.monumentum.Monumentum;
+import io.max.monumentum.api.MonumentumApi;
+import io.max.monumentum.api.shard.ShardContext;
+import io.max.monumentum.api.shard.ShardId;
+import io.max.monumentum.util.Sprites;
+import io.max.monumentum.util.TablistMosaic;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -14,6 +21,9 @@ import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.Sprite;
+import net.minecraft.text.Text;
+import net.minecraft.text.TextColor;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -21,8 +31,13 @@ import org.joml.Matrix4f;
 final class TablistLayout {
   private static final int TOP = 10;
   private static final int FRAME_BORDER = 6;
+  private static final int INSET = 2;
+  private static final int MAX_ENTRIES = 200;
+  private static final int TITLE_GAP = 3;
+  private static final int HEAD = 8;
+  private static final int HEAD_OFFSET = HEAD + 5;
 
-  private final List<TablistBox> boxes = new ArrayList<>();
+  private final List<TablistSectionBox> boxes = new ArrayList<>();
   private final int columns;
   private final int spacing;
   private final int screenWidth;
@@ -32,10 +47,10 @@ final class TablistLayout {
   private final int padding;
   @Nullable private final Identifier frame;
 
-  private int bgMinX, bgMinY, bgMaxX, bgMaxY;
-  private boolean hasBounds;
+  @Nullable private int[] bounds;
 
-  TablistLayout(TablistOptions settings, int screenWidth, int screenHeight, @Nullable Identifier frame) {
+  TablistLayout(
+      TablistOptions settings, int screenWidth, int screenHeight, @Nullable Identifier frame) {
     this.columns = Math.max(1, settings.columns);
     this.spacing = settings.boxSpacing;
     this.screenWidth = screenWidth;
@@ -51,75 +66,73 @@ final class TablistLayout {
     return columns;
   }
 
-  void add(TablistBox box) {
+  void add(TablistSectionBox box) {
     boxes.add(box);
   }
 
   void arrange() {
     int top = TOP + padding;
-    int[] heights = new int[columns];
+
+    int[] column = new int[boxes.size()];
     int[] widths = new int[columns];
-    for (TablistBox box : boxes) {
-      int column = shortest(heights, box.allowedColumns());
-      widths[column] = Math.max(widths[column], box.width());
-      heights[column] += box.height() + spacing;
+    int[] heights = new int[columns];
+    for (int b = 0; b < boxes.size(); b++) {
+      TablistSectionBox box = boxes.get(b);
+      int c = shortest(heights, box.allowed);
+      column[b] = c;
+      widths[c] = Math.max(widths[c], box.width);
+      heights[c] += box.height + spacing;
     }
 
     int total = spacing * (columns - 1);
     for (int w : widths) {
       total += w;
     }
-    int startX = (screenWidth - total) / 2;
-    Arrays.fill(heights, top - TablistBox.FILL_INSET);
+    int x0 = (screenWidth - total) / 2;
+    int[] bottoms = new int[columns];
+    Arrays.fill(bottoms, top - INSET);
 
     int minX = Integer.MAX_VALUE;
     int maxX = Integer.MIN_VALUE;
     int bottom = top;
-    for (TablistBox box : boxes) {
-      int column = shortest(heights, box.allowedColumns());
-      int x = startX;
-      for (int j = 0; j < column; j++) {
+    for (int b = 0; b < boxes.size(); b++) {
+      TablistSectionBox box = boxes.get(b);
+      int c = column[b];
+      int x = x0;
+      for (int j = 0; j < c; j++) {
         x += widths[j] + spacing;
       }
-      int y = heights[column];
-      box.moveTo(x, y);
-      heights[column] += box.height() + spacing;
-
-      minX = Math.min(minX, x + TablistBox.FILL_INSET);
-      maxX = Math.max(maxX, x + box.width() - TablistBox.FILL_INSET);
-      bottom = Math.max(bottom, y + box.height() - TablistBox.FILL_INSET);
+      int y = bottoms[c];
+      box.x = x;
+      box.y = y;
+      bottoms[c] += box.height + spacing;
+      minX = Math.min(minX, x + INSET);
+      maxX = Math.max(maxX, x + box.width - INSET);
+      bottom = Math.max(bottom, y + box.height - INSET);
     }
-
-    hasBounds = minX <= maxX;
-    bgMinX = minX;
-    bgMaxX = maxX;
-    bgMinY = top;
-    bgMaxY = bottom;
+    bounds = boxes.isEmpty() ? null : new int[] {minX, top, maxX, bottom};
   }
 
   void render(DrawContext context) {
-    if (hasBounds) {
-      int left = Math.max(0, bgMinX - padding);
-      int top = Math.max(0, bgMinY - padding);
-      int right = Math.min(screenWidth, bgMaxX + padding);
-      int bottom = Math.min(screenHeight, bgMaxY + padding);
+    if (bounds != null) {
+      int left = Math.max(0, bounds[0] - padding);
+      int top = Math.max(0, bounds[1] - padding);
+      int right = Math.min(screenWidth, bounds[2] + padding);
+      int bottom = Math.min(screenHeight, bounds[3] + padding);
       if (backdrop) {
         context.fill(left, top, right, bottom, backdropColor);
       }
       if (frame != null) {
-        drawFrame(
-            context,
-            left - FRAME_BORDER / 2,
-            top - FRAME_BORDER / 2,
-            right + FRAME_BORDER / 2,
-            bottom + FRAME_BORDER / 2);
+        int half = FRAME_BORDER / 2;
+        drawFrame(context, left - half, top - half, right + half, bottom + half);
       }
     }
     TextRenderer font = MinecraftClient.getInstance().textRenderer;
-    for (TablistBox box : boxes) {
+    for (TablistSectionBox box : boxes) {
       box.render(context, font);
     }
   }
+
   private void drawFrame(DrawContext context, int x1, int y1, int x2, int y2) {
     Sprite sprite = MinecraftClient.getInstance().getGuiAtlasManager().getSprite(frame);
     int texW = sprite.getContents().getWidth();
@@ -129,10 +142,16 @@ final class TablistLayout {
     int[] xs = {x1, x1 + b, x2 - b, x2};
     int[] ys = {y1, y1 + b, y2 - b, y2};
     float[] us = {
-      sprite.getMinU(), u(sprite, (float) b / texW), u(sprite, (float) (texW - b) / texW), sprite.getMaxU()
+      sprite.getMinU(),
+      u(sprite, (float) b / texW),
+      u(sprite, (float) (texW - b) / texW),
+      sprite.getMaxU()
     };
     float[] vs = {
-      sprite.getMinV(), v(sprite, (float) b / texH), v(sprite, (float) (texH - b) / texH), sprite.getMaxV()
+      sprite.getMinV(),
+      v(sprite, (float) b / texH),
+      v(sprite, (float) (texH - b) / texH),
+      sprite.getMaxV()
     };
 
     RenderSystem.setShaderTexture(0, sprite.getAtlasId());
@@ -164,22 +183,192 @@ final class TablistLayout {
     return sprite.getMinV() + (sprite.getMaxV() - sprite.getMinV()) * fraction;
   }
 
-  private int shortest(int[] heights, int[] allowed) {
-    if (allowed == null) {
-      int min = 0;
-      for (int c = 1; c < heights.length; c++) {
-        if (heights[c] < heights[min]) {
-          min = c;
-        }
-      }
-      return min;
+  static @Nullable Identifier frameOf(TablistOptions settings) {
+    String style = settings.frameStyle;
+    if (style == null || style.isBlank() || style.equalsIgnoreCase("none")) {
+      return null;
     }
-    int min = allowed[0];
-    for (int c : allowed) {
+    if (settings.shardBasedFrame) {
+      Identifier shardFrame = frameId(MonumentumApi.shards().context().shardId().name());
+      if (Sprites.exists(shardFrame)) {
+        return shardFrame;
+      }
+    }
+    Identifier styleFrame = frameId(style.toLowerCase(Locale.ROOT));
+    return Sprites.exists(styleFrame) ? styleFrame : null;
+  }
+
+  private static Identifier frameId(String name) {
+    return new Identifier(Monumentum.MOD_ID, "tablist/frame/" + name);
+  }
+
+  private static int shortest(int[] heights, int[] candidates) {
+    int min = candidates[0];
+    for (int c : candidates) {
       if (heights[c] < heights[min]) {
         min = c;
       }
     }
     return min;
+  }
+
+  static final class TablistSectionBox {
+    final int[] allowed;
+
+    final int width;
+
+    final int height;
+
+    int x;
+
+    int y;
+
+    private final List<TablistEntry> rows;
+    private final Text title;
+    private final int titleColor;
+    private final int background;
+    private final int padding;
+    private final int lineHeight;
+    private final int columnGap;
+    private final int perColumn;
+    private final int[] columnWidths;
+    private final boolean heads;
+
+    TablistSectionBox(
+        TablistSection section,
+        TablistModel.TablistSectionRows content,
+        @Nullable Text guildTag,
+        TablistOptions settings,
+        int[] allowed,
+        TextRenderer font) {
+      this.allowed = allowed;
+      this.heads = section.hasPlayerHeads();
+      this.background = settings.backgroundColor;
+      this.padding = Math.max(0, settings.boxPadding);
+      this.lineHeight = Math.max(1, settings.lineHeight);
+      this.columnGap = Math.max(0, settings.columnGap);
+      this.rows = visible(content.entries);
+
+      Text guild = section == TablistSection.GUILD ? guildTag : null;
+      this.title = title(section, content.entries.size(), guild);
+      this.titleColor = titleColor(section, content, guild);
+
+      this.perColumn = rows.isEmpty() ? 1 : Math.max(1, settings.maxEntriesPerColumn);
+      int count = Math.max(1, (rows.size() + perColumn - 1) / perColumn);
+      this.columnWidths = new int[count];
+      int headOffset = heads ? HEAD_OFFSET : 0;
+      for (int i = 0; i < rows.size(); i++) {
+        int column = i / perColumn;
+        columnWidths[column] =
+            Math.max(columnWidths[column], font.getWidth(rows.get(i).displayName()) + headOffset);
+      }
+
+      int chrome = 2 * (INSET + padding);
+      int titleWidth = font.getWidth(title);
+      if (rows.isEmpty()) {
+        this.width = chrome + titleWidth;
+        this.height = chrome + font.fontHeight;
+      } else {
+        int contentWidth = (count - 1) * columnGap;
+        for (int w : columnWidths) {
+          contentWidth += w;
+        }
+        int shown = Math.min(rows.size(), perColumn);
+        this.width = chrome + Math.max(contentWidth, titleWidth);
+        this.height =
+            chrome + font.fontHeight + TITLE_GAP + (shown - 1) * lineHeight + font.fontHeight;
+      }
+    }
+
+    void render(DrawContext context, TextRenderer font) {
+      context.getMatrices().push();
+      try {
+        context.getMatrices().translate(0, 0, 300f);
+        context.fill(x + INSET, y + INSET, x + width - INSET, y + height - INSET, background);
+        int left = x + INSET + padding;
+        int top = y + INSET + padding;
+        context.drawText(font, title, left, top, titleColor, true);
+
+        int entriesTop = top + font.fontHeight + TITLE_GAP;
+        int columnX = left;
+        for (int i = 0; i < rows.size(); i++) {
+          int row = i % perColumn;
+          if (i > 0 && row == 0) {
+            columnX += columnWidths[i / perColumn - 1] + columnGap;
+          }
+          TablistEntry entry = rows.get(i);
+          int entryY = entriesTop + row * lineHeight;
+          int textX = columnX;
+          if (heads) {
+            if (entry.skin() != null) {
+              drawFace(context, entry.skin(), columnX, entryY);
+            }
+            textX += HEAD_OFFSET;
+          }
+          context.drawText(font, entry.displayName(), textX, entryY, 0xFFFFFFFF, true);
+        }
+      } finally {
+        context.getMatrices().pop();
+      }
+    }
+
+    private static void drawFace(DrawContext context, Identifier skin, int x, int y) {
+      context.drawTexture(skin, x, y, HEAD, HEAD, 8, 8, 8, 8, 64, 64);
+      context.drawTexture(skin, x, y, HEAD, HEAD, 40, 8, 8, 8, 64, 64);
+    }
+
+    private static List<TablistEntry> visible(List<TablistEntry> entries) {
+      int cap = MAX_ENTRIES - 1;
+      List<TablistEntry> out = new ArrayList<>(Math.min(entries.size(), MAX_ENTRIES));
+      int skipped = 0;
+      for (TablistEntry entry : entries) {
+        if (entry.displayName().getString().isBlank()) {
+          continue;
+        }
+        if (out.size() >= cap) {
+          skipped++;
+        } else {
+          out.add(entry);
+        }
+      }
+      if (skipped > 0) {
+        out.add(
+            new TablistEntry(
+                Text.literal("+" + skipped + " more").formatted(Formatting.GRAY), null));
+      }
+      return out;
+    }
+
+    private static Text title(TablistSection section, int count, @Nullable Text guildTag) {
+      if (section == TablistSection.PLAYERS) {
+        return shardTitle(count);
+      }
+      if (guildTag != null) {
+        return Text.literal(guildTag.getString() + " • " + count).setStyle(guildTag.getStyle());
+      }
+      Text title = Text.literal(section.title());
+      return section.hasPlayerHeads() ? title.copy().append(" • " + count) : title;
+    }
+
+    private static Text shardTitle(int count) {
+      ShardContext context = MonumentumApi.shards().context();
+      ShardId id = context.shardId();
+      String instance = "(" + (id.hasInstance() ? id.instance() : 1) + ")";
+      return TablistMosaic.shardEmoji(context.shard())
+          .append(
+              Text.literal(" " + context.shard().displayName() + " ")
+                  .append(Text.literal(instance).formatted(Formatting.DARK_GRAY))
+                  .append(" • " + count));
+    }
+
+    private static int titleColor(
+        TablistSection section, TablistModel.TablistSectionRows content, @Nullable Text guildTag) {
+      TextColor guildColor = guildTag == null ? null : guildTag.getStyle().getColor();
+      if (guildColor != null) {
+        return 0xFF000000 | guildColor.getRgb();
+      }
+      Integer server = content.serverColor;
+      return server != null ? server : section.titleColor();
+    }
   }
 }

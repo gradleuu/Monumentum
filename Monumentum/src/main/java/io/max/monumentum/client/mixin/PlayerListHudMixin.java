@@ -22,7 +22,7 @@ public abstract class PlayerListHudMixin {
       @Nullable ScoreboardObjective objective,
       CallbackInfo ci) {
     int scaledHeight = MinecraftClient.getInstance().getWindow().getScaledHeight();
-    if (TablistFeature.render(context, scaledWindowWidth, scaledHeight, scoreboard, objective)) {
+    if (TablistFeature.dispatch(context, scaledWindowWidth, scaledHeight, scoreboard, objective)) {
       ci.cancel();
     }
   }
