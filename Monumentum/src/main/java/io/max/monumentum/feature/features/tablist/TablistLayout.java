@@ -1,6 +1,7 @@
 package io.max.monumentum.feature.features.tablist;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.ShardContext;
@@ -35,6 +36,7 @@ final class TablistLayout {
   private static final int MAX_ENTRIES = 200;
   private static final int TITLE_GAP = 3;
   private static final int HEAD = 8;
+  private static final float Z = 300f;
   private static final int HEAD_OFFSET = HEAD + 5;
 
   private final List<TablistSectionBox> boxes = new ArrayList<>();
@@ -50,13 +52,13 @@ final class TablistLayout {
   @Nullable private int[] bounds;
 
   TablistLayout(
-      TablistOptions settings, int screenWidth, int screenHeight, @Nullable Identifier frame) {
+      MonumentumConfig.Tablist settings, int screenWidth, int screenHeight, @Nullable Identifier frame) {
     this.columns = Math.max(1, settings.columns);
     this.spacing = settings.boxSpacing;
     this.screenWidth = screenWidth;
     this.screenHeight = screenHeight;
     this.backdrop = settings.showBackdrop;
-    this.backdropColor = settings.backdropColor;
+    this.backdropColor = settings.backdropColor.toInt();
     this.frame = frame;
     int backdropPadding = Math.max(0, settings.backdropPadding);
     this.padding = frame == null ? backdropPadding : Math.max(backdropPadding, FRAME_BORDER);
@@ -129,8 +131,15 @@ final class TablistLayout {
     }
     TextRenderer font = MinecraftClient.getInstance().textRenderer;
     for (TablistSectionBox box : boxes) {
-      box.render(context, font);
+      box.renderBackground(context);
     }
+    // one batch, otherwise every single text is its own draw call
+    context.draw(
+        () -> {
+          for (TablistSectionBox box : boxes) {
+            box.renderText(context, font);
+          }
+        });
   }
 
   private void drawFrame(DrawContext context, int x1, int y1, int x2, int y2) {
@@ -183,9 +192,9 @@ final class TablistLayout {
     return sprite.getMinV() + (sprite.getMaxV() - sprite.getMinV()) * fraction;
   }
 
-  static @Nullable Identifier frameOf(TablistOptions settings) {
-    String style = settings.frameStyle;
-    if (style == null || style.isBlank() || style.equalsIgnoreCase("none")) {
+  static @Nullable Identifier frameOf(MonumentumConfig.Tablist settings) {
+    String style = settings.frameStyle.get();
+    if (style.isBlank() || style.equalsIgnoreCase("none")) {
       return null;
     }
     if (settings.shardBasedFrame) {
@@ -229,24 +238,24 @@ final class TablistLayout {
     private final int background;
     private final int padding;
     private final int lineHeight;
-    private final int columnGap;
     private final int perColumn;
-    private final int[] columnWidths;
+    private final int titleHeight;
+    private final int[] columnOffsets;
     private final boolean heads;
 
     TablistSectionBox(
         TablistSection section,
         TablistModel.TablistSectionRows content,
         @Nullable Text guildTag,
-        TablistOptions settings,
+        MonumentumConfig.Tablist settings,
         int[] allowed,
         TextRenderer font) {
       this.allowed = allowed;
       this.heads = section.hasPlayerHeads();
-      this.background = settings.backgroundColor;
+      this.background = settings.backgroundColor.toInt();
       this.padding = Math.max(0, settings.boxPadding);
       this.lineHeight = Math.max(1, settings.lineHeight);
-      this.columnGap = Math.max(0, settings.columnGap);
+      int columnGap = Math.max(0, settings.columnGap);
       this.rows = visible(content.entries);
 
       Text guild = section == TablistSection.GUILD ? guildTag : null;
@@ -255,12 +264,18 @@ final class TablistLayout {
 
       this.perColumn = rows.isEmpty() ? 1 : Math.max(1, settings.maxEntriesPerColumn);
       int count = Math.max(1, (rows.size() + perColumn - 1) / perColumn);
-      this.columnWidths = new int[count];
+      int[] columnWidths = new int[count];
+      this.titleHeight = font.fontHeight + TITLE_GAP;
       int headOffset = heads ? HEAD_OFFSET : 0;
       for (int i = 0; i < rows.size(); i++) {
         int column = i / perColumn;
         columnWidths[column] =
             Math.max(columnWidths[column], font.getWidth(rows.get(i).displayName()) + headOffset);
+      }
+
+      this.columnOffsets = new int[count];
+      for (int i = 1; i < count; i++) {
+        columnOffsets[i] = columnOffsets[i - 1] + columnWidths[i - 1] + columnGap;
       }
 
       int chrome = 2 * (INSET + padding);
@@ -280,36 +295,44 @@ final class TablistLayout {
       }
     }
 
-    void render(DrawContext context, TextRenderer font) {
+    void renderBackground(DrawContext context) {
       context.getMatrices().push();
       try {
-        context.getMatrices().translate(0, 0, 300f);
+        context.getMatrices().translate(0, 0, Z);
         context.fill(x + INSET, y + INSET, x + width - INSET, y + height - INSET, background);
-        int left = x + INSET + padding;
-        int top = y + INSET + padding;
-        context.drawText(font, title, left, top, titleColor, true);
-
-        int entriesTop = top + font.fontHeight + TITLE_GAP;
-        int columnX = left;
-        for (int i = 0; i < rows.size(); i++) {
-          int row = i % perColumn;
-          if (i > 0 && row == 0) {
-            columnX += columnWidths[i / perColumn - 1] + columnGap;
+        for (int i = 0; heads && i < rows.size(); i++) {
+          Identifier skin = rows.get(i).skin();
+          if (skin != null) {
+            drawFace(context, skin, rowX(i), rowY(i));
           }
-          TablistEntry entry = rows.get(i);
-          int entryY = entriesTop + row * lineHeight;
-          int textX = columnX;
-          if (heads) {
-            if (entry.skin() != null) {
-              drawFace(context, entry.skin(), columnX, entryY);
-            }
-            textX += HEAD_OFFSET;
-          }
-          context.drawText(font, entry.displayName(), textX, entryY, 0xFFFFFFFF, true);
         }
       } finally {
         context.getMatrices().pop();
       }
+    }
+
+    void renderText(DrawContext context, TextRenderer font) {
+      context.getMatrices().push();
+      try {
+        context.getMatrices().translate(0, 0, Z);
+        int left = x + INSET + padding;
+        context.drawText(font, title, left, y + INSET + padding, titleColor, true);
+        int headOffset = heads ? HEAD_OFFSET : 0;
+        for (int i = 0; i < rows.size(); i++) {
+          Text name = rows.get(i).displayName();
+          context.drawText(font, name, rowX(i) + headOffset, rowY(i), 0xFFFFFFFF, true);
+        }
+      } finally {
+        context.getMatrices().pop();
+      }
+    }
+
+    private int rowX(int i) {
+      return x + INSET + padding + columnOffsets[i / perColumn];
+    }
+
+    private int rowY(int i) {
+      return y + INSET + padding + titleHeight + i % perColumn * lineHeight;
     }
 
     private static void drawFace(DrawContext context, Identifier skin, int x, int y) {

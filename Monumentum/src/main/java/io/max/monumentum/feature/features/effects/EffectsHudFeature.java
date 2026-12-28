@@ -2,16 +2,19 @@ package io.max.monumentum.feature.features.effects;
 
 import static io.max.monumentum.feature.Trigger.TICK;
 
+import io.max.monumentum.Monumentum;
 import io.max.monumentum.api.MonumentumApi;
+import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.MonumentumConfig.CombineMode;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
 import io.max.monumentum.feature.type.GeneralGuiFeature;
-import io.max.monumentum.hud.HudBackground;
 import io.max.monumentum.util.Teal;
 import io.max.monumentum.util.EffectFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -22,11 +25,13 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-@FeatureInfo(
-    id = "effects_hud",
-    options = EffectsHudOptions.class,
-    anchor = @FeatureInfo.Anchor(y = 0.45f, offsetX = 2))
+@FeatureInfo(id = "effects_hud")
 public final class EffectsHudFeature extends GeneralGuiFeature {
+  @Override
+  protected MonumentumConfig.HudSection placement() {
+    return Monumentum.CONFIG.effectsHud;
+  }
+
   private static final int PADDING = 3;
   private static final int LINE_GAP = 1;
   private static final int TEXT_COLOR = 0xFF_FF_FF_FF;
@@ -35,6 +40,10 @@ public final class EffectsHudFeature extends GeneralGuiFeature {
   private List<EffectRow> rows = List.of();
   private Object lastLook;
 
+  // the config lines and what they parse to; saving the settings swaps the list for a new one
+  private List<String> modeLines;
+  private Map<String, CombineMode> modes = Map.of();
+
   private List<Text> lines = List.of();
   private int[] lineWidths = new int[0];
   private int width;
@@ -42,18 +51,22 @@ public final class EffectsHudFeature extends GeneralGuiFeature {
 
   @On(value = TICK, every = 5)
   private void read(ClientPlayerEntity player) {
-    EffectsHudOptions o = options();
+    MonumentumConfig.EffectsHud o = Monumentum.CONFIG.effectsHud;
     List<EffectRow> next =
         new ArrayList<>(MonumentumApi.effects().effects().stream().map(EffectRow::of).toList());
     if (o.combine) {
-      next = EffectCombiner.combine(next, o.combineModes);
+      if (o.combineModes != modeLines) {
+        modeLines = o.combineModes;
+        modes = o.combineModeMap();
+      }
+      next = EffectCombiner.combine(next, modes);
     }
     if (o.showVanillaEffects) {
       next.addAll(vanillaRows(player, o.hideHiddenVanillaEffects));
     }
 
     List<EffectRow> shown = next.stream().map(EffectRow::toWholeSeconds).toList();
-    Object look = List.of(shown, o.alignRight, background(o), o.maxWidth, o.showStackCount);
+    Object look = List.of(shown, o.alignRight, o.background, o.maxWidth, o.showStackCount);
     if (!look.equals(lastLook)) {
       lastLook = look;
       rows = shown;
@@ -84,7 +97,7 @@ public final class EffectsHudFeature extends GeneralGuiFeature {
 
   @Override
   public void refresh() {
-    EffectsHudOptions o = options();
+    MonumentumConfig.EffectsHud o = Monumentum.CONFIG.effectsHud;
     TextRenderer font = font();
     lines = rows.stream().map(row -> toText(row, o, font)).toList();
     lineWidths = lines.stream().mapToInt(font::getWidth).toArray();
@@ -107,9 +120,9 @@ public final class EffectsHudFeature extends GeneralGuiFeature {
 
   @Override
   public void render(DrawContext context, int left, int top) {
-    EffectsHudOptions o = options();
+    MonumentumConfig.EffectsHud o = Monumentum.CONFIG.effectsHud;
     TextRenderer font = font();
-    background(o).draw(context, left, top, width, height);
+    o.background.draw(context, left, top, width, height);
     int y = top + PADDING;
     for (int i = 0; i < lines.size(); i++) {
       int x = o.alignRight ? left + width - PADDING - lineWidths[i] : left + PADDING;
@@ -118,16 +131,11 @@ public final class EffectsHudFeature extends GeneralGuiFeature {
     }
   }
 
-  private static HudBackground background(EffectsHudOptions o) {
-    // null when the config names something that isn't a HudBackground
-    return o.background == null ? HudBackground.NONE : o.background;
-  }
-
   private static TextRenderer font() {
     return MinecraftClient.getInstance().textRenderer;
   }
 
-  private static Text toText(EffectRow row, EffectsHudOptions o, TextRenderer font) {
+  private static Text toText(EffectRow row, MonumentumConfig.EffectsHud o, TextRenderer font) {
     Text level = levelText(row.level());
     String power =
         row.hasPower() ? " " + EffectFormat.power(Math.abs(row.power()), row.percentage()) : "";

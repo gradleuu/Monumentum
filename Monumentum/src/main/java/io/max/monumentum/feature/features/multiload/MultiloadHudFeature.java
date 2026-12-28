@@ -2,6 +2,8 @@ package io.max.monumentum.feature.features.multiload;
 
 import static io.max.monumentum.feature.Trigger.CROSSBOW_CHARGED;
 
+import io.max.monumentum.Monumentum;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
 import io.max.monumentum.feature.type.OneLineTextGuiFeature;
@@ -12,11 +14,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-@FeatureInfo(
-    id = "multi_load_hud",
-    options = MultiLoadHudOptions.class,
-    anchor = @FeatureInfo.Anchor(x = 0.5f, y = 0.05f))
+@FeatureInfo(id = "multi_load_hud")
 public final class MultiloadHudFeature extends OneLineTextGuiFeature {
+  @Override
+  protected MonumentumConfig.HudSection placement() {
+    return Monumentum.CONFIG.multiLoadHud;
+  }
+
   @Override
   protected Text textToShow() {
     ClientPlayerEntity player = MinecraftClient.getInstance().player;
@@ -30,7 +34,7 @@ public final class MultiloadHudFeature extends OneLineTextGuiFeature {
   @On(CROSSBOW_CHARGED)
   private boolean loaded(ItemStack crossbow) {
     Probe item = Probe.of(crossbow);
-    return this.<MultiLoadHudOptions>options().showLoaded
+    return Monumentum.CONFIG.multiLoadHud.showLoaded
         && item.level("Multi-Load") > 0
         && ammo(item) > 0;
   }

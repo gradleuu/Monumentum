@@ -3,16 +3,18 @@ package io.max.monumentum.feature.features.vitals;
 import static io.max.monumentum.feature.Trigger.HUD_RENDER;
 import static io.max.monumentum.feature.Trigger.TICK;
 
+import io.max.monumentum.Monumentum;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.playerclass.ClassApi;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
 import io.max.monumentum.util.Projector;
+import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -21,56 +23,66 @@ import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector2f;
 
-@FeatureInfo(id = "player_vitals", options = PlayerVitalsOptions.class, enabledByDefault = false)
+@FeatureInfo(id = "player_vitals")
 public final class PlayerVitalsFeature extends Feature {
   private static final int GAP = 2;
 
-  private record Entry(PlayerVitals vitals, Text label, int labelWidth) {}
+  private record Entry(
+      PlayerVitals vitals, Text label, int labelWidth, Text name, int nameWidth) {
+    static Entry of(AbstractClientPlayerEntity player, PlayerVitals vitals) {
+      TextRenderer font = MinecraftClient.getInstance().textRenderer;
+      Text label = vitals.label();
+      Text name = player.getName();
+      return new Entry(vitals, label, font.getWidth(label), name, font.getWidth(name));
+    }
+  }
 
-  private final Map<UUID, Entry> shown = new HashMap<>();
+  // by uuid, not by player: a player would keep the whole world in memory after leaving
+  private Map<UUID, Entry> shown = Map.of();
   private final Projector projector = Projector.get();
 
   @On(TICK)
   private void refresh(ClientPlayerEntity self) {
     ClientWorld world = MinecraftClient.getInstance().world;
-    PlayerVitalsOptions o = options();
+    MonumentumConfig.PlayerVitals o = Monumentum.CONFIG.playerVitals;
     if (world == null || !classAllowed(o)) {
-      shown.clear();
+      shown = Map.of();
       return;
     }
-    double rangeSq = o.range * o.range;
-    TextRenderer font = MinecraftClient.getInstance().textRenderer;
-    Set<UUID> present = new HashSet<>();
-    for (AbstractClientPlayerEntity player : world.getPlayers()) {
-      if (player == self
-          || player.isSpectator()
-          || player.getMaxHealth() >= o.maxHealthCutoff
-          || player.squaredDistanceTo(self) > rangeSq) {
-        continue;
-      }
-      UUID id = player.getUuid();
-      present.add(id);
+    List<AbstractClientPlayerEntity> nearest =
+        world.getPlayers().stream()
+            .filter(player -> eligible(player, self, o))
+            .sorted(Comparator.comparingDouble(self::squaredDistanceTo))
+            .limit(Math.max(0, o.maxPlayers))
+            .toList();
+    Map<UUID, Entry> next = new HashMap<>();
+    for (AbstractClientPlayerEntity player : nearest) {
       PlayerVitals fresh = PlayerVitals.of(player);
-      Entry old = shown.get(id);
-      if (old == null || !old.vitals().equals(fresh)) {
-        Text label = fresh.label();
-        shown.put(id, new Entry(fresh, label, font.getWidth(label)));
-      }
+      Entry old = shown.get(player.getUuid());
+      boolean unchanged = old != null && old.vitals().equals(fresh);
+      next.put(player.getUuid(), unchanged ? old : Entry.of(player, fresh));
     }
-    shown.keySet().retainAll(present);
+    shown = next;
   }
 
-  private static boolean classAllowed(PlayerVitalsOptions o) {
+  private static boolean eligible(
+      AbstractClientPlayerEntity player, ClientPlayerEntity self, MonumentumConfig.PlayerVitals o) {
+    return player != self
+        && !player.isSpectator()
+        && player.getMaxHealth() < o.maxHealthCutoff
+        && player.squaredDistanceTo(self) <= o.range * o.range;
+  }
+
+  private static boolean classAllowed(MonumentumConfig.PlayerVitals o) {
     if (!o.onlyForClasses) {
       return true;
     }
     String current = MonumentumApi.find(ClassApi.class).map(api -> api.current().name()).orElse("");
-    return o.classes != null && o.classes.stream().anyMatch(current::equalsIgnoreCase);
+    return o.classes.stream().anyMatch(current::equalsIgnoreCase);
   }
 
   @On(HUD_RENDER)
@@ -80,19 +92,18 @@ public final class PlayerVitalsFeature extends Feature {
     if (shown.isEmpty() || world == null) {
       return;
     }
-    PlayerVitalsOptions o = options();
+    MonumentumConfig.PlayerVitals o = Monumentum.CONFIG.playerVitals;
     int width = client.getWindow().getScaledWidth();
     int height = client.getWindow().getScaledHeight();
-    for (Map.Entry<UUID, Entry> e : shown.entrySet()) {
-      PlayerEntity player = world.getPlayerByUuid(e.getKey());
-      if (!(player instanceof AbstractClientPlayerEntity clientPlayer)) {
+    for (AbstractClientPlayerEntity player : world.getPlayers()) {
+      Entry entry = shown.get(player.getUuid());
+      if (entry == null) {
         continue;
       }
       Vec3d anchor = player.getLerpedPos(tickDelta).add(0, player.getHeight() * o.anchorHeight, 0);
       Vector2f pos = projector.toScreen(anchor, width, height);
       if (pos != null) {
-        draw(
-            context, client.textRenderer, clientPlayer, e.getValue(), pos, Math.max(1, o.faceSize));
+        draw(context, client.textRenderer, player, entry, pos, Math.max(1, o.faceSize));
       }
     }
   }
@@ -104,16 +115,15 @@ public final class PlayerVitalsFeature extends Feature {
       Entry entry,
       Vector2f pos,
       int face) {
-    Text name = player.getName();
     int rowHeight = Math.max(face, font.fontHeight);
-    int rowWidth = face + GAP + font.getWidth(name);
+    int rowWidth = face + GAP + entry.nameWidth();
     int left = Math.round(pos.x - rowWidth / 2f);
     int top = Math.round(pos.y);
 
     PlayerSkinDrawer.draw(
         context, player.getSkinTextures(), left, top + (rowHeight - face) / 2, face);
     context.drawTextWithShadow(
-        font, name, left + face + GAP, top + (rowHeight - font.fontHeight) / 2 + 1, 0xFFFFFF);
+        font, entry.name(), left + face + GAP, top + (rowHeight - font.fontHeight) / 2 + 1, 0xFFFFFF);
 
     float scale = entry.vitals().scale();
     context.getMatrices().push();

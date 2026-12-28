@@ -2,6 +2,8 @@ package io.max.monumentum.feature.features.tablist;
 
 import static io.max.monumentum.feature.Trigger.TICK;
 
+import io.max.monumentum.Monumentum;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
 import io.max.monumentum.feature.type.TablistFeature;
@@ -11,7 +13,7 @@ import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import org.jetbrains.annotations.Nullable;
 
-@FeatureInfo(id = "monumentum_tablist", options = TablistOptions.class, enabledByDefault = false)
+@FeatureInfo(id = "monumentum_tablist")
 public final class MonumentumTablistFeature extends TablistFeature {
   private record Key(int tick, int width, int height) {}
 
@@ -45,7 +47,7 @@ public final class MonumentumTablistFeature extends TablistFeature {
     if (connection == null) {
       return null;
     }
-    TablistOptions settings = options();
+    MonumentumConfig.Tablist settings = Monumentum.CONFIG.tablist;
     TablistModel model = TablistModel.build(connection, settings);
 
     TablistLayout layout =

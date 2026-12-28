@@ -6,7 +6,7 @@ import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
 
-@FeatureInfo(id = "hide_action_bar", enabledByDefault = false)
+@FeatureInfo(id = "hide_action_bar")
 public final class HideActionBarFeature extends Feature {
   @On(HIDE_ACTION_BAR)
   private boolean hide() {

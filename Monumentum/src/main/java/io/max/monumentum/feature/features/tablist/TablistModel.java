@@ -2,6 +2,7 @@ package io.max.monumentum.feature.features.tablist;
 
 import static io.max.monumentum.util.Splicer.runs;
 
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.effect.Effect;
 import io.max.monumentum.client.mixin.accessor.PlayerListHudAccessor;
@@ -39,7 +40,7 @@ final class TablistModel {
 
   private TablistModel() {}
 
-  static TablistModel build(ClientPlayNetworkHandler connection, TablistOptions settings) {
+  static TablistModel build(ClientPlayNetworkHandler connection, MonumentumConfig.Tablist settings) {
     TablistModel model = new TablistModel();
     model.readSlots(connection, settings);
     model.addOwnRows(settings);
@@ -50,7 +51,7 @@ final class TablistModel {
     return sections.computeIfAbsent(section, s -> new TablistSectionRows());
   }
 
-  private void readSlots(ClientPlayNetworkHandler connection, TablistOptions settings) {
+  private void readSlots(ClientPlayNetworkHandler connection, MonumentumConfig.Tablist settings) {
     TablistSection current = null;
     List<PlayerListEntry> slots =
         connection.getPlayerList().stream()
@@ -88,7 +89,7 @@ final class TablistModel {
   }
 
   private void addPlayer(
-      TablistSection section, Text raw, PlayerListEntry slot, TablistOptions settings) {
+      TablistSection section, Text raw, PlayerListEntry slot, MonumentumConfig.Tablist settings) {
     Text shown = section.cleanRow(raw, settings);
     if (shown == null || shown.getString().isBlank()) {
       return;
@@ -100,7 +101,7 @@ final class TablistModel {
                 shown, section.hasPlayerHeads() ? slot.getSkinTextures().texture() : null));
   }
 
-  private void addOwnRows(TablistOptions settings) {
+  private void addOwnRows(MonumentumConfig.Tablist settings) {
     if (settings.showResetTimers) {
       addLine(TablistSection.TIMERS, timerRow("Next day", Teal.untilNextDay()));
       addLine(TablistSection.TIMERS, timerRow("Next week", Teal.untilNextWeek()));

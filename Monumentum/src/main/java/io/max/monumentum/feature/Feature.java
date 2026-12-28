@@ -3,10 +3,8 @@ package io.max.monumentum.feature;
 import static io.max.monumentum.Monumentum.LOGGER;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.FeatureOptions;
-import io.max.monumentum.config.HudFeatureOptions;
 import java.util.Objects;
-import java.util.function.Consumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.util.Identifier;
 
@@ -16,7 +14,7 @@ public abstract class Feature {
           getClass().getAnnotation(FeatureInfo.class),
           () -> getClass().getName() + " needs @FeatureInfo");
   private final Identifier id = new Identifier(Monumentum.MOD_ID, info.id());
-  private final Consumer<FeatureOptions> defaults = this::applyDefaults;
+  private final BooleanSupplier turnedOn = Monumentum.CONFIG.toggleOf(info.id());
   private volatile boolean brokenByError;
 
   public final Identifier id() {
@@ -27,21 +25,8 @@ public abstract class Feature {
     return info;
   }
 
-  private FeatureOptions raw() {
-    return Monumentum.CONFIG.options(info.id(), info.options(), defaults);
-  }
-
-  @SuppressWarnings("unchecked")
-  protected final <O extends FeatureOptions> O options() {
-    return (O) raw();
-  }
-
   public final boolean isTurnedOn() {
-    return raw().enabled;
-  }
-
-  public final void setTurnedOn(boolean turnedOn) {
-    Monumentum.CONFIG.edit(() -> raw().enabled = turnedOn);
+    return turnedOn.getAsBoolean();
   }
 
   protected final boolean isTurnedOnAndNotBroken() {
@@ -79,15 +64,5 @@ public abstract class Feature {
   protected final void disable(String where, RuntimeException e) {
     brokenByError = true;
     LOGGER.error("Feature {} broke in {} and is switched off", id, where, e);
-  }
-
-  private void applyDefaults(FeatureOptions fresh) {
-    fresh.enabled = info.enabledByDefault();
-    if (fresh instanceof HudFeatureOptions hud) {
-      hud.anchorX = info.anchor().x();
-      hud.anchorY = info.anchor().y();
-      hud.offsetX = info.anchor().offsetX();
-      hud.offsetY = info.anchor().offsetY();
-    }
   }
 }

@@ -11,8 +11,6 @@ import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -26,7 +24,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
 
-@FeatureInfo(id = "channel_shortcuts", options = ChannelShortcutsOptions.class)
+@FeatureInfo(id = "channel_shortcuts")
 public final class ChannelShortcutsFeature extends Feature {
   private static final Pattern SENT = Pattern.compile("c([0-9])");
   private static final Pattern TYPED = Pattern.compile("/c([0-9])");
@@ -57,6 +55,7 @@ public final class ChannelShortcutsFeature extends Feature {
   private void onSent(String command) {
     Matcher m = SENT.matcher(command);
     if (m.matches()) {
+      dropExpired();
       pending.addLast(new Pending(m.group(1), System.currentTimeMillis()));
     }
   }
@@ -73,13 +72,17 @@ public final class ChannelShortcutsFeature extends Feature {
     if (pending.isEmpty() || !m.matches()) {
       return;
     }
-    long now = System.currentTimeMillis();
-    while (!pending.isEmpty() && now - pending.peekFirst().sentAt() > REPLY_WINDOW_MS) {
-      pending.pollFirst();
-    }
+    dropExpired();
     Pending p = pending.pollFirst();
     if (p != null) {
       remember(p.digit(), m.group(1));
+    }
+  }
+
+  private void dropExpired() {
+    long now = System.currentTimeMillis();
+    while (!pending.isEmpty() && now - pending.peekFirst().sentAt() > REPLY_WINDOW_MS) {
+      pending.pollFirst();
     }
   }
 
@@ -88,13 +91,7 @@ public final class ChannelShortcutsFeature extends Feature {
     if (account == null || name.equals(lookup(account, digit))) {
       return;
     }
-    Monumentum.CONFIG.edit(() -> {
-      ChannelShortcutsOptions o = options();
-      if (o.channels == null) {
-        o.channels = new HashMap<>();
-      }
-      o.channels.computeIfAbsent(account, k -> new HashMap<>()).put(digit, name);
-    });
+    Monumentum.LEARNED.learn(account, digit, name);
   }
 
   private void renderHint(ChatScreen screen, DrawContext context) {
@@ -115,13 +112,8 @@ public final class ChannelShortcutsFeature extends Feature {
         font, hint, field.getX() + font.getWidth(drawn), field.getY(), 0xFFFFFF);
   }
 
-  private @Nullable String lookup(String account, String digit) {
-    ChannelShortcutsOptions o = options();
-    if (o.channels == null) {
-      return null;
-    }
-    Map<String, String> forAccount = o.channels.get(account);
-    return forAccount == null ? null : forAccount.get(digit);
+  private static @Nullable String lookup(String account, String digit) {
+    return Monumentum.LEARNED.channel(account, digit);
   }
 
   private static @Nullable String account() {

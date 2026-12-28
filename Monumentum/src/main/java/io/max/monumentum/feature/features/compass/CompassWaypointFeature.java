@@ -3,6 +3,8 @@ package io.max.monumentum.feature.features.compass;
 import static io.max.monumentum.feature.Trigger.HUD_RENDER;
 import static io.max.monumentum.feature.Trigger.TICK;
 
+import io.max.monumentum.Monumentum;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
@@ -20,7 +22,7 @@ import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
 
-@FeatureInfo(id = "compass_waypoint", options = CompassWaypointOptions.class)
+@FeatureInfo(id = "compass_waypoint")
 public final class CompassWaypointFeature extends Feature {
   private static final int ICON = 16;
   private static final int TEXT_BELOW_CENTER = 10;
@@ -28,10 +30,12 @@ public final class CompassWaypointFeature extends Feature {
   private final ItemStack compass = new ItemStack(Items.COMPASS);
   private final Projector projector = Projector.get();
   private @Nullable BlockPos target;
+  private int labelMetres = -1;
+  private String label = "";
 
   @On(TICK)
   private void refresh(ClientPlayerEntity player) {
-    CompassWaypointOptions o = options();
+    MonumentumConfig.Compass o = Monumentum.CONFIG.compass;
     boolean show =
         o.showWhenInInventory
             ? player.getInventory().containsAny(CompassWaypointFeature::isCompass)
@@ -62,16 +66,20 @@ public final class CompassWaypointFeature extends Feature {
     }
     int x = Math.round(raw.x);
     int y = Math.round(raw.y);
-    CompassWaypointOptions o = options();
+    MonumentumConfig.Compass o = Monumentum.CONFIG.compass;
     TextRenderer font = client.textRenderer;
-    String label = Projector.distance(player.getPos(), Vec3d.of(pos));
+    int metres = (int) player.getPos().distanceTo(Vec3d.of(pos));
+    if (metres != labelMetres) {
+      labelMetres = metres;
+      label = Projector.distance(metres);
+    }
+    int labelX = x - font.getWidth(label) / 2;
 
     if (o.showIcon) {
       context.drawItem(player, compass, x - ICON / 2, y - ICON / 2, 0);
-      context.drawTextWithShadow(
-          font, label, x - font.getWidth(label) / 2, y + TEXT_BELOW_CENTER, o.textColor);
+      context.drawTextWithShadow(font, label, labelX, y + TEXT_BELOW_CENTER, o.textColor.toInt());
     } else {
-      context.drawTextWithShadow(font, label, x - font.getWidth(label) / 2, y, o.textColor);
+      context.drawTextWithShadow(font, label, labelX, y, o.textColor.toInt());
     }
   }
 }

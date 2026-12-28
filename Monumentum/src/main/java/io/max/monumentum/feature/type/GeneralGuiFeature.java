@@ -1,13 +1,16 @@
 package io.max.monumentum.feature.type;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.HudFeatureOptions;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.hud.HudPosition;
 import io.max.monumentum.hud.HudWidget;
 
 public abstract class GeneralGuiFeature extends Feature implements HudWidget {
   private volatile Runnable redrawRequest = () -> {};
+
+  // the HUD element's section in MonumentumConfig, where its position is stored
+  protected abstract MonumentumConfig.HudSection placement();
 
   protected abstract boolean hasSomethingToShow();
 
@@ -26,21 +29,19 @@ public abstract class GeneralGuiFeature extends Feature implements HudWidget {
   }
 
   @Override
+  public final void setTurnedOn(boolean turnedOn) {
+    placement().enabled.validateAndSet(turnedOn);
+    Monumentum.CONFIG.save();
+  }
+
+  @Override
   public final HudPosition position() {
-    HudFeatureOptions o = options();
-    return new HudPosition(o.anchorX, o.anchorY, o.offsetX, o.offsetY);
+    return placement().position.get();
   }
 
   @Override
   public final void setPosition(HudPosition position) {
-    Monumentum.CONFIG.edit(
-        () -> {
-          HudFeatureOptions o = options();
-          o.anchorX = position.anchorX();
-          o.anchorY = position.anchorY();
-          o.offsetX = position.offsetX();
-          o.offsetY = position.offsetY();
-        });
+    placement().position.set(position);
   }
 
   @Override

@@ -29,8 +29,9 @@ public record HudPosition(float anchorX, float anchorY, int offsetX, int offsetY
     return new HudPosition(
         anchorX,
         anchorY,
-        Math.round(left - (screenWidth - itemWidth) * anchorX),
-        Math.round(top - (screenHeight - itemHeight) * anchorY));
+        // rounded the same way as in leftEdge and topEdge, so the item lands exactly here
+        left - Math.round((screenWidth - itemWidth) * anchorX),
+        top - Math.round((screenHeight - itemHeight) * anchorY));
   }
 
   private static float snapToNearestAnchor(float ratio) {

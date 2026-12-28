@@ -89,7 +89,7 @@ public final class Triggers {
         }
         Binding binding = new Binding(feature, method, on.value());
         switch (on.value()) {
-          case START -> binding.call();
+          case START -> binding.start();
           case TICK -> Teal.everyNTicks(on.every(), binding::call);
           default -> BOUND.computeIfAbsent(on.value(), t -> new ArrayList<>()).add(binding);
         }
@@ -134,17 +134,35 @@ public final class Triggers {
       method.setAccessible(true);
     }
 
+    // hot path: runs for every frame and packet, so no lambdas here
     @Nullable
     Object call(Object... args) {
+      if (!feature.isTurnedOnAndNotBroken()) {
+        return null;
+      }
       for (int i = 0; i < accepted.length; i++) {
         if (!accepted[i].isInstance(args[i])) {
           return null;
         }
       }
-      return feature.getOrDisableFeature(method.getName(), null, () -> invoke(args));
+      try {
+        return invoke(args);
+      } catch (RuntimeException e) {
+        feature.disable(method.getName(), e);
+        return null;
+      }
     }
 
-    private Object invoke(Object[] args) {
+    // runs even when the feature is off, so that it still works when turned on later
+    void start() {
+      try {
+        invoke();
+      } catch (RuntimeException e) {
+        feature.disable(method.getName(), e);
+      }
+    }
+
+    private Object invoke(Object... args) {
       try {
         return method.invoke(feature, args);
       } catch (InvocationTargetException e) {

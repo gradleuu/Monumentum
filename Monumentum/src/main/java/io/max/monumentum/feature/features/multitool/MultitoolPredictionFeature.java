@@ -6,10 +6,11 @@ import static io.max.monumentum.feature.Trigger.PACKET_SENT;
 import static io.max.monumentum.feature.Trigger.TICK;
 
 import io.max.monumentum.Monumentum;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
-import io.max.monumentum.feature.features.multitool.MultitoolPredictionOptions.Trigger;
+import io.max.monumentum.config.MonumentumConfig.MultitoolTrigger;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -25,14 +26,14 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import org.jetbrains.annotations.Nullable;
 
-@FeatureInfo(id = "multitool_prediction", options = MultitoolPredictionOptions.class)
+@FeatureInfo(id = "multitool_prediction")
 public final class MultitoolPredictionFeature extends Feature {
   private static final String AUTO_SWAP_ON = "Multitool Auto-Swap enabled.";
   private static final String AUTO_SWAP_OFF = "Multitool Auto-Swap disabled.";
   private static final int SWAP_COOLDOWN_TICKS = 2;
 
-  private record Guess(
-      ClientPlayerEntity player, int slot, ItemStack before, ItemStack guessed, int madeAt) {}
+  // no player in here: it would keep the whole world in memory after leaving
+  private record Guess(int slot, ItemStack before, ItemStack guessed, int madeAt) {}
 
   private @Nullable Guess guess;
   private int ticks;
@@ -45,16 +46,16 @@ public final class MultitoolPredictionFeature extends Feature {
     if (player == null || client.world == null || !client.isOnThread()) {
       return;
     }
-    MultitoolPredictionOptions o = options();
+    MonumentumConfig.Multitool o = Monumentum.CONFIG.multitool;
     if (packet instanceof PlayerActionC2SPacket action) {
       switch (action.getAction()) {
         case START_DESTROY_BLOCK -> {
-          if (o.autoSwap) {
+          if (o.autoSwap.get()) {
             autoSwap(player, client.world.getBlockState(action.getPos()));
           }
         }
         case SWAP_ITEM_WITH_OFFHAND -> {
-          if (o.trigger == Trigger.SWAP_HANDS) {
+          if (o.trigger == MultitoolTrigger.SWAP_HANDS) {
             swap(player);
           }
         }
@@ -62,7 +63,7 @@ public final class MultitoolPredictionFeature extends Feature {
       }
       return;
     }
-    if (o.trigger != Trigger.RIGHT_CLICK) {
+    if (o.trigger != MultitoolTrigger.RIGHT_CLICK) {
       return;
     }
     if (packet instanceof PlayerInteractBlockC2SPacket use && use.getHand() == Hand.MAIN_HAND) {
@@ -81,8 +82,8 @@ public final class MultitoolPredictionFeature extends Feature {
     if (player.isCreative() || MultitoolRules.level(player.getMainHandStack()) <= 0) {
       return false;
     }
-    MultitoolPredictionOptions o = options();
-    if (o.trigger == Trigger.DROP) {
+    MonumentumConfig.Multitool o = Monumentum.CONFIG.multitool;
+    if (o.trigger == MultitoolTrigger.DROP) {
       swap(player);
     }
     return true;
@@ -124,7 +125,7 @@ public final class MultitoolPredictionFeature extends Feature {
         guess != null && guess.slot() == slot && guess.guessed() == held ? guess.before() : held;
     ItemStack guessed = MultitoolRules.withItem(held, item);
     inventory.setStack(slot, guessed);
-    guess = new Guess(player, slot, before, guessed, ticks);
+    guess = new Guess(slot, before, guessed, ticks);
   }
 
   @On(TICK)
@@ -136,9 +137,9 @@ public final class MultitoolPredictionFeature extends Feature {
     }
     PlayerInventory inventory = player.getInventory();
     // the server sends new stacks, so a different object means it answered
-    if (g.player() != player || inventory.getStack(g.slot()) != g.guessed()) {
+    if (inventory.getStack(g.slot()) != g.guessed()) {
       guess = null;
-    } else if (ticks - g.madeAt() >= this.<MultitoolPredictionOptions>options().revertAfterTicks) {
+    } else if (ticks - g.madeAt() >= Monumentum.CONFIG.multitool.revertAfterTicks) {
       inventory.setStack(g.slot(), g.before());
       guess = null;
     }
@@ -149,7 +150,8 @@ public final class MultitoolPredictionFeature extends Feature {
     String text = message.getString().trim();
     boolean on = text.equals(AUTO_SWAP_ON);
     if (on || text.equals(AUTO_SWAP_OFF)) {
-      Monumentum.CONFIG.edit(() -> this.<MultitoolPredictionOptions>options().autoSwap = on);
+      Monumentum.CONFIG.multitool.autoSwap.validateAndSet(on);
+      Monumentum.CONFIG.save();
     }
   }
 }

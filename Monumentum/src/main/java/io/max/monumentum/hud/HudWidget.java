@@ -24,6 +24,7 @@ public interface HudWidget {
 
 	HudPosition position();
 
+	/** Takes effect at once, but is not written to disk until {@code Monumentum.CONFIG.save()}. */
 	void setPosition(HudPosition position);
 
 	void setRedrawRequest(Runnable redrawRequest);

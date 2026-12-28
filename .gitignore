@@ -8,3 +8,5 @@ out/
 hs_err_pid*
 run
 spike.txt
+.claude
+.codex

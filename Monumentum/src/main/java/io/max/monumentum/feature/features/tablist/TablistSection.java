@@ -3,6 +3,7 @@ package io.max.monumentum.feature.features.tablist;
 import static io.max.monumentum.util.Splicer.cut;
 import static io.max.monumentum.util.Splicer.runs;
 
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.ShardId;
 import io.max.monumentum.util.Splicer.Run;
@@ -56,7 +57,7 @@ enum TablistSection {
   private final int titleColor;
   private final boolean hasPlayerHeads;
   private final Predicate<String> isHeader;
-  private final BiFunction<Text, TablistOptions, Text> entry;
+  private final BiFunction<Text, MonumentumConfig.Tablist, Text> entry;
 
   /**
    * @param title the name drawn in the box's title
@@ -70,7 +71,7 @@ enum TablistSection {
       int titleColor,
       boolean hasPlayerHeads,
       Predicate<String> isHeader,
-      BiFunction<Text, TablistOptions, Text> entry) {
+      BiFunction<Text, MonumentumConfig.Tablist, Text> entry) {
     this.title = title;
     this.titleColor = titleColor;
     this.hasPlayerHeads = hasPlayerHeads;
@@ -103,7 +104,7 @@ enum TablistSection {
   }
 
   @Nullable
-  Text cleanRow(Text raw, TablistOptions options) {
+  Text cleanRow(Text raw, MonumentumConfig.Tablist options) {
     return entry.apply(raw, options);
   }
 
@@ -148,7 +149,7 @@ enum TablistSection {
     return Text.empty();
   }
 
-  static Text guild(Text node, TablistOptions options) {
+  static Text guild(Text node, MonumentumConfig.Tablist options) {
     Text processed = TablistMosaic.replaceShards(node, options.showShardEmojis);
     if (!options.showGuildTag) {
       return processed;

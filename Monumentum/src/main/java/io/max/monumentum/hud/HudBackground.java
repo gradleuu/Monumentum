@@ -1,8 +1,9 @@
 package io.max.monumentum.hud;
 
+import me.fzzyhmstrs.fzzy_config.util.EnumTranslatable;
 import net.minecraft.client.gui.DrawContext;
 
-public enum HudBackground {
+public enum HudBackground implements EnumTranslatable {
   NONE {
     @Override
     public void draw(DrawContext context, int left, int top, int width, int height) {}
@@ -15,4 +16,9 @@ public enum HudBackground {
   };
 
   public abstract void draw(DrawContext context, int left, int top, int width, int height);
+
+  @Override
+  public String prefix() {
+    return "monumentum.config.enum.HudBackground";
+  }
 }

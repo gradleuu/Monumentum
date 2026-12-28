@@ -58,8 +58,7 @@ public final class Projector {
     return new Vector2f((ndcX + 1f) / 2f * scaledWidth, (1f - ndcY) / 2f * scaledHeight);
   }
 
-  public static String distance(Vec3d from, Vec3d to) {
-    int metres = (int) from.distanceTo(to);
+  public static String distance(int metres) {
     return metres >= 1000
         ? String.format(Locale.ROOT, "%.1fkm", metres / 1000.0)
         : metres + "m";

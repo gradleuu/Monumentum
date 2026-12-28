@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -26,6 +25,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
+/** Draws over items. Only items with NBT get here, as every Monumenta item has some. */
 public abstract class ItemOverlayFeature extends Feature {
   public static final int VANILLA_TEXT_Y = 9;
 
@@ -36,19 +36,6 @@ public abstract class ItemOverlayFeature extends Feature {
   static {
     TooltipComponentCallback.EVENT.register(
         data -> data instanceof TooltipComponent component ? component : null);
-    ItemTooltipCallback.EVENT.register(
-        (stack, context, lines) -> {
-          Probe item = Probe.of(stack);
-          for (ItemOverlayFeature feature : ALL) {
-            try {
-              if (feature.isTurnedOnAndNotBroken() && feature.matches(stack, item)) {
-                feature.tooltipLines(item, lines);
-              }
-            } catch (RuntimeException e) {
-              feature.disable("tooltip lines", e);
-            }
-          }
-        });
   }
 
   public record Label(Text text, int x, int y, boolean replacesCount) {
@@ -112,8 +99,6 @@ public abstract class ItemOverlayFeature extends Feature {
     return null;
   }
 
-  protected void tooltipLines(Probe item, List<Text> lines) {}
-
   protected void render(DrawContext context, ItemStack stack, Probe item) {
     Identifier texture = texture(item);
     if (texture != null) {
@@ -155,6 +140,9 @@ public abstract class ItemOverlayFeature extends Feature {
   }
 
   public static @Nullable TooltipData tooltipFor(ItemStack stack) {
+    if (!stack.hasNbt()) {
+      return null;
+    }
     Probe item = Probe.of(stack);
     for (ItemOverlayFeature feature : ALL) {
       try {
@@ -174,7 +162,7 @@ public abstract class ItemOverlayFeature extends Feature {
   public static void renderAll(
       OverlayLayer layer, DrawContext context, ItemStack stack, int x, int y) {
     List<ItemOverlayFeature> features = BY_LAYER.get(layer);
-    if (features == null || stack.isEmpty()) {
+    if (features == null || !stack.hasNbt()) {
       return;
     }
     Probe item = Probe.of(stack);
@@ -199,7 +187,7 @@ public abstract class ItemOverlayFeature extends Feature {
 
   public static boolean replacesCount(ItemStack stack) {
     List<ItemOverlayFeature> features = BY_LAYER.get(OverlayLayer.TOP);
-    if (features == null || stack.isEmpty()) {
+    if (features == null || !stack.hasNbt()) {
       return false;
     }
     Probe item = Probe.of(stack);

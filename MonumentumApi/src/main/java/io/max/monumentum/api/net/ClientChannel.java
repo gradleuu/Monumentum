@@ -15,6 +15,8 @@ import org.jetbrains.annotations.ApiStatus;
 public final class ClientChannel {
   public static final Identifier ID = new Identifier("monumenta", "client_channel_v1");
 
+  private static final int MAX_REPORTED_UNKNOWN = 64;
+
   private final MessageRouter router;
   private final Set<String> reportedUnknown = ConcurrentHashMap.newKeySet();
   private final AtomicBoolean reportedMalformed = new AtomicBoolean();
@@ -47,7 +49,7 @@ public final class ClientChannel {
       return;
     }
     if (message instanceof ServerMessage.Unknown unknown) {
-      if (reportedUnknown.add(unknown.type())) {
+      if (reportedUnknown.size() < MAX_REPORTED_UNKNOWN && reportedUnknown.add(unknown.type())) {
         LOGGER.info("Ignoring unknown packet type '{}'", unknown.type());
       }
       return;

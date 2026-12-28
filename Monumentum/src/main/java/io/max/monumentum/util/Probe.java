@@ -1,6 +1,7 @@
 package io.max.monumentum.util;
 
-import com.google.common.collect.MapMaker;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import net.minecraft.block.ShulkerBoxBlock;
@@ -30,7 +32,14 @@ public final class Probe {
       List.of("common", "uncommon", "rare", "epic", "legendary");
   private static final Object NULL = new Object();
 
-  private static final Map<NbtCompound, Probe> CACHE = new MapMaker().weakKeys().makeMap();
+  // weakKeys only makes the lookup go by identity. A Probe holds its own tag, so the garbage
+  // collector can never free an entry by itself: the limits are what empties the cache.
+  private static final Cache<NbtCompound, Probe> CACHE =
+      CacheBuilder.newBuilder()
+          .weakKeys()
+          .maximumSize(2048)
+          .expireAfterAccess(1, TimeUnit.MINUTES)
+          .build();
   private static final Probe BLANK = new Probe(new NbtCompound());
 
   private final NbtCompound root;
@@ -54,7 +63,15 @@ public final class Probe {
   }
 
   public static Probe of(@Nullable NbtCompound tag) {
-    return tag == null ? BLANK : CACHE.computeIfAbsent(tag, Probe::new);
+    if (tag == null) {
+      return BLANK;
+    }
+    Probe probe = CACHE.getIfPresent(tag);
+    if (probe == null) {
+      probe = new Probe(tag);
+      CACHE.put(tag, probe);
+    }
+    return probe;
   }
 
   public NbtCompound monumenta() {

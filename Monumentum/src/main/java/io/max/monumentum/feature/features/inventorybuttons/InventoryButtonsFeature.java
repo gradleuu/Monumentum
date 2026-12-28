@@ -3,11 +3,10 @@ package io.max.monumentum.feature.features.inventorybuttons;
 import static io.max.monumentum.feature.Trigger.SCREEN_OPENED;
 
 import io.max.monumentum.Monumentum;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
-import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsOptions.Entry;
-import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsOptions.Side;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -18,30 +17,48 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
-@FeatureInfo(id = "inventory_buttons", options = InventoryButtonsOptions.class)
+@FeatureInfo(id = "inventory_buttons")
 public final class InventoryButtonsFeature extends Feature {
   private static final int MAX_COMMAND_LENGTH = 256;
 
+  /** One line of the config list: {@code label | command | icon | close}. */
+  private record Entry(String label, String command, String icon, boolean closeInventory) {
+    static @Nullable Entry parse(String line) {
+      String[] parts = line.split("\\|", -1);
+      if (parts.length < 2 || parts[1].isBlank()) {
+        return null;
+      }
+      String icon = parts.length > 2 ? parts[2].strip() : "";
+      boolean close = parts.length > 3 && parts[3].strip().equalsIgnoreCase("true");
+      return new Entry(parts[0].strip(), parts[1].strip(), icon, close);
+    }
+  }
+
   @On(SCREEN_OPENED)
   private void attach(InventoryScreen screen) {
-    InventoryButtonsOptions o = options();
-    if (o.buttons == null || o.buttons.isEmpty()) {
+    MonumentumConfig.InventoryButtons o = Monumentum.CONFIG.inventoryButtons;
+    List<Entry> entries = new ArrayList<>();
+    for (String line : o.buttons) {
+      Entry entry = Entry.parse(line);
+      if (entry != null) {
+        entries.add(entry);
+      }
+    }
+    if (entries.isEmpty()) {
       return;
     }
     int width = Math.max(4, o.buttonWidth);
     int height = Math.max(4, o.buttonHeight);
     List<CommandButton> buttons = new ArrayList<>();
-    for (Entry entry : o.buttons) {
-      if (entry == null || entry.command == null || entry.command.isBlank()) {
-        continue;
-      }
-      String command = entry.command.strip();
-      String label = entry.label == null ? "" : entry.label;
-      boolean close = entry.closeInventory;
+    for (Entry entry : entries) {
+      String command = entry.command();
+      String label = entry.label();
+      boolean close = entry.closeInventory();
       CommandButton button =
           new CommandButton(
-              width, height, label, command, icon(entry.icon), b -> run(command, close));
+              width, height, label, command, icon(entry.icon()), b -> run(command, close));
       buttons.add(button);
       Screens.getButtons(screen).add(button);
     }
@@ -56,13 +73,14 @@ public final class InventoryButtonsFeature extends Feature {
   private void layout(
       InventoryScreen screen,
       List<CommandButton> buttons,
-      InventoryButtonsOptions o,
+      MonumentumConfig.InventoryButtons o,
       int w,
       int h) {
     boolean visible = isTurnedOnAndNotBroken();
-    Side side = o.side == null ? Side.ABOVE : o.side;
+    MonumentumConfig.InventorySide side = o.side;
     int gap = Math.max(0, o.gap);
-    boolean horizontal = side == Side.ABOVE || side == Side.BELOW;
+    boolean horizontal =
+        side == MonumentumConfig.InventorySide.ABOVE || side == MonumentumConfig.InventorySide.BELOW;
     int edge = horizontal ? screen.backgroundWidth : screen.backgroundHeight;
     int step = horizontal ? w + gap : h + gap;
     int perLine = o.perLine > 0 ? o.perLine : Math.max(1, (edge + gap) / step);

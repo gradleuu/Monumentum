@@ -35,7 +35,7 @@ public final class Messenger {
                   .styled(
                       style ->
                           style.withColor(
-                              Kaleidoscope.style(Monumentum.CONFIG.get().messageColour)
+                              Kaleidoscope.style(Monumentum.CONFIG.messageColour.toInt())
                                   .getColor()));
 
           player.sendMessage(
