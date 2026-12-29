@@ -1,6 +1,5 @@
 package io.max.monumentum.client;
 
-import io.max.monumentum.command.ShardCommand;
 import io.max.monumentum.feature.Features;
 import io.max.monumentum.feature.Hooks;
 import io.max.monumentum.hud.MonumentumHud;
@@ -16,7 +15,6 @@ public final class MonumentumClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
     Hooks.register();
-    ShardCommand.register();
     initFeatures();
   }
 
