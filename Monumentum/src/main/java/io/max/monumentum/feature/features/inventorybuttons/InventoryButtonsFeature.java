@@ -4,6 +4,7 @@ import static io.max.monumentum.feature.Trigger.SCREEN_OPENED;
 
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.MonumentumConfig.InventorySide;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
@@ -39,20 +40,14 @@ public final class InventoryButtonsFeature extends Feature {
   @On(SCREEN_OPENED)
   private void attach(InventoryScreen screen) {
     MonumentumConfig.InventoryButtons o = Monumentum.CONFIG.inventoryButtons;
-    List<Entry> entries = new ArrayList<>();
+    int width = o.buttonWidth;
+    int height = o.buttonHeight;
+    List<CommandButton> buttons = new ArrayList<>();
     for (String line : o.buttons) {
       Entry entry = Entry.parse(line);
-      if (entry != null) {
-        entries.add(entry);
+      if (entry == null) {
+        continue;
       }
-    }
-    if (entries.isEmpty()) {
-      return;
-    }
-    int width = Math.max(4, o.buttonWidth);
-    int height = Math.max(4, o.buttonHeight);
-    List<CommandButton> buttons = new ArrayList<>();
-    for (Entry entry : entries) {
       String command = entry.command();
       String label = entry.label();
       boolean close = entry.closeInventory();
@@ -77,10 +72,9 @@ public final class InventoryButtonsFeature extends Feature {
       int w,
       int h) {
     boolean visible = isTurnedOnAndNotBroken();
-    MonumentumConfig.InventorySide side = o.side;
-    int gap = Math.max(0, o.gap);
-    boolean horizontal =
-        side == MonumentumConfig.InventorySide.ABOVE || side == MonumentumConfig.InventorySide.BELOW;
+    InventorySide side = o.side;
+    int gap = o.gap;
+    boolean horizontal = side == InventorySide.ABOVE || side == InventorySide.BELOW;
     int edge = horizontal ? screen.backgroundWidth : screen.backgroundHeight;
     int step = horizontal ? w + gap : h + gap;
     int perLine = o.perLine > 0 ? o.perLine : Math.max(1, (edge + gap) / step);
@@ -135,10 +129,10 @@ public final class InventoryButtonsFeature extends Feature {
   }
 
   private static ItemStack icon(String id) {
-    if (id == null || id.isBlank()) {
+    if (id.isEmpty()) {
       return ItemStack.EMPTY;
     }
-    Identifier parsed = Identifier.tryParse(id.strip());
+    Identifier parsed = Identifier.tryParse(id);
     if (parsed == null || !Registries.ITEM.containsId(parsed)) {
       Monumentum.LOGGER.warn("unknown icon item '{}'", id);
       return ItemStack.EMPTY;

@@ -2,10 +2,10 @@ package io.max.monumentum.feature.features.tablist;
 
 import static io.max.monumentum.util.Splicer.runs;
 
-import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.effect.Effect;
 import io.max.monumentum.client.mixin.accessor.PlayerListHudAccessor;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.util.EffectFormat;
 import io.max.monumentum.util.Splicer.Run;
 import io.max.monumentum.util.TablistMosaic;

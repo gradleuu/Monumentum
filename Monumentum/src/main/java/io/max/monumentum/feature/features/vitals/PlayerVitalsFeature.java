@@ -57,7 +57,7 @@ public final class PlayerVitalsFeature extends Feature {
         world.getPlayers().stream()
             .filter(player -> eligible(player, self, o))
             .sorted(Comparator.comparingDouble(self::squaredDistanceTo))
-            .limit(Math.max(0, o.maxPlayers))
+            .limit(o.maxPlayers)
             .toList();
     Map<UUID, Entry> next = new HashMap<>();
     for (AbstractClientPlayerEntity player : nearest) {
@@ -103,7 +103,7 @@ public final class PlayerVitalsFeature extends Feature {
       Vec3d anchor = player.getLerpedPos(tickDelta).add(0, player.getHeight() * o.anchorHeight, 0);
       Vector2f pos = projector.toScreen(anchor, width, height);
       if (pos != null) {
-        draw(context, client.textRenderer, player, entry, pos, Math.max(1, o.faceSize));
+        draw(context, client.textRenderer, player, entry, pos, o.faceSize);
       }
     }
   }

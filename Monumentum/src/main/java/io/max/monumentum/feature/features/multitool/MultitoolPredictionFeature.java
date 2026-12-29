@@ -7,10 +7,10 @@ import static io.max.monumentum.feature.Trigger.TICK;
 
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.MonumentumConfig.MultitoolTrigger;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.FeatureInfo;
 import io.max.monumentum.feature.On;
-import io.max.monumentum.config.MonumentumConfig.MultitoolTrigger;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;

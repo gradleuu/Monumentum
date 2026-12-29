@@ -12,7 +12,7 @@ final class EffectCombiner {
 
   private EffectCombiner() {}
 
-  static List<EffectRow> combine(List<EffectRow> rows, Map<String, ? extends CombineMode> overrides) {
+  static List<EffectRow> combine(List<EffectRow> rows, Map<String, CombineMode> overrides) {
     Map<String, List<EffectRow>> groups = new LinkedHashMap<>();
     for (EffectRow row : rows) {
       String key = row.name() + '\u0000' + row.percentage() + '\u0000' + row.hasPower();
@@ -28,7 +28,7 @@ final class EffectCombiner {
     return out;
   }
 
-  private static EffectRow merge(List<EffectRow> group, Map<String, ? extends CombineMode> overrides) {
+  private static EffectRow merge(List<EffectRow> group, Map<String, CombineMode> overrides) {
     EffectRow first = group.get(0);
     if (!first.hasPower()) {
       // a status like Silence lasts as long as the longest one
@@ -61,7 +61,7 @@ final class EffectCombiner {
     return copy(first, value, value > 0, shortest(group), group.size());
   }
 
-  static CombineMode modeFor(String name, boolean percentage, Map<String, ? extends CombineMode> overrides) {
+  static CombineMode modeFor(String name, boolean percentage, Map<String, CombineMode> overrides) {
     CombineMode override = overrides.get(name);
     if (override != null) {
       return override;

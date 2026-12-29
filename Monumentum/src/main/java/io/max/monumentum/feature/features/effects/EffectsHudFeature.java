@@ -27,11 +27,6 @@ import net.minecraft.util.Formatting;
 
 @FeatureInfo(id = "effects_hud")
 public final class EffectsHudFeature extends GeneralGuiFeature {
-  @Override
-  protected MonumentumConfig.HudSection placement() {
-    return Monumentum.CONFIG.effectsHud;
-  }
-
   private static final int PADDING = 3;
   private static final int LINE_GAP = 1;
   private static final int TEXT_COLOR = 0xFF_FF_FF_FF;
@@ -48,6 +43,11 @@ public final class EffectsHudFeature extends GeneralGuiFeature {
   private int[] lineWidths = new int[0];
   private int width;
   private int height;
+
+  @Override
+  protected MonumentumConfig.HudSection placement() {
+    return Monumentum.CONFIG.effectsHud;
+  }
 
   @On(value = TICK, every = 5)
   private void read(ClientPlayerEntity player) {

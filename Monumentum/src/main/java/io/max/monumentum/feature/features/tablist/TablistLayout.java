@@ -1,11 +1,11 @@
 package io.max.monumentum.feature.features.tablist;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.ShardContext;
 import io.max.monumentum.api.shard.ShardId;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.util.Sprites;
 import io.max.monumentum.util.TablistMosaic;
 import java.util.ArrayList;
@@ -53,15 +53,17 @@ final class TablistLayout {
 
   TablistLayout(
       MonumentumConfig.Tablist settings, int screenWidth, int screenHeight, @Nullable Identifier frame) {
-    this.columns = Math.max(1, settings.columns);
+    this.columns = settings.columns;
     this.spacing = settings.boxSpacing;
     this.screenWidth = screenWidth;
     this.screenHeight = screenHeight;
     this.backdrop = settings.showBackdrop;
     this.backdropColor = settings.backdropColor.toInt();
     this.frame = frame;
-    int backdropPadding = Math.max(0, settings.backdropPadding);
-    this.padding = frame == null ? backdropPadding : Math.max(backdropPadding, FRAME_BORDER);
+    this.padding =
+        frame == null
+            ? settings.backdropPadding
+            : Math.max(settings.backdropPadding, FRAME_BORDER);
   }
 
   int columns() {
@@ -223,13 +225,9 @@ final class TablistLayout {
 
   static final class TablistSectionBox {
     final int[] allowed;
-
     final int width;
-
     final int height;
-
     int x;
-
     int y;
 
     private final List<TablistEntry> rows;
@@ -253,16 +251,16 @@ final class TablistLayout {
       this.allowed = allowed;
       this.heads = section.hasPlayerHeads();
       this.background = settings.backgroundColor.toInt();
-      this.padding = Math.max(0, settings.boxPadding);
-      this.lineHeight = Math.max(1, settings.lineHeight);
-      int columnGap = Math.max(0, settings.columnGap);
+      this.padding = settings.boxPadding;
+      this.lineHeight = settings.lineHeight;
+      int columnGap = settings.columnGap;
       this.rows = visible(content.entries);
 
       Text guild = section == TablistSection.GUILD ? guildTag : null;
       this.title = title(section, content.entries.size(), guild);
       this.titleColor = titleColor(section, content, guild);
 
-      this.perColumn = rows.isEmpty() ? 1 : Math.max(1, settings.maxEntriesPerColumn);
+      this.perColumn = settings.maxEntriesPerColumn;
       int count = Math.max(1, (rows.size() + perColumn - 1) / perColumn);
       int[] columnWidths = new int[count];
       this.titleHeight = font.fontHeight + TITLE_GAP;

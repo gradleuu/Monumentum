@@ -3,9 +3,9 @@ package io.max.monumentum.feature.features.tablist;
 import static io.max.monumentum.util.Splicer.cut;
 import static io.max.monumentum.util.Splicer.runs;
 
-import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.ShardId;
+import io.max.monumentum.config.MonumentumConfig;
 import io.max.monumentum.util.Splicer.Run;
 import io.max.monumentum.util.TablistMosaic;
 import java.util.Locale;
@@ -53,6 +53,17 @@ enum TablistSection {
           onShardServer() ? sameShard(raw) : TablistMosaic.replaceShards(raw, o.showShardEmojis)),
   UNKNOWN("Null", 0xFFFFFFFF, false, h -> false, (raw, o) -> raw);
 
+  private static final Pattern GUILD_PREFIX = Pattern.compile("\\[.*?]\\s*");
+  private static final int GREY = 0xAAAAAA;
+
+  private static final Set<String> SHARD_SERVERS =
+      Set.of(
+          "server.playmonumenta.com",
+          "eu.playmonumenta.com",
+          "monumenta-17.playmonumenta.com",
+          "server-as.playmonumenta.com",
+          "server-na.playmonumenta.com");
+
   private final String title;
   private final int titleColor;
   private final boolean hasPlayerHeads;
@@ -93,7 +104,7 @@ enum TablistSection {
 
   int[] columnsFor(int columns, boolean grouped) {
     if (!grouped || columns <= 1) {
-      return IntStream.range(0, Math.max(1, columns)).toArray();
+      return IntStream.range(0, columns).toArray();
     }
     int right = columns - 1;
     return switch (this) {
@@ -118,17 +129,6 @@ enum TablistSection {
     return UNKNOWN;
   }
 
-  private static final Pattern GUILD_PREFIX = Pattern.compile("\\[.*?]\\s*");
-  private static final int GREY = 0xAAAAAA;
-
-  private static final Set<String> SHARD_SERVERS =
-      Set.of(
-          "server.playmonumenta.com",
-          "eu.playmonumenta.com",
-          "monumenta-17.playmonumenta.com",
-          "server-as.playmonumenta.com",
-          "server-na.playmonumenta.com");
-
   private static boolean onShardServer() {
     ServerInfo server = MinecraftClient.getInstance().getCurrentServerEntry();
     if (server == null) {
@@ -138,7 +138,7 @@ enum TablistSection {
     return SHARD_SERVERS.contains(host);
   }
 
-  static Text sameShard(Text node) {
+  private static Text sameShard(Text node) {
     ShardId current = MonumentumApi.shards().context().shardId();
     Matcher m = TablistMosaic.SHARD_TAG.matcher(node.getString());
     while (m.find()) {
@@ -149,7 +149,7 @@ enum TablistSection {
     return Text.empty();
   }
 
-  static Text guild(Text node, MonumentumConfig.Tablist options) {
+  private static Text guild(Text node, MonumentumConfig.Tablist options) {
     Text processed = TablistMosaic.replaceShards(node, options.showShardEmojis);
     if (!options.showGuildTag) {
       return processed;
@@ -165,7 +165,7 @@ enum TablistSection {
   }
 
   @Nullable
-  static Text shrines(Text node) {
+  private static Text shrines(Text node) {
     MutableText out = Text.empty();
     boolean any = false;
     for (Run run : runs(node)) {
