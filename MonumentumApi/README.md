@@ -13,7 +13,7 @@ A client-side Fabric library mod for Minecraft 1.20.4. It reads the messages the
 - [Server info](#server-info)
 - [Events](#events)
   - [What changed about an ability](#what-changed-about-an-ability)
-- [Your own shard data](#your-own-shard-data)
+- [Using another shard list](#using-another-shard-list)
 - [Config file](#config-file)
 
 ## Adding it to your mod
@@ -32,12 +32,10 @@ dependencies {
 
 [GitHub Packages](https://github.com/gradleuu/Monumentum/packages/3458904) has it too, as `io.max:monumentumapi:3.0.1`.
 
-Optionally add it to your `fabric.mod.json`:
+Players need MonumentumApi installed as well. To ship it inside your mod instead, add this next to `modImplementation`:
 
-```json
-"depends": {
-    "monumentum-api": ">=3.0.0"
-}
+```groovy
+include 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.0.1'
 ```
 
 ## Basics
@@ -51,25 +49,25 @@ Get every service from `MonumentumApi`:
 | [`effects()`](#effects) | Active Monumenta effects |
 | [`status()`](#silence) | Whether the player is silenced |
 | [`strikes()`](#strike-chests) | Chests in the current strike |
-| [`serverInfo()`](#server-info) | What the server allows |
+| [`serverInfo()`](#server-info) | One setting the server sends when the player joins |
 
 ```java
 ShardContext context = MonumentumApi.shards().context();
 ```
 
 > [!CAUTION]
-> **Don't call these while your mod is starting.** They throw `IllegalStateException` until MonumentumApi has started, and it may start after your mod. Registering [events](#events) in your initializer is fine. If you can't be sure, use `find`, which gives an `Optional`:
-> 
-> ```java
-> MonumentumApi.find(ClassApi.class).ifPresent(api -> ...);
-> ```
+> **Don't call these while your mod is starting.** They throw `IllegalStateException` until MonumentumApi has started, and it may start after your mod. Call them later, for example in an event, every tick or while drawing.
+>
+> Registering [events](#events) in your initializer is fine.
+>
+> `MonumentumApi.find(ClassApi.class)` gives an empty `Optional` instead of throwing. It doesn't wait for the service, so if it's empty, ask again later.
 
 > [!IMPORTANT]
 > **Nothing is `null`.** When something isn't known, you get an empty value such as `Shard.UNKNOWN`, `ClassInfo.NONE` or an empty list.
 > 
 > **Time left counts down by itself.** The server says once how long something lasts, and methods like `remainingTicks()` count from there. You can call them every frame. All times are in game ticks, 20 per second.
 >
-> **Other values don't change after you get them.** When the server sends something new, the API makes a new object. Ask the API again instead of keeping an old one.
+> **Other values don't change after you get them.** When the server sends something new, MonumentumApi makes a new object. Ask for it again instead of keeping an old one.
 
 ## Shards
 
@@ -78,8 +76,8 @@ ShardContext context = MonumentumApi.shards().context();
 
 context.shard().displayName();   // "Architect's Ring"
 context.shardId().name();        // "ring"
-context.shardId().instance();    // 2, for ring-2
-context.content();               // the strike or other special place, if any
+context.shardId().instance();    // 2 for ring-2, -1 if there is no number
+context.content();               // the strike the player is in, for example
 ```
 
 A `ShardContext` has four parts:
@@ -87,11 +85,11 @@ A `ShardContext` has four parts:
 | Part | Meaning |
 |---|---|
 | `shardId()` | Name and number of the server the player is on, like `ring-2` |
-| `shard()` | Details of that shard from the shard list |
+| `shard()` | Details of that shard from the shard list, or `Shard.UNKNOWN` |
 | `world()` | Name and number of the world the player is in |
-| `content()` | Details of the special place that world belongs to, or `Shard.UNKNOWN` |
+| `content()` | The entry in the shard list that has the world's name, for example a strike. `Shard.UNKNOWN` if there is none |
 
-`isComplete()` is `true` once the shard, shard number and world are all known. Between two shards everything is `UNKNOWN`.
+`isComplete()` is `true` once `shard()` and `world()` are both known. The shard doesn't need a number, and `content()` can still be unknown. Between two shards everything is `UNKNOWN`.
 
 > [!IMPORTANT]
 > The world can change without the shard changing, for example when the player enters a strike. Take all parts from one `ShardContext` so that they match each other.
@@ -107,34 +105,39 @@ Collection<Shard> all = MonumentumApi.shards().all();
 
 A `Shard` has an `id`, `displayName`, `type` (`OVERWORLD`, `DUNGEON` or `STRIKE`), `maxChests` and `emoji`.
 
+> [!WARNING]
+> `Shard.UNKNOWN` has the type `OVERWORLD`. Check `isUnknown()` before you look at `type()`.
+
 > [!NOTE]
-> MonumentumApi downloads the list when the game starts, so the list is empty until the download finishes.
+> MonumentumApi downloads the list when the game starts, so the list is empty until the download finishes. If the download fails, the list stays empty until the game restarts.
 >
-> The emoji needs Monumentum's font.
+> Without the list, `shard()` and `content()` are unknown, `ShardEnterCallback` isn't called and there are no [strike chests](#strike-chests).
+>
+> The emoji only shows correctly with Monumentum's font.
 
 ## Class and abilities
 
 ```java
-ClassInfo player = MonumentumApi.playerClass().current();
+ClassInfo info = MonumentumApi.playerClass().current();
 
-player.name();                   // "Scout"
-player.playerClass();            // Optional of PlayerClass.SCOUT
-player.specialization();         // Optional, "Ranger" or "Hunter"
-player.has("Swiftness");
-player.ability("Swiftness");     // Optional<Ability>
-player.abilities();              // all of them, in the server's order
+info.name();                     // "Scout"
+info.playerClass();              // Optional<PlayerClass>, here PlayerClass.SCOUT
+info.specialization();           // Optional<Specialization>, its name() is "Ranger" or "Hunter"
+info.has("Swiftness");
+info.ability("Swiftness");       // Optional<Ability>
+info.abilities();                // all of them, in the server's order
 ```
 
 > [!IMPORTANT]
-> The server doesn't send the class name on its own. MonumentumApi takes the class that most abilities name. If no ability names one, the name is `"unknown"`.
+> The server doesn't send the class name on its own. Each ability says which class it belongs to, and MonumentumApi uses the most common one. If no ability says, the name is `"unknown"`.
 > 
 > The list doesn't have every skill. The server only sends abilities with a cooldown or charges, and a few passives.
 > 
-> MonumentumApi finds the specialization by its two abilities. It is empty if the server sends neither.
+> MonumentumApi finds the specialization by its two abilities. It is empty if the player hasn't picked one, or if the server sends neither ability.
 > 
-> `current()` returns the same object until something changes. Compare it with `==` to know when to rebuild your own data.
+> `current()` returns the same object until the server sends an update. That happens often, for example when an ability is used. To know when the class or the list of abilities changes, use `ClassChangeCallback`.
 > 
-> The class stays when the player changes shard. It becomes `ClassInfo.NONE` when the player disconnects.
+> The class stays when the player changes shard. It is `ClassInfo.NONE` before the server sends it, when the server sends no abilities, and after the player disconnects.
 
 ### Ability
 
@@ -147,14 +150,14 @@ player.abilities();              // all of them, in the server's order
 | `durationTicks()` | How long it runs in total, 0 if not known |
 | `remainingDurationTicks()`, `isActive()` | Running time left |
 | `durationFraction()` | Running time left from 1 to 0, for drawing |
-| `charges()`, `maxCharges()` | Charges now, and the most it can hold |
+| `charges()`, `maxCharges()` | Current and maximum charges |
 | `hasCharges()` | Whether charges are worth showing. An ability with a cooldown and one charge doesn't count |
 | `mode()` | Current mode, if it has one |
 | `isPassive()` | It has no cooldown and no charges |
-| `isReady()` | It can be used now. Doesn't check for [silence](#silence) |
+| `isReady()` | It's off cooldown, or has a charge left. Always `false` for a passive |
 
 > [!TIP]
-> `isReady()` doesn't know about silence. Check both if you want to know whether the player can really use the ability:
+> `isReady()` doesn't check for [silence](#silence). To know whether the player can really use the ability, check both:
 >
 > ```java
 > boolean canUse = MonumentumApi.playerClass().ability("Swiftness")
@@ -169,7 +172,7 @@ for (Effect effect : MonumentumApi.effects().effects()) {
     effect.name();             // "Speed"
     effect.power();            // 12.5
     effect.percentage();       // true, so show it as 12.5%
-    effect.positive();         // good or bad for the player
+    effect.positive();         // true if it's good for the player
     effect.remainingTicks();
 }
 ```
@@ -179,7 +182,7 @@ These are Monumenta's own effects, not vanilla potion effects. The list has the 
 > [!NOTE]
 > Two effects can have the same name, so use `id()` to tell them apart. `equals` ignores the time left.
 >
-> The list is empty while the player moves between shards.
+> The list is empty while the player moves between shards. `EffectsChangeCallback` is called with an empty list then, and again when the server resends the effects.
 
 ## Silence
 
@@ -196,17 +199,24 @@ status.silenceFraction();        // 1 to 0, for drawing
 ```java
 StrikeChests chests = MonumentumApi.strikes().chests();
 if (chests.isKnown()) {
-    chests.limit();              // most chests in this strike
+    chests.limit();              // maximum chests in this strike
     chests.count();              // opened so far, empty if the server didn't say
 }
 ```
 
 > [!IMPORTANT]
-> Outside a strike this is `StrikeChests.NONE`. Check `isKnown()` before you use the numbers.
+> This is `StrikeChests.NONE` outside a strike, and in a strike until the server sends the numbers. Check `isKnown()` before you use the numbers.
 
 ## Server info
 
-`MonumentumApi.serverInfo().info()` has one setting, `allowPublicizeContent()`. The server sends it once, when the player joins. Until then it is `false`.
+```java
+ServerInfo info = MonumentumApi.serverInfo().info();
+
+info.known();                    // whether the server has sent it
+info.allowPublicizeContent();    // false until then
+```
+
+The server sends this once, when the player joins. We haven't found an explanation from Monumenta of what `allowPublicizeContent` covers, so ask them before you rely on it.
 
 ## Events
 
@@ -220,17 +230,17 @@ ShardEnterCallback.EVENT.register(context -> {
 });
 ```
 
-| Event | Called when |
-|---|---|
-| `ShardEnterCallback` | The player arrived and the shard, its number and the world are all known |
-| `ShardLeaveCallback` | The player left a shard that `ShardEnterCallback` reported, or disconnected |
-| `ShardChangeCallback` | Any part of the `ShardContext` changed, including every step in between |
-| `ClassChangeCallback` | The class changed, or which abilities the player has, or an ability's full cooldown or most charges |
-| `AbilityChangeCallback` | One ability changed, see [what changed](#what-changed-about-an-ability) |
-| `EffectsChangeCallback` | An effect was added, removed or changed. **Not** when it is only renewed |
-| `StatusChangeCallback` | The player became silenced or stopped being silenced |
-| `StrikeChestsChangeCallback` | The chest numbers changed |
-| `ServerInfoChangeCallback` | The server info arrived or was cleared |
+| Event | Your code gets | Called when |
+|---|---|---|
+| `ShardEnterCallback` | `context` | The player arrived and the shard and world are both known |
+| `ShardLeaveCallback` | `context` | The player left a shard that `ShardEnterCallback` reported, or disconnected |
+| `ShardChangeCallback` | `previous, current` | Any part of the `ShardContext` changed, including every step in between |
+| `ClassChangeCallback` | `previous, current` | The class, the list of abilities, or an ability's full cooldown or maximum charges changed |
+| `AbilityChangeCallback` | `change` | One ability changed, see [what changed](#what-changed-about-an-ability) |
+| `EffectsChangeCallback` | `previous, current` | An effect was added, removed or changed. **Not** when it is only renewed |
+| `StatusChangeCallback` | `change` | The player became silenced or stopped being silenced. `change.kind()` is `SILENCED` or `UNSILENCED` |
+| `StrikeChestsChangeCallback` | `previous, current` | The chest numbers changed |
+| `ServerInfoChangeCallback` | `previous, current` | The server info arrived or was cleared |
 
 > [!WARNING]
 > All of them run on the client thread, so don't do slow work in them.
@@ -238,13 +248,15 @@ ShardEnterCallback.EVENT.register(context -> {
 A countdown doesn't call them every tick. Use the methods for the time left instead.
 
 > [!TIP]
-> For shards you usually want `ShardEnterCallback` and `ShardLeaveCallback`. Entering a strike calls both, because the world changes.
+> For shards you usually want `ShardEnterCallback` and `ShardLeaveCallback`. They are also called when only the world changes, for example when the player enters or leaves a strike. Compare `shardId()` if you only care about the shard.
 >
 > In `ShardLeaveCallback`, use the context you receive. `MonumentumApi.shards().context()` already has the new place.
 
 ### What changed about an ability
 
-`AbilityChangeCallback` gives you one `AbilityChange` per ability, at most once per tick. One change can have several kinds:
+`AbilityChangeCallback` gives you one `AbilityChange` per ability, at most once per tick. `change.previous()` and `change.current()` are `Optional<Ability>`. The first is empty when the ability was added, the second when it was removed.
+
+One change can have several kinds:
 
 | Kind | Meaning |
 |---|---|
@@ -258,17 +270,30 @@ A countdown doesn't call them every tick. Use the methods for the time left inst
 ```java
 AbilityChangeCallback.EVENT.register(change -> {
     if (change.has(AbilityChange.Kind.COOLDOWN_ENDED)) {
-        // change.name() is ready
+        // change.name() came off cooldown
     }
 });
 ```
 
+> [!NOTE]
+> For an ability with several charges, coming off cooldown isn't the same as being ready. It can be used while it's on cooldown if it has a charge left. If its next cooldown starts right away, you only get `CHARGES`.
+>
+> The time left in `previous()` counts down too, so check the kinds instead of comparing times.
+
 > [!TIP]
 > Network delay can look like a cooldown cut of one or two ticks, so ignore cuts that small.
 
-## Your own shard data
+## Using another shard list
 
-The shard list is a JSON file that MonumentumApi downloads. Your mod can add another address for it.
+The shard list is a JSON file that MonumentumApi downloads. Your mod can add another address for it, in one of two ways:
+
+| Method | What it does |
+|---|---|
+| `prepend` | Your file is tried first and replaces MonumentumApi's list, for every installed mod |
+| `append` | Your file is a backup. It is only read if the addresses before it fail |
+
+> [!IMPORTANT]
+> Lists are never merged. To add or change one shard, copy the [whole list](https://gradleuu.github.io/Monumentum/api/shards.json), edit it and use `prepend`.
 
 > [!WARNING]
 > This part is experimental and may change.
@@ -277,7 +302,7 @@ The shard list is a JSON file that MonumentumApi downloads. Your mod can add ano
 public class ExampleEntrypoint implements MonumentumEntrypoint {
     @Override
     public void configureSources(ApiSources sources) {
-        sources.append(ApF.SHARDS, URI.create("https://example.com/shards.json"));
+        sources.prepend(ApF.SHARDS, URI.create("https://example.com/shards.json"));
     }
 }
 ```
@@ -292,10 +317,10 @@ MonumentumApi tries the addresses in this order:
 
 ```mermaid
 flowchart LR
-    A["prepend"] --> B["MonumentumApi's own"] --> C["append"] --> D["shardMirrors from the config"]
+    A["Files added with prepend"] --> B["MonumentumApi's own file, or baseUrl from the config"] --> C["Files added with append"] --> D["shardMirrors from the config"]
 ```
 
-It uses the first file that works and ignores the rest. A shard missing from that file is `Shard.UNKNOWN`. Only `https://` addresses are allowed.
+It uses the first file that downloads and has at least one valid shard, and ignores the rest. A shard missing from that file is `Shard.UNKNOWN`, and `ShardEnterCallback` isn't called for it. Only `https://` addresses are allowed.
 
 > [!CAUTION]
 > Don't call `MonumentumApi` services in `configureSources`. They aren't ready yet.
@@ -320,7 +345,7 @@ The file has one entry per shard, under the shard's name. `shardType` is `OVERWO
 
 ## Config file
 
-You can create `config/monumentum-api.json`. Both settings are optional:
+You can create `config/monumentum-api.json`. It is read when the game starts. Both settings are optional:
 
 ```json
 {
@@ -332,9 +357,9 @@ You can create `config/monumentum-api.json`. Both settings are optional:
 | Setting | What it does |
 |---|---|
 | `baseUrl` | Replaces the address of the folder MonumentumApi downloads `shards.json` from |
-| `shardMirrors` | More addresses for `shards.json`, tried after [every other one](#your-own-shard-data) |
+| `shardMirrors` | More addresses for `shards.json`, tried after [every other one](#using-another-shard-list) |
 
 Both only accept `https://` addresses.
 
 > [!TIP]
-> While developing, `-Dmonumentum.api=http://localhost:8080/` does the same as `baseUrl` and also allows `http://`.
+> While developing, `-Dmonumentum.api=http://localhost:8080/` replaces `baseUrl` and also allows `http://`.
