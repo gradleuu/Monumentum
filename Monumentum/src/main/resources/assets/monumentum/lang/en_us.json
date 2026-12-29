@@ -7,8 +7,6 @@
   "monumentum.command.shard.unknown": "shard=unknown",
   "monumentum.config": "Monumentum",
   "monumentum.config.chat": "Chat",
-  "monumentum.config.chat.channelShortcuts": "Channel shortcuts",
-  "monumentum.config.chat.channelShortcuts.desc": "Shows the channel's name next to /c0 to /c9 while you type. Names are learned as you chat and kept in monumentum-learned.json, not in these settings.",
   "monumentum.config.chat.desc": "Chat features.",
   "monumentum.config.chat.enhancer": "Chat enhancer",
   "monumentum.config.chat.enhancer.desc": "Improves how chat messages are shown.",

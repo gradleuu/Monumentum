@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import org.jetbrains.annotations.Nullable;
@@ -40,7 +39,6 @@ public final class Triggers {
             fire(Trigger.GAME_MESSAGE, message);
           }
         });
-    ClientSendMessageEvents.COMMAND.register(command -> fire(Trigger.COMMAND_SENT, command));
   }
 
   public static void fire(Trigger trigger, Object... args) {

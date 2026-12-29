@@ -63,7 +63,6 @@ public final class MonumentumConfig extends Config {
       case "cz_ascension_overlay" -> () -> items.czAscensionOverlay;
       case "spawn_egg_overlay" -> () -> items.spawnEggOverlay;
       case "chat_enhancer" -> () -> chat.enhancer;
-      case "channel_shortcuts" -> () -> chat.channelShortcuts;
       case "hide_action_bar" -> () -> hiding.actionBar;
       case "hide_held_item_tooltip" -> () -> hiding.heldItemTooltip;
       case "firmament_placement" -> () -> misc.firmamentPlacement;
@@ -103,7 +102,6 @@ public final class MonumentumConfig extends Config {
 
   public static final class Chat extends ConfigSection {
     public boolean enhancer = true;
-    public boolean channelShortcuts = true;
   }
 
   public static final class Hiding extends ConfigSection {

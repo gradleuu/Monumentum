@@ -5,7 +5,6 @@ import static io.max.monumentum.Monumentum.LOGGER;
 import io.max.monumentum.feature.features.bos.BookOfSoulsItemOverlayFeature;
 import io.max.monumentum.feature.features.celestialgem.CelestialGemUsedItemOverlayFeature;
 import io.max.monumentum.feature.features.cz.CZAscensionSelectorItemOverlayFeature;
-import io.max.monumentum.feature.features.chat.ChannelShortcutsFeature;
 import io.max.monumentum.feature.features.charmpower.CharmPowerItemOverlayFeature;
 import io.max.monumentum.feature.features.chatenhancer.ChatEnhancerFeature;
 import io.max.monumentum.feature.features.compass.CompassWaypointFeature;
@@ -45,7 +44,6 @@ public final class Features {
   private static final List<Supplier<? extends Feature>> ALL =
       List.of(
           BookOfSoulsItemOverlayFeature::new,
-          ChannelShortcutsFeature::new,
           ChatEnhancerFeature::new,
           CelestialGemUsedItemOverlayFeature::new,
           CharmPowerItemOverlayFeature::new,
