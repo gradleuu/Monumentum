@@ -26,7 +26,7 @@ import org.joml.Matrix4f;
 @ItemTarget(name = {"Box of Endless Echoes", "LOOTBOX"})
 public final class LootboxItemOverlayFeature extends ItemOverlayFeature {
   public LootboxItemOverlayFeature() {
-    super("lootbox_item_overlay", () -> Monumentum.CONFIG.items.lootboxItemOverlay);
+    super("lootbox_item_overlay", () -> Monumentum.CONFIG.items.lootbox);
   }
 
   @Override

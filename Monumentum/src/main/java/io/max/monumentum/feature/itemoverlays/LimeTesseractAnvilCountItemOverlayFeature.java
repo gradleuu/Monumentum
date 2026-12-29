@@ -16,7 +16,7 @@ public final class LimeTesseractAnvilCountItemOverlayFeature extends ItemOverlay
   private static final String PREFIX = "Stored anvils: ";
 
   public LimeTesseractAnvilCountItemOverlayFeature() {
-    super("lime_tesseract_anvil_count", () -> Monumentum.CONFIG.items.limeTesseractAnvilCount);
+    super("lime_tesseract_anvil_count", () -> Monumentum.CONFIG.items.tesseractAnvilCount);
   }
 
   @Override

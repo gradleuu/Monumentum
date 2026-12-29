@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 @ItemTarget(name = {"Injector", "Syringe"}, match = TextMatch.CONTAINS, shulker = true)
 public final class InjectorsShulkerItemOverlayFeature extends ItemOverlayFeature {
   public InjectorsShulkerItemOverlayFeature() {
-    super("injectors_overlay", () -> Monumentum.CONFIG.items.injectorsOverlay);
+    super("injectors_overlay", () -> Monumentum.CONFIG.items.injectorCount);
   }
 
   @Override

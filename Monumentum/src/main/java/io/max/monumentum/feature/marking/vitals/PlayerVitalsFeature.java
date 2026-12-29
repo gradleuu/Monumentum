@@ -3,7 +3,7 @@ package io.max.monumentum.feature.marking.vitals;
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.playerclass.ClassApi;
-import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.PlayerVitalsConfig;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.Hooks;
 import io.max.monumentum.util.Projector;
@@ -48,7 +48,7 @@ public final class PlayerVitalsFeature extends Feature {
 
   private void refresh(ClientPlayerEntity self) {
     ClientWorld world = MinecraftClient.getInstance().world;
-    MonumentumConfig.PlayerVitals o = Monumentum.CONFIG.playerVitals;
+    PlayerVitalsConfig o = Monumentum.CONFIG.playerVitals;
     if (world == null || !classAllowed(o)) {
       shown = Map.of();
       return;
@@ -70,14 +70,14 @@ public final class PlayerVitalsFeature extends Feature {
   }
 
   private static boolean eligible(
-      AbstractClientPlayerEntity player, ClientPlayerEntity self, MonumentumConfig.PlayerVitals o) {
+      AbstractClientPlayerEntity player, ClientPlayerEntity self, PlayerVitalsConfig o) {
     return player != self
         && !player.isSpectator()
         && player.getMaxHealth() < o.maxHealthCutoff
         && player.squaredDistanceTo(self) <= o.range * o.range;
   }
 
-  private static boolean classAllowed(MonumentumConfig.PlayerVitals o) {
+  private static boolean classAllowed(PlayerVitalsConfig o) {
     if (!o.onlyForClasses) {
       return true;
     }
@@ -91,7 +91,7 @@ public final class PlayerVitalsFeature extends Feature {
     if (shown.isEmpty() || world == null) {
       return;
     }
-    MonumentumConfig.PlayerVitals o = Monumentum.CONFIG.playerVitals;
+    PlayerVitalsConfig o = Monumentum.CONFIG.playerVitals;
     int width = client.getWindow().getScaledWidth();
     int height = client.getWindow().getScaledHeight();
     for (AbstractClientPlayerEntity player : world.getPlayers()) {

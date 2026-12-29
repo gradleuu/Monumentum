@@ -1,6 +1,7 @@
 package io.max.monumentum.feature;
 
-import io.max.monumentum.config.MonumentumConfig.HudSection;
+import io.max.monumentum.config.HudPositions.Placement;
+import io.max.monumentum.config.HudSection;
 import io.max.monumentum.hud.HudBackground;
 import io.max.monumentum.hud.HudTextBox;
 import java.util.Objects;
@@ -15,8 +16,9 @@ public abstract class OneLineHudFeature extends HudFeature {
   private final HudTextBox textBox = new HudTextBox(background());
   private @Nullable Text shown;
 
-  protected OneLineHudFeature(String id, Supplier<? extends HudSection> section) {
-    super(id, section);
+  protected OneLineHudFeature(
+      String id, Supplier<? extends HudSection> section, Placement placement) {
+    super(id, section, placement);
     onTick(this::update);
   }
 

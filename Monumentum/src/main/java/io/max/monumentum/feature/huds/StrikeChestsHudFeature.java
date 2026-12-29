@@ -11,7 +11,10 @@ import net.minecraft.util.Formatting;
 
 public final class StrikeChestsHudFeature extends OneLineHudFeature {
   public StrikeChestsHudFeature() {
-    super("strike_chests", () -> Monumentum.CONFIG.strikeChests);
+    super(
+        "strike_chests",
+        () -> Monumentum.CONFIG.strikeChests,
+        Monumentum.HUD_POSITIONS.strikeChests);
   }
 
   @Override

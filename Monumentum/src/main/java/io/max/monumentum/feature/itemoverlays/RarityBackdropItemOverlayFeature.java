@@ -16,7 +16,7 @@ public final class RarityBackdropItemOverlayFeature extends ItemOverlayFeature {
   private static final Identifier SPRITE = new Identifier("monumentum", "rarity");
 
   public RarityBackdropItemOverlayFeature() {
-    super("rarity_background", () -> Monumentum.CONFIG.items.rarityBackground);
+    super("rarity_background", () -> Monumentum.CONFIG.items.rarityBackdrop);
   }
 
   @Override

@@ -1,7 +1,7 @@
 package io.max.monumentum.feature.tablist;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.TablistConfig;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.Hooks;
 import net.minecraft.client.MinecraftClient;
@@ -43,7 +43,7 @@ public final class MonumentumTablistFeature extends Feature {
     if (connection == null) {
       return null;
     }
-    MonumentumConfig.Tablist settings = Monumentum.CONFIG.tablist;
+    TablistConfig settings = Monumentum.CONFIG.tablist;
     TablistModel model = TablistModel.build(connection, settings);
 
     TablistLayout layout =

@@ -1,7 +1,7 @@
 package io.max.monumentum.feature.marking;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.CompassConfig;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.Hooks;
 import io.max.monumentum.util.Projector;
@@ -35,7 +35,7 @@ public final class CompassWaypointFeature extends Feature {
   }
 
   private void refresh(ClientPlayerEntity player) {
-    MonumentumConfig.Compass o = Monumentum.CONFIG.compass;
+    CompassConfig o = Monumentum.CONFIG.compass;
     boolean show =
         o.showWhenInInventory
             ? player.getInventory().containsAny(CompassWaypointFeature::isCompass)
@@ -65,7 +65,7 @@ public final class CompassWaypointFeature extends Feature {
     }
     int x = Math.round(raw.x);
     int y = Math.round(raw.y);
-    MonumentumConfig.Compass o = Monumentum.CONFIG.compass;
+    CompassConfig o = Monumentum.CONFIG.compass;
     TextRenderer font = client.textRenderer;
     int metres = (int) player.getPos().distanceTo(Vec3d.of(pos));
     if (metres != labelMetres) {

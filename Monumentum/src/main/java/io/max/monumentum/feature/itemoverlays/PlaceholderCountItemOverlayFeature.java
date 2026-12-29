@@ -16,7 +16,7 @@ public final class PlaceholderCountItemOverlayFeature extends ItemOverlayFeature
   private static final Pattern TOTAL_COUNT = Pattern.compile("\\((\\d+) total\\)");
 
   public PlaceholderCountItemOverlayFeature() {
-    super("gui_placeholder_count_item_overlay", () -> Monumentum.CONFIG.items.placeholderCountItemOverlay);
+    super("gui_placeholder_count_item_overlay", () -> Monumentum.CONFIG.items.placeholderCount);
   }
 
   @Override

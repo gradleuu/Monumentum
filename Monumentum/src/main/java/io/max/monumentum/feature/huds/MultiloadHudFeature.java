@@ -12,7 +12,10 @@ import net.minecraft.util.Formatting;
 
 public final class MultiloadHudFeature extends OneLineHudFeature {
   public MultiloadHudFeature() {
-    super("multi_load_hud", () -> Monumentum.CONFIG.multiLoadHud);
+    super(
+        "multi_load_hud",
+        () -> Monumentum.CONFIG.items.multiload,
+        Monumentum.HUD_POSITIONS.multiload);
     on(Hooks.CROSSBOW_CHARGED, this::loaded);
   }
 
@@ -28,7 +31,7 @@ public final class MultiloadHudFeature extends OneLineHudFeature {
 
   private boolean loaded(ItemStack crossbow) {
     Anacosmia item = Anacosmia.of(crossbow);
-    return Monumentum.CONFIG.multiLoadHud.showLoaded
+    return Monumentum.CONFIG.items.multiload.showLoaded
         && item.level("Multi-Load") > 0
         && ammo(item) > 0;
   }

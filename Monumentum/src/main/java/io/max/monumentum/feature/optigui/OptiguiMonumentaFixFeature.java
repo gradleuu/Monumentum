@@ -37,7 +37,7 @@ public final class OptiguiMonumentaFixFeature extends Feature {
   private @Nullable Clicked clicked;
 
   public OptiguiMonumentaFixFeature() {
-    super("optigui_monumenta_fix", () -> Monumentum.CONFIG.misc.optiguiMonumentaFix);
+    super("optigui_monumenta_fix", () -> Monumentum.CONFIG.misc.optiguiFix);
     on(Hooks.SLOT_CLICKED, this::remember);
   }
 

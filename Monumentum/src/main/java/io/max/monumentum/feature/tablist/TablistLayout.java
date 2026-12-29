@@ -5,7 +5,7 @@ import io.max.monumentum.Monumentum;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.ShardContext;
 import io.max.monumentum.api.shard.ShardId;
-import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.TablistConfig;
 import io.max.monumentum.util.Sprites;
 import io.max.monumentum.util.TablistMosaic;
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ final class TablistLayout {
   @Nullable private int[] bounds;
 
   TablistLayout(
-      MonumentumConfig.Tablist settings, int screenWidth, int screenHeight, @Nullable Identifier frame) {
+      TablistConfig settings, int screenWidth, int screenHeight, @Nullable Identifier frame) {
     this.columns = settings.columns;
     this.spacing = settings.boxSpacing;
     this.screenWidth = screenWidth;
@@ -194,16 +194,16 @@ final class TablistLayout {
     return sprite.getMinV() + (sprite.getMaxV() - sprite.getMinV()) * fraction;
   }
 
-  static @Nullable Identifier frameOf(MonumentumConfig.Tablist settings) {
-    String style = settings.frameStyle.get();
-    if (style.isBlank() || style.equalsIgnoreCase("none")) {
-      return null;
-    }
+  static @Nullable Identifier frameOf(TablistConfig settings) {
     if (settings.shardBasedFrame) {
       Identifier shardFrame = frameId(MonumentumApi.shards().context().shardId().name());
       if (Sprites.exists(shardFrame)) {
         return shardFrame;
       }
+    }
+    String style = settings.frameStyle.get();
+    if (style.isBlank() || style.equalsIgnoreCase("none")) {
+      return null;
     }
     Identifier styleFrame = frameId(style.toLowerCase(Locale.ROOT));
     return Sprites.exists(styleFrame) ? styleFrame : null;
@@ -245,7 +245,7 @@ final class TablistLayout {
         TablistSection section,
         TablistModel.TablistSectionRows content,
         @Nullable Text guildTag,
-        MonumentumConfig.Tablist settings,
+        TablistConfig settings,
         int[] allowed,
         TextRenderer font) {
       this.allowed = allowed;

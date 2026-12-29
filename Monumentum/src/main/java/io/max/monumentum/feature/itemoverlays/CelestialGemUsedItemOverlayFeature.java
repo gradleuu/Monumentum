@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 @ItemTarget
 public final class CelestialGemUsedItemOverlayFeature extends ItemOverlayFeature {
   public CelestialGemUsedItemOverlayFeature() {
-    super("celestial_gem_used_overlay", () -> Monumentum.CONFIG.items.celestialGemUsedOverlay);
+    super("celestial_gem_used_overlay", () -> Monumentum.CONFIG.items.celestialGemUsed);
   }
 
   @Override

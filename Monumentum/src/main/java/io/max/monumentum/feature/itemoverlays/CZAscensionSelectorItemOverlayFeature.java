@@ -14,7 +14,7 @@ public final class CZAscensionSelectorItemOverlayFeature extends ItemOverlayFeat
   private static final Pattern ASCENSION = Pattern.compile("Ascension (\\d+)");
 
   public CZAscensionSelectorItemOverlayFeature() {
-    super("cz_ascension_overlay", () -> Monumentum.CONFIG.items.czAscensionOverlay);
+    super("cz_ascension_overlay", () -> Monumentum.CONFIG.items.zenithAscension);
   }
 
   @Override

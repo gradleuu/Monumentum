@@ -1,8 +1,8 @@
 package io.max.monumentum.feature.predictions.multitool;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.MonumentumConfig.MultitoolTrigger;
-import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.MultitoolConfig;
+import io.max.monumentum.config.MultitoolConfig.MultitoolTrigger;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.Hooks;
 import net.minecraft.block.BlockState;
@@ -33,7 +33,7 @@ public final class MultitoolPredictionFeature extends Feature {
   private int lastSwapAt = -SWAP_COOLDOWN_TICKS;
 
   public MultitoolPredictionFeature() {
-    super("multitool_prediction", () -> Monumentum.CONFIG.multitool.enabled);
+    super("multitool_prediction", () -> Monumentum.CONFIG.items.multitool.enabled);
     onTick(this::tick);
     on(Hooks.PACKET_SENT, this::onPacket);
     on(Hooks.KEEP_ON_DROP, this::onDrop);
@@ -46,7 +46,7 @@ public final class MultitoolPredictionFeature extends Feature {
     if (player == null || client.world == null || !client.isOnThread()) {
       return;
     }
-    MonumentumConfig.Multitool o = Monumentum.CONFIG.multitool;
+    MultitoolConfig o = Monumentum.CONFIG.items.multitool;
     if (packet instanceof PlayerActionC2SPacket action) {
       switch (action.getAction()) {
         case START_DESTROY_BLOCK -> {
@@ -81,7 +81,7 @@ public final class MultitoolPredictionFeature extends Feature {
     if (player.isCreative() || MultitoolRules.level(player.getMainHandStack()) <= 0) {
       return false;
     }
-    MonumentumConfig.Multitool o = Monumentum.CONFIG.multitool;
+    MultitoolConfig o = Monumentum.CONFIG.items.multitool;
     if (o.trigger == MultitoolTrigger.DROP) {
       swap(player);
     }
@@ -137,7 +137,7 @@ public final class MultitoolPredictionFeature extends Feature {
     // the server sends new stacks, so a different object means it answered
     if (inventory.getStack(g.slot()) != g.guessed()) {
       guess = null;
-    } else if (ticks - g.madeAt() >= Monumentum.CONFIG.multitool.revertAfterTicks) {
+    } else if (ticks - g.madeAt() >= Monumentum.CONFIG.items.multitool.revertAfterTicks) {
       inventory.setStack(g.slot(), g.before());
       guess = null;
     }
@@ -147,7 +147,7 @@ public final class MultitoolPredictionFeature extends Feature {
     String text = message.getString().trim();
     boolean on = text.equals(AUTO_SWAP_ON);
     if (on || text.equals(AUTO_SWAP_OFF)) {
-      Monumentum.CONFIG.multitool.autoSwap.validateAndSet(on);
+      Monumentum.CONFIG.items.multitool.autoSwap.validateAndSet(on);
       Monumentum.CONFIG.save();
     }
   }

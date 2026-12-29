@@ -2,9 +2,9 @@ package io.max.monumentum.feature.huds.effects;
 
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.api.MonumentumApi;
-import io.max.monumentum.config.MonumentumConfig.CombineMode;
-import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.EffectsHudConfig;
 import io.max.monumentum.feature.HudFeature;
+import io.max.monumentum.feature.huds.effects.EffectCombiner.CombineMode;
 import io.max.monumentum.util.EffectFormat;
 import io.max.monumentum.util.Orasomn;
 import java.util.ArrayList;
@@ -40,18 +40,21 @@ public final class EffectsHudFeature extends HudFeature {
   private int height;
 
   public EffectsHudFeature() {
-    super("effects_hud", () -> Monumentum.CONFIG.effectsHud);
+    super(
+        "effects_hud",
+        () -> Monumentum.CONFIG.effectsHud,
+        Monumentum.HUD_POSITIONS.effectsHud);
     onTick(5, this::read);
   }
 
   private void read(ClientPlayerEntity player) {
-    MonumentumConfig.EffectsHud o = Monumentum.CONFIG.effectsHud;
+    EffectsHudConfig o = Monumentum.CONFIG.effectsHud;
     List<EffectRow> next =
         new ArrayList<>(MonumentumApi.effects().effects().stream().map(EffectRow::of).toList());
     if (o.combine) {
       if (o.combineModes != modeLines) {
         modeLines = o.combineModes;
-        modes = o.combineModeMap();
+        modes = EffectCombiner.parseModes(o.combineModes);
       }
       next = EffectCombiner.combine(next, modes);
     }
@@ -89,7 +92,7 @@ public final class EffectsHudFeature extends HudFeature {
     return !rows.isEmpty();
   }
 
-  private void layOut(MonumentumConfig.EffectsHud o) {
+  private void layOut(EffectsHudConfig o) {
     TextRenderer font = font();
     lines = rows.stream().map(row -> toText(row, o, font)).toList();
     lineWidths = lines.stream().mapToInt(font::getWidth).toArray();
@@ -112,7 +115,7 @@ public final class EffectsHudFeature extends HudFeature {
 
   @Override
   protected void render(DrawContext context, int left, int top) {
-    MonumentumConfig.EffectsHud o = Monumentum.CONFIG.effectsHud;
+    EffectsHudConfig o = Monumentum.CONFIG.effectsHud;
     TextRenderer font = font();
     o.background.draw(context, left, top, width, height);
     int y = top + PADDING;
@@ -127,7 +130,7 @@ public final class EffectsHudFeature extends HudFeature {
     return MinecraftClient.getInstance().textRenderer;
   }
 
-  private static Text toText(EffectRow row, MonumentumConfig.EffectsHud o, TextRenderer font) {
+  private static Text toText(EffectRow row, EffectsHudConfig o, TextRenderer font) {
     Text level = levelText(row.level());
     String power =
         row.hasPower() ? " " + EffectFormat.power(Math.abs(row.power()), row.percentage()) : "";

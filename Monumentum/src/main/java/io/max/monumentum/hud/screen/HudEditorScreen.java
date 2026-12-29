@@ -208,7 +208,7 @@ public final class HudEditorScreen extends Screen {
   public void removed() {
     if (moved) {
       moved = false;
-      Monumentum.CONFIG.save();
+      Monumentum.HUD_POSITIONS.save();
     }
   }
 

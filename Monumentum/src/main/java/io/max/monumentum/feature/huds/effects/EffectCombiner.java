@@ -1,6 +1,5 @@
 package io.max.monumentum.feature.huds.effects;
 
-import io.max.monumentum.config.MonumentumConfig.CombineMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -8,9 +7,35 @@ import java.util.Locale;
 import java.util.Map;
 
 final class EffectCombiner {
+  enum CombineMode {
+    // a + b
+    ADDITIVE,
+    // (1 + a)(1 + b) - 1
+    MULTIPLICATIVE,
+    // 1 - (1 - a)(1 - b)
+    INVERSE_MULTIPLICATIVE
+  }
+
   private static final double EPSILON = 1e-9;
 
   private EffectCombiner() {}
+
+  /** Parses {@code effect name | mode} lines. Malformed ones are skipped. */
+  static Map<String, CombineMode> parseModes(List<String> lines) {
+    Map<String, CombineMode> modes = new LinkedHashMap<>();
+    for (String line : lines) {
+      String[] parts = line.split("\\|");
+      if (parts.length != 2) {
+        continue;
+      }
+      try {
+        modes.put(parts[0].trim(), CombineMode.valueOf(parts[1].trim().toUpperCase(Locale.ROOT)));
+      } catch (IllegalArgumentException ignored) {
+        // not a mode name, skip the line
+      }
+    }
+    return modes;
+  }
 
   static List<EffectRow> combine(List<EffectRow> rows, Map<String, CombineMode> overrides) {
     Map<String, List<EffectRow>> groups = new LinkedHashMap<>();

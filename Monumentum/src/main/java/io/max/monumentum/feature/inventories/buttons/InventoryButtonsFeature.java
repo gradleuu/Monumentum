@@ -1,8 +1,8 @@
 package io.max.monumentum.feature.inventories.buttons;
 
 import io.max.monumentum.Monumentum;
-import io.max.monumentum.config.MonumentumConfig.InventorySide;
-import io.max.monumentum.config.MonumentumConfig;
+import io.max.monumentum.config.InventoryButtonsConfig;
+import io.max.monumentum.config.InventoryButtonsConfig.InventorySide;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.Hooks;
 import java.util.ArrayList;
@@ -43,7 +43,7 @@ public final class InventoryButtonsFeature extends Feature {
     if (!(opened instanceof InventoryScreen screen)) {
       return;
     }
-    MonumentumConfig.InventoryButtons o = Monumentum.CONFIG.inventoryButtons;
+    InventoryButtonsConfig o = Monumentum.CONFIG.inventoryButtons;
     int width = o.buttonWidth;
     int height = o.buttonHeight;
     List<CommandButton> buttons = new ArrayList<>();
@@ -72,7 +72,7 @@ public final class InventoryButtonsFeature extends Feature {
   private void layout(
       InventoryScreen screen,
       List<CommandButton> buttons,
-      MonumentumConfig.InventoryButtons o,
+      InventoryButtonsConfig o,
       int w,
       int h) {
     boolean visible = isTurnedOnAndNotBroken();

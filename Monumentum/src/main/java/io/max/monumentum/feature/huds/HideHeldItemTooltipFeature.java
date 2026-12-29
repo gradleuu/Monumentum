@@ -6,7 +6,7 @@ import io.max.monumentum.feature.Hooks;
 
 public final class HideHeldItemTooltipFeature extends Feature {
   public HideHeldItemTooltipFeature() {
-    super("hide_held_item_tooltip", () -> Monumentum.CONFIG.hiding.heldItemTooltip);
+    super("hide_held_item_tooltip", () -> Monumentum.CONFIG.vanilla.hideHeldItemTooltip);
     on(Hooks.HIDE_HELD_ITEM_TOOLTIP, () -> true);
   }
 }

@@ -19,7 +19,7 @@ public final class BookOfSoulsItemOverlayFeature extends ItemOverlayFeature {
   private static final String NAME_PREFIX = "Book of Souls - ";
 
   public BookOfSoulsItemOverlayFeature() {
-    super("spawn_egg_overlay", () -> Monumentum.CONFIG.items.spawnEggOverlay);
+    super("spawn_egg_overlay", () -> Monumentum.CONFIG.items.bookOfSouls);
   }
 
   @Override
