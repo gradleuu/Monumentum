@@ -15,32 +15,6 @@ Monumentum is <b>not</b> affiliated with Team Monumenta - Monumentum is only tes
 > Monumentum is not compatible with the [UMM's](https://github.com/Njol/UnofficialMonumentaMod) ability HUD and I believe some of its other functionality. For this I've made a mod [Potentia](https://github.com/gradleuu/Potentia/) as an alternative for it, with some of my own tweaks and additional functionality.
 
 ### API
-[MonumentumApi](https://github.com/gradleuu/Monumentum/packages/3458904), a small library mod other mods can depend on. It versions independently of the mod itself (`monumentum_api_version` in `gradle.properties`).
+[MonumentumApi](https://github.com/gradleuu/Monumentum/packages/3458904), a small library mod other mods can depend on.
 
-#### Read data
-```java
-ShardApi shards = MonumentumApi.shards();
-StatusApi status = MonumentumApi.status();
-...
-```
-Each accessor throws `IllegalStateException` if MonumentumApi hasn't started yet, so don't call these during your own mod's init.
-
-#### Including your own data sources
-To have MonumentumApi pull shard data from your own source, implement `MonumentumEntrypoint` and register it under the `monumentum-api` entrypoint key:
-
-> [!NOTE]
-> `MonumentumApi` services aren't registered yet inside `configureSources` so don't call them there.
-
-```java
-public class ExampleEntrypoint implements MonumentumEntrypoint {
-    @Override
-    public void configureSources(ApiSources sources) {
-        sources.append(ApF.SHARDS, URI.create("https://example.com/shards.json"));
-    }
-}
-```
-```json
-"entrypoints": {
-    "monumentum-api": [ "com.example.ExampleEntrypoint" ]
-}
-```
+The [MonumentumApi README](MonumentumApi/README.md) covers all of it, with examples.
