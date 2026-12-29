@@ -30,7 +30,7 @@ dependencies {
 }
 ```
 
-[GitHub Packages](https://github.com/gradleuu/Monumentum/packages/3458904) has it too, as `io.max:monumentumapi:3.0.1`.
+[GitHub Packages↗](https://github.com/gradleuu/Monumentum/packages/3458904) has it too, as `io.max:monumentumapi:3.0.1`.
 
 Players need MonumentumApi installed as well. To ship it inside your mod instead, add this next to `modImplementation`:
 
@@ -293,7 +293,7 @@ The shard list is a JSON file that MonumentumApi downloads. Your mod can add ano
 | `append` | Your file is a backup. It is only read if the addresses before it fail |
 
 > [!IMPORTANT]
-> Lists are never merged. To add or change one shard, copy the [whole list](https://gradleuu.github.io/Monumentum/api/shards.json), edit it and use `prepend`.
+> Lists are never merged. To add or change one shard, copy the [whole list↗](https://gradleuu.github.io/Monumentum/api/shards.json), edit it and use `prepend`.
 
 > [!WARNING]
 > This part is experimental and may change.
