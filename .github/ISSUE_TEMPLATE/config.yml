@@ -2,4 +2,4 @@ blank_issues_enabled: true
 contact_links:
   - name: Potentia
     url: https://github.com/gradleuu/Potentia/issues
-    about: Report ability HUD problems in the Potentia repository.
+    about: Report Potentia's problems in the Potentia repository.
