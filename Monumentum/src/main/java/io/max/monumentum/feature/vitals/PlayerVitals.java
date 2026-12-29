@@ -1,4 +1,4 @@
-package io.max.monumentum.feature.marking.vitals;
+package io.max.monumentum.feature.vitals;
 
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.MutableText;

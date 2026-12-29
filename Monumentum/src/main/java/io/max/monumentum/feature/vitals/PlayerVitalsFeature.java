@@ -1,4 +1,4 @@
-package io.max.monumentum.feature.marking.vitals;
+package io.max.monumentum.feature.vitals;
 
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.api.MonumentumApi;

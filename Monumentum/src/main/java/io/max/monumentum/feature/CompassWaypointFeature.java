@@ -1,9 +1,7 @@
-package io.max.monumentum.feature.marking;
+package io.max.monumentum.feature;
 
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.config.CompassConfig;
-import io.max.monumentum.feature.Feature;
-import io.max.monumentum.feature.Hooks;
 import io.max.monumentum.util.Projector;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
