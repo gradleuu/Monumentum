@@ -27,7 +27,7 @@ The repository contains three mods:
 | Folder | Contents |
 |---|---|
 | `Monumentum` | The main mod |
-| `MonumentumApi` | The library that reads the server's messages. See its [README](../MonumentumApi/README.md) |
+| `MonumentumApi` | The library that reads the server's packets. See its [README](../MonumentumApi/README.md) |
 | `Potentia` | The ability HUD, from its own repository |
 
 ## Building and running

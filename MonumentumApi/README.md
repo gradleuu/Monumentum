@@ -1,6 +1,6 @@
 # MonumentumApi
 
-A client-side Fabric library mod for Minecraft 1.20.4. It reads the messages the Monumenta server sends to the client. Your mod can then ask it for the player's shard, class, abilities, effects, silence and strike chests.
+A client-side Fabric library mod for Minecraft 1.20.4. It reads the packets the Monumenta server sends to the client. Your mod can then ask it for the player's shard, class, abilities, effects, silence and strike chests.
 
 - [Adding it to your mod](#adding-it-to-your-mod)
 - [Basics](#basics)
@@ -26,16 +26,16 @@ repositories {
 }
 
 dependencies {
-    modImplementation 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.0.1'
+    modImplementation 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.0.2'
 }
 ```
 
-[GitHub Packages↗](https://github.com/gradleuu/Monumentum/packages/3458904) has it too, as `io.max:monumentumapi:3.0.1`.
+[GitHub Packages↗](https://github.com/gradleuu/Monumentum/packages/3458904) has it too, as `io.max:monumentumapi:3.0.2`.
 
 Players need MonumentumApi installed as well. To ship it inside your mod instead, add this next to `modImplementation`:
 
 ```groovy
-include 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.0.1'
+include 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.0.2'
 ```
 
 ## Basics
@@ -236,7 +236,7 @@ ShardEnterCallback.EVENT.register(context -> {
 | `ShardLeaveCallback` | `context` | The player left a shard that `ShardEnterCallback` reported, or disconnected |
 | `ShardChangeCallback` | `previous, current` | Any part of the `ShardContext` changed, including every step in between |
 | `ClassChangeCallback` | `previous, current` | The class, the list of abilities, or an ability's full cooldown or maximum charges changed |
-| `AbilityChangeCallback` | `change` | One ability changed, see [what changed](#what-changed-about-an-ability) |
+| `AbilityChangeCallback` | `change` | One ability changed, see [what changed↗](#what-changed-about-an-ability) |
 | `EffectsChangeCallback` | `previous, current` | An effect was added, removed or changed. **Not** when it is only renewed |
 | `StatusChangeCallback` | `change` | The player became silenced or stopped being silenced. `change.kind()` is `SILENCED` or `UNSILENCED` |
 | `StrikeChestsChangeCallback` | `previous, current` | The chest numbers changed |
@@ -357,7 +357,7 @@ You can create `config/monumentum-api.json`. It is read when the game starts. Bo
 | Setting | What it does |
 |---|---|
 | `baseUrl` | Replaces the address of the folder MonumentumApi downloads `shards.json` from |
-| `shardMirrors` | More addresses for `shards.json`, tried after [every other one](#using-another-shard-list) |
+| `shardMirrors` | More addresses for `shards.json`, tried after [every other one↗](#using-another-shard-list) |
 
 Both only accept `https://` addresses.
 

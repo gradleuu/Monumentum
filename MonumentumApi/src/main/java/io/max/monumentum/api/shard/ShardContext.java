@@ -15,7 +15,7 @@ package io.max.monumentum.api.shard;
  *     <p>Where each value comes from:
  *     <ul>
  *       <li>{@link #shardId()} comes from the server, which tells the client where the player is.
- *           If that message is missing, the tablist is used instead.
+ *           If that packet is missing, the tablist is used instead.
  *       <li>{@link #shard()} is the shard list entry for the name in {@link #shardId()}.
  *       <li>{@link #world()} and {@link #content()} come from the world the player is in. The world
  *           can change without the shard changing, for example when entering a strike.
