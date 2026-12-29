@@ -368,7 +368,7 @@ final class TablistLayout {
         return Text.literal(guildTag.getString() + " • " + count).setStyle(guildTag.getStyle());
       }
       Text title = Text.literal(section.title());
-      return section.hasPlayerHeads() ? title.copy().append(" • " + count) : title;
+      return section.hasPlayerHeads() && section != TablistSection.PATREON_SHRINE ? title.copy().append(" • " + count) : title;
     }
 
     private static Text shardTitle(int count) {

@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 enum TablistSection {
   TIMERS("Clocks", 0xFFFFFFFF, false, h -> false, (raw, o) -> raw),
   PATREON_SHRINE(
-      "Shrines", 0xFFFFAA00, false, h -> h.contains("patreon"), (raw, o) -> shrines(raw)),
+      "Shrines", 0xFFFFAA00, true, h -> h.contains("patreon"), (raw, o) -> shrines(raw)),
   CUSTOM_EFFECTS(
       "Effects",
       0xFFFFAA00,
