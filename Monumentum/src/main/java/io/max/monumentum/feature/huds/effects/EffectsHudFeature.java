@@ -5,15 +5,13 @@ import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.config.EffectsHudConfig;
 import io.max.monumentum.feature.HudFeature;
 import io.max.monumentum.feature.huds.effects.EffectCombiner.CombineMode;
+import io.max.monumentum.hud.HudBackground;
 import io.max.monumentum.util.EffectFormat;
 import io.max.monumentum.util.Orasomn;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -22,32 +20,22 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
 public final class EffectsHudFeature extends HudFeature {
-  private static final int PADDING = 3;
-  private static final int LINE_GAP = 1;
-  private static final int TEXT_COLOR = 0xFF_FF_FF_FF;
   private static final String ELLIPSIS = "…";
-
-  private List<EffectRow> rows = List.of();
-  private Object lastLook;
 
   // the config lines and what they parse to; saving the settings swaps the list for a new one
   private List<String> modeLines;
   private Map<String, CombineMode> modes = Map.of();
 
-  private List<Text> lines = List.of();
-  private int[] lineWidths = new int[0];
-  private int width;
-  private int height;
-
   public EffectsHudFeature() {
     super(
         "effects_hud",
         () -> Monumentum.CONFIG.effectsHud,
-        Monumentum.HUD_POSITIONS.effectsHud);
-    onTick(5, this::read);
+        Monumentum.HUD_POSITIONS.effectsHud,
+        5);
   }
 
-  private void read(ClientPlayerEntity player) {
+  @Override
+  protected List<Text> linesToShow(ClientPlayerEntity player) {
     EffectsHudConfig o = Monumentum.CONFIG.effectsHud;
     List<EffectRow> next =
         new ArrayList<>(MonumentumApi.effects().effects().stream().map(EffectRow::of).toList());
@@ -62,13 +50,22 @@ public final class EffectsHudFeature extends HudFeature {
       next.addAll(vanillaRows(player, o.hideHiddenVanillaEffects));
     }
 
-    List<EffectRow> shown = next.stream().map(EffectRow::toWholeSeconds).toList();
-    Object look = List.of(shown, o.alignRight, o.background, o.maxWidth, o.showStackCount);
-    if (!look.equals(lastLook)) {
-      lastLook = look;
-      rows = shown;
-      layOut(o);
-    }
+    return next.stream().map(row -> toText(row.toWholeSeconds(), o)).toList();
+  }
+
+  @Override
+  protected HudBackground background() {
+    return Monumentum.CONFIG.effectsHud.background;
+  }
+
+  @Override
+  protected boolean alignRight() {
+    return Monumentum.CONFIG.effectsHud.alignRight;
+  }
+
+  @Override
+  protected boolean textShadow() {
+    return true;
   }
 
   private static List<EffectRow> vanillaRows(ClientPlayerEntity player, boolean hideHidden) {
@@ -87,50 +84,8 @@ public final class EffectsHudFeature extends HudFeature {
         effect.isInfinite() ? EffectRow.INFINITE : effect.getDuration());
   }
 
-  @Override
-  protected boolean hasSomethingToShow() {
-    return !rows.isEmpty();
-  }
-
-  private void layOut(EffectsHudConfig o) {
+  private static Text toText(EffectRow row, EffectsHudConfig o) {
     TextRenderer font = font();
-    lines = rows.stream().map(row -> toText(row, o, font)).toList();
-    lineWidths = lines.stream().mapToInt(font::getWidth).toArray();
-    width = Arrays.stream(lineWidths).max().orElse(0) + PADDING * 2;
-    height =
-        rows.isEmpty()
-            ? 0
-            : rows.size() * font.fontHeight + (rows.size() - 1) * LINE_GAP + PADDING * 2;
-  }
-
-  @Override
-  public int width() {
-    return width;
-  }
-
-  @Override
-  public int height() {
-    return height;
-  }
-
-  @Override
-  protected void render(DrawContext context, int left, int top) {
-    EffectsHudConfig o = Monumentum.CONFIG.effectsHud;
-    TextRenderer font = font();
-    o.background.draw(context, left, top, width, height);
-    int y = top + PADDING;
-    for (int i = 0; i < lines.size(); i++) {
-      int x = o.alignRight ? left + width - PADDING - lineWidths[i] : left + PADDING;
-      context.drawTextWithShadow(font, lines.get(i), x, y, TEXT_COLOR);
-      y += font.fontHeight + LINE_GAP;
-    }
-  }
-
-  private static TextRenderer font() {
-    return MinecraftClient.getInstance().textRenderer;
-  }
-
-  private static Text toText(EffectRow row, EffectsHudConfig o, TextRenderer font) {
     Text level = levelText(row.level());
     String power =
         row.hasPower() ? " " + EffectFormat.power(Math.abs(row.power()), row.percentage()) : "";
