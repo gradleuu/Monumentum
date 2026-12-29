@@ -44,7 +44,7 @@ public final class OptiguiMonumentaFixFeature extends Feature {
   private void hookIntoOptigui() {
     try {
       OptiguiBridge.beforeRetexturing(
-          screen -> runOrDisableFeature("retexturing", () -> onScreenOpening(screen)));
+          screen -> runOrDisableFeature("retexturing", () -> retexture(screen)));
     } catch (LinkageError e) {
       throw new IllegalStateException("Unsupported OptiGUI version, intended for 2.3.0-beta", e);
     }
@@ -68,6 +68,15 @@ public final class OptiguiMonumentaFixFeature extends Feature {
     }
   }
 
+  private void retexture(Screen screen) {
+    try {
+      OptiguiBridge.endLastTreated();
+      onScreenOpening(screen);
+    } catch (LinkageError e) {
+      throw new IllegalStateException("Unsupported OptiGUI version, intended for 2.3.0-beta", e);
+    }
+  }
+
   private void onScreenOpening(Screen screen) {
     Clicked c = clicked;
     clicked = null;
@@ -81,11 +90,7 @@ public final class OptiguiMonumentaFixFeature extends Feature {
                 && chest.getScreenHandler().getRows() == 3
             : screen instanceof ShulkerBoxScreen;
     if (expected) {
-      try {
-        OptiguiBridge.treatAsOpened(c.container(), player);
-      } catch (LinkageError e) {
-        throw new IllegalStateException("Unsupported OptiGUI version, intended for 2.3.0-beta", e);
-      }
+      OptiguiBridge.treatAsOpened(c.container(), player);
     }
   }
 
