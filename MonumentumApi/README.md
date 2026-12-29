@@ -2,19 +2,19 @@
 
 A client-side Fabric library mod for Minecraft 1.20.4. It reads the packets the Monumenta server sends to the client. Your mod can then ask it for the player's shard, class, abilities, effects, silence and strike chests.
 
-- [Adding it to your mod](#adding-it-to-your-mod)
-- [Basics](#basics)
-- [Shards](#shards)
-- [Class and abilities](#class-and-abilities)
-  - [Ability](#ability)
-- [Effects](#effects)
-- [Silence](#silence)
-- [Strike chests](#strike-chests)
-- [Server info](#server-info)
-- [Events](#events)
-  - [What changed about an ability](#what-changed-about-an-ability)
-- [Using another shard list](#using-another-shard-list)
-- [Config file](#config-file)
+- [Adding it to your mod↗](#adding-it-to-your-mod)
+- [Basics↗](#basics)
+- [Shards↗](#shards)
+- [Class and abilities↗](#class-and-abilities)
+  - [Ability↗](#ability)
+- [Effects↗](#effects)
+- [Silence↗](#silence)
+- [Strike chests↗](#strike-chests)
+- [Server info↗](#server-info)
+- [Events↗](#events)
+  - [What changed about an ability↗](#what-changed-about-an-ability)
+- [Using another shard list↗](#using-another-shard-list)
+- [Config file↗](#config-file)
 
 ## Adding it to your mod
 
@@ -44,12 +44,12 @@ Get every service from `MonumentumApi`:
 
 | Method | Gives you |
 |---|---|
-| [`shards()`](#shards) | Current shard and world, and the list of all shards |
-| [`playerClass()`](#class-and-abilities) | Class, specialization and abilities |
-| [`effects()`](#effects) | Active Monumenta effects |
-| [`status()`](#silence) | Whether the player is silenced |
-| [`strikes()`](#strike-chests) | Chests in the current strike |
-| [`serverInfo()`](#server-info) | One setting the server sends when the player joins |
+| [`shards()`↗](#shards) | Current shard and world, and the list of all shards |
+| [`playerClass()`↗](#class-and-abilities) | Class, specialization and abilities |
+| [`effects()`↗](#effects) | Active Monumenta effects |
+| [`status()`↗](#silence) | Whether the player is silenced |
+| [`strikes()`↗](#strike-chests) | Chests in the current strike |
+| [`serverInfo()`↗](#server-info) | One setting the server sends when the player joins |
 
 ```java
 ShardContext context = MonumentumApi.shards().context();
@@ -58,7 +58,7 @@ ShardContext context = MonumentumApi.shards().context();
 > [!CAUTION]
 > **Don't call these while your mod is starting.** They throw `IllegalStateException` until MonumentumApi has started, and it may start after your mod. Call them later, for example in an event, every tick or while drawing.
 >
-> Registering [events](#events) in your initializer is fine.
+> Registering [events↗](#events) in your initializer is fine.
 >
 > `MonumentumApi.find(ClassApi.class)` gives an empty `Optional` instead of throwing. It doesn't wait for the service, so if it's empty, ask again later.
 
@@ -111,7 +111,7 @@ A `Shard` has an `id`, `displayName`, `type` (`OVERWORLD`, `DUNGEON` or `STRIKE`
 > [!NOTE]
 > MonumentumApi downloads the list when the game starts, so the list is empty until the download finishes. If the download fails, the list stays empty until the game restarts.
 >
-> Without the list, `shard()` and `content()` are unknown, `ShardEnterCallback` isn't called and there are no [strike chests](#strike-chests).
+> Without the list, `shard()` and `content()` are unknown, `ShardEnterCallback` isn't called and there are no [strike chests↗](#strike-chests).
 >
 > The emoji only shows correctly with Monumentum's font.
 
@@ -157,7 +157,7 @@ info.abilities();                // all of them, in the server's order
 | `isReady()` | It's off cooldown, or has a charge left. Always `false` for a passive |
 
 > [!TIP]
-> `isReady()` doesn't check for [silence](#silence). To know whether the player can really use the ability, check both:
+> `isReady()` doesn't check for [silence↗](#silence). To know whether the player can really use the ability, check both:
 >
 > ```java
 > boolean canUse = MonumentumApi.playerClass().ability("Swiftness")
