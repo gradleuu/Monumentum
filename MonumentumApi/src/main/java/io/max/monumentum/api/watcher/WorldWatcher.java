@@ -14,7 +14,8 @@ public final class WorldWatcher extends Signal<WorldId> {
 
   public void register() {
     WorldChangeCallback.EVENT.register(this::onWorld);
-    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> emit(WorldId.UNKNOWN));
+    ClientPlayConnectionEvents.DISCONNECT.register(
+        (handler, client) -> client.execute(() -> emit(WorldId.UNKNOWN)));
   }
 
   private void onWorld(@Nullable ClientWorld world) {

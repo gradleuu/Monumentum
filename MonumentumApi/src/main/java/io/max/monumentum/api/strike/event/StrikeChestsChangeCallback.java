@@ -16,7 +16,7 @@ public interface StrikeChestsChangeCallback {
    * Registers listeners for chests in strike change:
    *
    * <pre>{@code
-   * StrikeChestsChangeCallback.EVENT.register(previous, current -> {
+   * StrikeChestsChangeCallback.EVENT.register((previous, current) -> {
    *    // do something
    * });
    * }</pre>

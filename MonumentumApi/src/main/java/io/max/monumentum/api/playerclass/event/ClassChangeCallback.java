@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 
 /**
  * Called when the player's class changes, or which abilities the player has, or the full cooldown or
- * most charges of one.
+ * maximum charges of one.
  *
  * <p>This is <b>not</b> only for switching class. To react only to a class switch, compare {@code
  * previous.name()} with {@code current.name()}.
@@ -23,7 +23,7 @@ public interface ClassChangeCallback {
    * Registers listeners for class change:
    *
    * <pre>{@code
-   * ClassChangeCallback.EVENT.register(previous, current -> {
+   * ClassChangeCallback.EVENT.register((previous, current) -> {
    *    // do something
    * });
    * }</pre>

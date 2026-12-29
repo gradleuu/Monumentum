@@ -11,7 +11,7 @@ public interface ServerInfoChangeCallback {
    * Registers listeners:
    *
    * <pre>{@code
-   * ServerInfoChangeCallback.EVENT.register(previous, current -> {
+   * ServerInfoChangeCallback.EVENT.register((previous, current) -> {
    *    // do something
    * });
    * }</pre>

@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.event.EventFactory;
  * @implNote
  *     <p>It is <b>not</b> called when the server only renews an effect, and not for the countdown.
  *     Read {@link Effect#remainingTicks()} when you need the time left.
+ *     <p>The effects are cleared on every shard change, so this is called with an empty list and
+ *     then again when the server resends them.
  */
 @FunctionalInterface
 public interface EffectsChangeCallback {
@@ -16,7 +18,7 @@ public interface EffectsChangeCallback {
    * Registers listeners for effects change:
    *
    * <pre>{@code
-   * EffectsChangeCallback.EVENT.register(previous, current -> {
+   * EffectsChangeCallback.EVENT.register((previous, current) -> {
    *    // do something
    * });
    * }</pre>

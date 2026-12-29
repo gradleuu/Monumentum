@@ -65,8 +65,8 @@ public record ClassInfo(String name, List<Ability> abilities) {
   }
 
   /**
-   * @return {@code true} if this is {@link #NONE}: before the server has said anything, and after
-   *     the player disconnects
+   * @return {@code true} if this is {@link #NONE}: before the server has said anything, when it sends
+   *     no abilities, and after the player disconnects
    */
   public boolean isNone() {
     return NONE.equals(this);

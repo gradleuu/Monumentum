@@ -18,7 +18,10 @@ import java.util.OptionalInt;
 public record Shard(
     String id, String displayName, ShardType type, OptionalInt maxChests, String emoji) {
 
-  /** Used instead of {@code null}. */
+  /**
+   * Used instead of {@code null}. Its type is {@link ShardType#OVERWORLD}, so check {@link
+   * #isUnknown()} before you look at the type.
+   */
   public static final Shard UNKNOWN =
       new Shard("unknown", "Unknown", ShardType.OVERWORLD, OptionalInt.empty(), "\uE000");
 

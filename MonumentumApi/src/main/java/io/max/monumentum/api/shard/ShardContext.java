@@ -33,8 +33,8 @@ public record ShardContext(Shard shard, ShardId shardId, WorldId world, Shard co
       new ShardContext(Shard.UNKNOWN, ShardId.UNKNOWN, WorldId.UNKNOWN, Shard.UNKNOWN);
 
   /**
-   * @return {@code true} if the shard, the shard number and the world are all known. The content is
-   *     not checked.
+   * @return {@code true} if the shard is in the shard list and the world is known. The shard does not
+   *     need a number, and the content is not checked.
    */
   public boolean isComplete() {
     return !shard.isUnknown() && !ShardId.UNKNOWN.equals(shardId) && !WorldId.UNKNOWN.equals(world);
