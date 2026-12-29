@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Nullable;
 public final class ApiLocation {
   public static final URI DEFAULT =
           URI.create(
-                  "https://raw.githubusercontent.com/gradleuu/gradleuu.github.io/refs/heads/main/api/monumentum/");
+                  "https://gradleuu.github.io/Monumentum/api/");
 
   private ApiLocation() {}
 

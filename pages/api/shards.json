@@ -1,0 +1,278 @@
+{
+  "valley": {
+    "officialName": "King's Valley",
+    "shardType": "OVERWORLD",
+    "maxChests": null,
+    "emoji": "\uE101"
+  },
+  "isles": {
+    "officialName": "Celsian Isles",
+    "shardType": "OVERWORLD",
+    "maxChests": null,
+    "emoji": "\uE100"
+  },
+  "ring": {
+    "officialName": "Architect's Ring",
+    "shardType": "OVERWORLD",
+    "maxChests": null,
+    "emoji": "\uE114"
+  },
+  "plots": {
+    "officialName": "Plots",
+    "shardType": "OVERWORLD",
+    "maxChests": null,
+    "emoji": "\uE106"
+  },
+  "playerplots": {
+    "officialName": "Player Plots",
+    "shardType": "OVERWORLD",
+    "maxChests": null,
+    "emoji": "\uE105"
+  },
+  "guildplots": {
+    "officialName": "Guild Plots",
+    "shardType": "OVERWORLD",
+    "maxChests": null,
+    "emoji": "\uE121"
+  },
+  "build": {
+    "officialName": "Build",
+    "shardType": "OVERWORLD",
+    "maxChests": null,
+    "emoji": "\uE128"
+  },
+  "tutorial": {
+    "officialName": "Tutorial",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE131"
+  },
+  "labs": {
+    "officialName": "The Alchemy Labs",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE124"
+  },
+  "white": {
+    "officialName": "Halls of Wind And Blood",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE124"
+  },
+  "orange": {
+    "officialName": "Fallen Menagerie",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE104"
+  },
+  "magenta": {
+    "officialName": "Plagueroot Temple",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE118"
+  },
+  "lightblue": {
+    "officialName": "Arcane Rivalry",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE120"
+  },
+  "yellow": {
+    "officialName": "Vernal Nightmare",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE129"
+  },
+  "willows": {
+    "officialName": "The Black Willows",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE133"
+  },
+  "reverie": {
+    "officialName": "Malevolent Reverie",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE126"
+  },
+  "lime": {
+    "officialName": "Salazar's Folly",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE115"
+  },
+  "pink": {
+    "officialName": "Harmonic Arboretum",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE125"
+  },
+  "gray": {
+    "officialName": "Valley of the Forgotten Pharaohs",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE112"
+  },
+  "lightgray": {
+    "officialName": "Palace Of Mirrors",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE111"
+  },
+  "cyan": {
+    "officialName": "Scourge Of Lunacy",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE117"
+  },
+  "purple": {
+    "officialName": "Grasp Of Avarice",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE123"
+  },
+  "teal": {
+    "officialName": "Echoes Of Oblivion",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE110"
+  },
+  "shiftingcity": {
+    "officialName": "City of Shifting Waters",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE108"
+  },
+  "forum": {
+    "officialName": "The Fallen Forum",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE119"
+  },
+  "blue": {
+    "officialName": "Coven's Gambit",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE113"
+  },
+  "brown": {
+    "officialName": "Cradle of the Broken God",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE116"
+  },
+  "indigo": {
+    "officialName": "Phyrrys, City of Fallen Stars",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE122"
+  },
+  "hexfall": {
+    "officialName": "Hexfall",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE134"
+  },
+  "purgatory": {
+    "officialName": "Purgatory",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE130"
+  },
+  "zenith": {
+    "officialName": "Celestial Zenith",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE127"
+  },
+  "green": {
+    "officialName": "Green",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE000"
+  },
+  "red": {
+    "officialName": "Red",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE000"
+  },
+  "black": {
+    "officialName": "Black",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE000"
+  },
+  "corridors": {
+    "officialName": "Ephemeral Corridors",
+    "shardType": "STRIKE",
+    "maxChests": 21,
+    "emoji": "\uE103"
+  },
+  "verdant": {
+    "officialName": "Verdant Remnants",
+    "shardType": "STRIKE",
+    "maxChests": 42,
+    "emoji": "\uE000"
+  },
+  "sanctum": {
+    "officialName": "Forsworn Sanctum",
+    "shardType": "STRIKE",
+    "maxChests": 65,
+    "emoji": "\uE000"
+  },
+  "depths": {
+    "officialName": "Darkest Depths",
+    "shardType": "STRIKE",
+    "maxChests": null,
+    "emoji": "\uE102"
+  },
+  "mist": {
+    "officialName": "The Black Mist",
+    "shardType": "STRIKE",
+    "maxChests": 42,
+    "emoji": "\uE000"
+  },
+  "remorse": {
+    "officialName": "The Sealed Remorse",
+    "shardType": "STRIKE",
+    "maxChests": 62,
+    "emoji": "\uE000"
+  },
+  "portal": {
+    "officialName": "P.O.R.T.A.L.",
+    "shardType": "STRIKE",
+    "maxChests": 41,
+    "emoji": "\uE000"
+  },
+  "skt": {
+    "officialName": "Silver Knight's Tomb",
+    "shardType": "STRIKE",
+    "maxChests": 97,
+    "emoji": "\uE109"
+  },
+  "ruin": {
+    "officialName": "Masquerader's Ruin",
+    "shardType": "STRIKE",
+    "maxChests": 100,
+    "emoji": "\uE000"
+  },
+  "rush": {
+    "officialName": "Rush of Dissonance",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE107"
+  },
+  "gallery": {
+    "officialName": "The Gallery of Fear",
+    "shardType": "DUNGEON",
+    "maxChests": null,
+    "emoji": "\uE132"
+  },
+  "unknown": {
+    "officialName": "Unknown",
+    "shardType": "OVERWORLD",
+    "maxChests": null,
+    "emoji": "\uE000"
+  }
+}
