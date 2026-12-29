@@ -41,14 +41,14 @@ public final class PlayerVitalsFeature extends Feature {
   private final Projector projector = Projector.get();
 
   public PlayerVitalsFeature() {
-    super("player_vitals", () -> Monumentum.CONFIG.playerVitals.enabled);
+    super("player_vitals", () -> Monumentum.CONFIG.players.vitals.enabled);
     onTick(this::refresh);
     on(Hooks.HUD_RENDER, this::render);
   }
 
   private void refresh(ClientPlayerEntity self) {
     ClientWorld world = MinecraftClient.getInstance().world;
-    PlayerVitalsConfig o = Monumentum.CONFIG.playerVitals;
+    PlayerVitalsConfig o = Monumentum.CONFIG.players.vitals;
     if (world == null || !classAllowed(o)) {
       shown = Map.of();
       return;
@@ -91,7 +91,7 @@ public final class PlayerVitalsFeature extends Feature {
     if (shown.isEmpty() || world == null) {
       return;
     }
-    PlayerVitalsConfig o = Monumentum.CONFIG.playerVitals;
+    PlayerVitalsConfig o = Monumentum.CONFIG.players.vitals;
     int width = client.getWindow().getScaledWidth();
     int height = client.getWindow().getScaledHeight();
     for (AbstractClientPlayerEntity player : world.getPlayers()) {

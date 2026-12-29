@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.event.client.player.ClientPickBlockGatherCallback;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -18,6 +19,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
+import net.minecraft.util.hit.HitResult;
 
 public final class Hooks {
   // fired from install()
@@ -25,6 +27,7 @@ public final class Hooks {
   public static final Hook<HudRenderCallback> HUD_RENDER = new Hook<>("HUD_RENDER");
   public static final Hook<Consumer<Screen>> SCREEN_OPENED = new Hook<>("SCREEN_OPENED");
   public static final Hook<Consumer<Text>> GAME_MESSAGE = new Hook<>("GAME_MESSAGE");
+  public static final Hook<Consumer<HitResult>> PICK_PRESSED = new Hook<>("PICK_PRESSED");
 
   // fired from mixins
   public static final Hook<Consumer<Packet<?>>> PACKET_SENT = new Hook<>("PACKET_SENT");
@@ -79,6 +82,10 @@ public final class Hooks {
       if (!overlay) {
         GAME_MESSAGE.fire(listener -> listener.accept(message));
       }
+    });
+    ClientPickBlockGatherCallback.EVENT.register((player, target) -> {
+      PICK_PRESSED.fire(listener -> listener.accept(target));
+      return ItemStack.EMPTY;
     });
   }
 }

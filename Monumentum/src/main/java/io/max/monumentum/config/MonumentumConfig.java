@@ -16,7 +16,7 @@ public final class MonumentumConfig extends Config {
   public EffectsHudConfig effectsHud = new EffectsHudConfig();
   public StrikeChestsConfig strikeChests = new StrikeChestsConfig();
   public CompassConfig compass = new CompassConfig();
-  public PlayerVitalsConfig playerVitals = new PlayerVitalsConfig();
+  public PlayersConfig players = new PlayersConfig();
   public TablistConfig tablist = new TablistConfig();
   public InventoryButtonsConfig inventoryButtons = new InventoryButtonsConfig();
   public ChatConfig chat = new ChatConfig();

@@ -53,6 +53,7 @@ public final class Features {
           LimeTesseractAnvilCountItemOverlayFeature::new,
           LoomFirmamentCountItemOverlayFeature::new,
           LootboxItemOverlayFeature::new,
+          MiddleClickPlayerFeature::new,
           MonumentumTablistFeature::new,
           MultiloadHudFeature::new,
           MultitoolPredictionFeature::new,
