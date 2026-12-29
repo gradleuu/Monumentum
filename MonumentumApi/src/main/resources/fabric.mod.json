@@ -3,7 +3,7 @@
   "id": "monumentum-api",
   "version": "${version}",
   "name": "Monumentum API",
-  "description": "Provides API for various Monumenta's packets and handles them.",
+  "description": "Reads the messages the Monumenta server sends to the client.",
   "authors": [
     "Max Panicle"
   ],

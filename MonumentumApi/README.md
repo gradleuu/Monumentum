@@ -26,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.0.0'
+    modImplementation 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.0.1'
 }
 ```
 
