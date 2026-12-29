@@ -12,7 +12,8 @@ Monumentum is <b>not</b> affiliated with Team Monumenta - Monumentum is only tes
 
 
 > [!WARNING]
-> Monumentum is not compatible with the [UMM's](https://github.com/Njol/UnofficialMonumentaMod) ability HUD and I believe some of its other functionality. For this I've made a mod [Potentia](https://github.com/gradleuu/Potentia/) as an alternative for it, with some of my own tweaks and additional functionality.
+> Neither Monumentum or [MonumentumAPI↗](https://github.com/gradleuu/Monumentum/packages/3458904) is compatible with the [UMM's↗](https://github.com/Njol/UnofficialMonumentaMod) ability HUD and I believe some of its other functionality too. You can instead use a mod [Potentia↗](https://github.com/gradleuu/Potentia/), which I've made as an alternative for it, with some of my own tweaks and additional functionality [MonumentumAPI↗](https://github.com/gradleuu/Monumentum/packages/3458904).
 
 ## What's MonumentumAPI?
 MonumentumAPI is a small library mod I use and which other mods can also use. For more information read its [README↗](MonumentumApi/README.md).
+
