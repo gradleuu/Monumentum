@@ -30,7 +30,7 @@ dependencies {
 }
 ```
 
-[GitHub Packages](https://github.com/gradleuu/Monumentum/packages/3458904) has it too, as `io.max:monumentumapi:3.0.0`.
+[GitHub Packages](https://github.com/gradleuu/Monumentum/packages/3458904) has it too, as `io.max:monumentumapi:3.0.1`.
 
 Optionally add it to your `fabric.mod.json`:
 
