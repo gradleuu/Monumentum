@@ -1,12 +1,30 @@
-.DS_Store
+# Gradle
 .gradle
+.kotlin/
 build
 out/
-.idea
-*.iml
-.idea_modules/
-hs_err_pid*
+bin/
+
+# Minecraft
 run
+
+# IntelliJ
+.idea/*
+!.idea/icon.svg
+.idea_modules/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# American Intelligence
 .claude
 .codex
 .cursor
@@ -23,13 +41,24 @@ run
 .opencode
 .qwen
 .trae
-.classpath
-.project
-.settings/
-bin/
-.vscode/
-.kotlin/
+
+# Logs and dumps
 *.log
+hs_err_pid*
 replay_pid*
+*.hprof
+*.jfr
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
 Thumbs.db
 desktop.ini
+
+# Temp
+*.swp
+*~
