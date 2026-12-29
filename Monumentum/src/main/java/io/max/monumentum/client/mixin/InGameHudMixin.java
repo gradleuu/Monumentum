@@ -1,7 +1,7 @@
 package io.max.monumentum.client.mixin;
 
-import io.max.monumentum.feature.Trigger;
-import io.max.monumentum.feature.Triggers;
+import io.max.monumentum.feature.Hooks;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.text.Text;
@@ -17,7 +17,7 @@ public abstract class InGameHudMixin {
       at = @At("HEAD"),
       cancellable = true)
   private void monumentum$hideHeldItemTooltip(DrawContext context, CallbackInfo ci) {
-    if (Triggers.any(Trigger.HIDE_HELD_ITEM_TOOLTIP)) {
+    if (Hooks.HIDE_HELD_ITEM_TOOLTIP.any(BooleanSupplier::getAsBoolean)) {
       ci.cancel();
     }
   }
@@ -27,7 +27,7 @@ public abstract class InGameHudMixin {
       at = @At("HEAD"),
       cancellable = true)
   private void monumentum$hideActionBar(Text message, boolean tinted, CallbackInfo ci) {
-    if (Triggers.any(Trigger.HIDE_ACTION_BAR)) {
+    if (Hooks.HIDE_ACTION_BAR.any(BooleanSupplier::getAsBoolean)) {
       ci.cancel();
     }
   }

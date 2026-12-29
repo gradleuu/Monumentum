@@ -2,9 +2,9 @@ package io.max.monumentum.client;
 
 import io.max.monumentum.command.ShardCommand;
 import io.max.monumentum.feature.Features;
-import io.max.monumentum.feature.Triggers;
+import io.max.monumentum.feature.Hooks;
 import io.max.monumentum.hud.MonumentumHud;
-import io.max.monumentum.util.Teal;
+import io.max.monumentum.util.Orasomn;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -15,7 +15,7 @@ import org.lwjgl.glfw.GLFW;
 public final class MonumentumClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
-    Triggers.install();
+    Hooks.register();
     ShardCommand.register();
     initFeatures();
   }
@@ -23,7 +23,7 @@ public final class MonumentumClient implements ClientModInitializer {
   private static void initFeatures() {
     MonumentumHud hud = new MonumentumHud();
     hud.start();
-    Teal.start();
+    Orasomn.start();
     Features.startAll(hud);
 
     KeyBinding openHudEditor =

@@ -8,7 +8,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import me.fzzyhmstrs.fzzy_config.config.Config;
@@ -22,6 +21,7 @@ import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedDouble;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedFloat;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.NotNull;
 
 public final class MonumentumConfig extends Config {
   public ValidatedColor messageColour = colour(0xFF802C62, false);
@@ -47,39 +47,6 @@ public final class MonumentumConfig extends Config {
 
   public static MonumentumConfig load() {
     return ConfigApiJava.registerAndLoadConfig(MonumentumConfig::new, RegisterType.CLIENT);
-  }
-
-  public BooleanSupplier toggleOf(String featureId) {
-    return switch (featureId) {
-      case "rarity_background" -> () -> items.rarityBackground;
-      case "lime_tesseract_anvil_count" -> () -> items.limeTesseractAnvilCount;
-      case "injectors_overlay" -> () -> items.injectorsOverlay;
-      case "lootbox_item_overlay" -> () -> items.lootboxItemOverlay;
-      case "loom_firmament_count" -> () -> items.loomFirmamentCount;
-      case "gui_placeholder_count_item_overlay" -> () -> items.placeholderCountItemOverlay;
-      case "treasure_tree" -> () -> items.treasureTree;
-      case "charm_power" -> () -> items.charmPower;
-      case "celestial_gem_used_overlay" -> () -> items.celestialGemUsedOverlay;
-      case "cz_ascension_overlay" -> () -> items.czAscensionOverlay;
-      case "spawn_egg_overlay" -> () -> items.spawnEggOverlay;
-      case "chat_enhancer" -> () -> chat.enhancer;
-      case "hide_action_bar" -> () -> hiding.actionBar;
-      case "hide_held_item_tooltip" -> () -> hiding.heldItemTooltip;
-      case "firmament_placement" -> () -> misc.firmamentPlacement;
-      case "infinite_potion_display" -> () -> misc.infinitePotion;
-      case "optigui_monumenta_fix" -> () -> misc.optiguiMonumentaFix;
-      case "effects_hud" -> () -> effectsHud.enabled.get();
-      case "multi_load_hud" -> () -> multiLoadHud.enabled.get();
-      case "strike_chests" -> () -> strikeChests.enabled.get();
-      case "inventory_buttons" -> () -> inventoryButtons.enabled;
-      case "compass_waypoint" -> () -> compass.enabled;
-      case "player_vitals" -> () -> playerVitals.enabled;
-      case "crimson_contract_switch_reminder" -> () -> crimsonContract.enabled;
-      case "multitool_prediction" -> () -> multitool.enabled;
-      case "monumentum_tablist" -> () -> tablist.enabled;
-      default ->
-          throw new IllegalArgumentException("no toggle for " + featureId + " in MonumentumConfig");
-    };
   }
 
   private static ValidatedColor colour(int argb, boolean alpha) {
@@ -110,7 +77,7 @@ public final class MonumentumConfig extends Config {
   }
 
   public static final class Misc extends ConfigSection {
-    public boolean firmamentPlacement = true;
+    public boolean firmamentAntighost = true;
     public boolean infinitePotion = true;
     public boolean optiguiMonumentaFix = true;
   }
@@ -301,7 +268,7 @@ public final class MonumentumConfig extends Config {
 
     /** Name of a frame sprite under tablist/frame, or "none". */
     public ValidatedString frameStyle =
-        new ValidatedString("metal", new AllowableStrings(name -> true, () -> FRAMES));
+        new ValidatedString("none", new AllowableStrings(name -> true, () -> FRAMES));
 
     public boolean shardBasedFrame = true;
   }
@@ -313,7 +280,7 @@ public final class MonumentumConfig extends Config {
     DISABLED;
 
     @Override
-    public String prefix() {
+    public @NotNull String prefix() {
       return "monumentum.config.enum.MultitoolTrigger";
     }
   }
@@ -325,7 +292,7 @@ public final class MonumentumConfig extends Config {
     RIGHT;
 
     @Override
-    public String prefix() {
+    public @NotNull String prefix() {
       return "monumentum.config.enum.InventorySide";
     }
   }

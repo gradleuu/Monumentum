@@ -1,7 +1,6 @@
 package io.max.monumentum.client.mixin.item;
 
-import io.max.monumentum.feature.Trigger;
-import io.max.monumentum.feature.Triggers;
+import io.max.monumentum.feature.Hooks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.item.BlockItem;
@@ -20,7 +19,8 @@ public abstract class BlockItemMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;decrement(I)V"))
   private void monumentum$preserveFirmamentStack(
       ItemStack stack, int amount, ItemPlacementContext context) {
-    if (context.getWorld().isClient && Triggers.first(Trigger.PLACEMENT_PREVIEW, stack) != null) {
+    if (context.getWorld().isClient
+        && Hooks.PLACEMENT_PREVIEW.first(listener -> listener.apply(stack)) != null) {
       return;
     }
 
@@ -34,7 +34,7 @@ public abstract class BlockItemMixin {
       return;
     }
 
-    Block preview = Triggers.first(Trigger.PLACEMENT_PREVIEW, context.getStack());
+    Block preview = Hooks.PLACEMENT_PREVIEW.first(listener -> listener.apply(context.getStack()));
     if (preview != null) {
       cir.setReturnValue(preview.getDefaultState());
     }

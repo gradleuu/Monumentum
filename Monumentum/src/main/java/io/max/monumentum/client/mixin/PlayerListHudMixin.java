@@ -1,6 +1,6 @@
 package io.max.monumentum.client.mixin;
 
-import io.max.monumentum.feature.type.TablistFeature;
+import io.max.monumentum.feature.Hooks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.PlayerListHud;
@@ -22,7 +22,8 @@ public abstract class PlayerListHudMixin {
       @Nullable ScoreboardObjective objective,
       CallbackInfo ci) {
     int scaledHeight = MinecraftClient.getInstance().getWindow().getScaledHeight();
-    if (TablistFeature.dispatch(context, scaledWindowWidth, scaledHeight, scoreboard, objective)) {
+    if (Hooks.TABLIST_RENDER.any(
+        listener -> listener.render(context, scaledWindowWidth, scaledHeight))) {
       ci.cancel();
     }
   }

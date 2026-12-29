@@ -2,9 +2,8 @@ package io.max.monumentum.client.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import io.max.monumentum.feature.Trigger;
-import io.max.monumentum.feature.Triggers;
-import io.max.monumentum.feature.features.chatenhancer.FlagContinuation;
+import io.max.monumentum.feature.Hooks;
+import io.max.monumentum.feature.chat.enhancer.FlagContinuation;
 import java.util.List;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.hud.ChatHud;
@@ -25,12 +24,12 @@ public abstract class ChatHudMixin {
       at = @At("HEAD"),
       argsOnly = true)
   private Text monumentum$enhance(Text message) {
-    return Triggers.chain(Trigger.CHAT_LINE, message);
+    return Hooks.CHAT_LINE.chain(message, (listener, line) -> listener.apply(line));
   }
 
   @Inject(method = "clear(Z)V", at = @At("HEAD"))
   private void monumentum$cleared(boolean clearHistory, CallbackInfo ci) {
-    Triggers.fire(Trigger.CHAT_CLEARED);
+    Hooks.CHAT_CLEARED.fire(Runnable::run);
   }
 
   @WrapOperation(

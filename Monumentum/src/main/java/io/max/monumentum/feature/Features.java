@@ -2,37 +2,30 @@ package io.max.monumentum.feature;
 
 import static io.max.monumentum.Monumentum.LOGGER;
 
-import io.max.monumentum.feature.features.bos.BookOfSoulsItemOverlayFeature;
-import io.max.monumentum.feature.features.celestialgem.CelestialGemUsedItemOverlayFeature;
-import io.max.monumentum.feature.features.cz.CZAscensionSelectorItemOverlayFeature;
-import io.max.monumentum.feature.features.charmpower.CharmPowerItemOverlayFeature;
-import io.max.monumentum.feature.features.chatenhancer.ChatEnhancerFeature;
-import io.max.monumentum.feature.features.compass.CompassWaypointFeature;
-import io.max.monumentum.feature.features.crimsoncontract.CrimsonContractSwitchReminderFeature;
-import io.max.monumentum.feature.features.effects.EffectsHudFeature;
-import io.max.monumentum.feature.features.firmament.FirmamentPlacementFeature;
-import io.max.monumentum.feature.features.hidehud.HideActionBarFeature;
-import io.max.monumentum.feature.features.hidehud.HideHeldItemTooltipFeature;
-import io.max.monumentum.feature.features.placeholdercount.PlaceholderCountItemOverlayFeature;
-import io.max.monumentum.feature.features.potion.InfinitePotionFeature;
-import io.max.monumentum.feature.features.injectors.InjectorsShulkerItemOverlayFeature;
-import io.max.monumentum.feature.features.inventorybuttons.InventoryButtonsFeature;
-import io.max.monumentum.feature.features.limetesseract.LimeTesseractAnvilCountItemOverlayFeature;
-import io.max.monumentum.feature.features.loomfirmament.LoomFirmamentCountItemOverlayFeature;
-import io.max.monumentum.feature.features.lootbox.LootboxItemOverlayFeature;
-import io.max.monumentum.feature.features.multiload.MultiloadHudFeature;
-import io.max.monumentum.feature.features.multitool.MultitoolPredictionFeature;
-import io.max.monumentum.feature.features.optigui.OptiguiMonumentaFixFeature;
-import io.max.monumentum.feature.features.raritybackdrop.RarityBackdropItemOverlayFeature;
-import io.max.monumentum.feature.features.strikechests.StrikeChestsHudFeature;
-import io.max.monumentum.feature.features.tablist.MonumentumTablistFeature;
-import io.max.monumentum.feature.features.treasurescore.TreasureTreeItemOverlayFeature;
-import io.max.monumentum.feature.features.vitals.PlayerVitalsFeature;
-import io.max.monumentum.feature.type.ItemOverlayFeature;
-import io.max.monumentum.feature.type.TablistFeature;
-import io.max.monumentum.hud.HudWidget;
+import io.max.monumentum.feature.chat.enhancer.ChatEnhancerFeature;
+import io.max.monumentum.feature.huds.HideActionBarFeature;
+import io.max.monumentum.feature.huds.HideHeldItemTooltipFeature;
+import io.max.monumentum.feature.huds.MultiloadHudFeature;
+import io.max.monumentum.feature.huds.StrikeChestsHudFeature;
+import io.max.monumentum.feature.huds.effects.EffectsHudFeature;
+import io.max.monumentum.feature.inventories.buttons.InventoryButtonsFeature;
+import io.max.monumentum.feature.itemoverlays.BookOfSoulsItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.CZAscensionSelectorItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.CelestialGemUsedItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.CharmPowerItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.InjectorsShulkerItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.LimeTesseractAnvilCountItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.LoomFirmamentCountItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.LootboxItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.PlaceholderCountItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.RarityBackdropItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.TreasureTreeItemOverlayFeature;
+import io.max.monumentum.feature.marking.CompassWaypointFeature;
+import io.max.monumentum.feature.marking.vitals.PlayerVitalsFeature;
+import io.max.monumentum.feature.optigui.OptiguiMonumentaFixFeature;
+import io.max.monumentum.feature.predictions.multitool.MultitoolPredictionFeature;
+import io.max.monumentum.feature.tablist.MonumentumTablistFeature;
 import io.max.monumentum.hud.MonumentumHud;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -51,7 +44,7 @@ public final class Features {
           CrimsonContractSwitchReminderFeature::new,
           CZAscensionSelectorItemOverlayFeature::new,
           EffectsHudFeature::new,
-          FirmamentPlacementFeature::new,
+          FirmamentAntighostFeature::new,
           HideActionBarFeature::new,
           HideHeldItemTooltipFeature::new,
           InfinitePotionFeature::new,
@@ -86,24 +79,18 @@ public final class Features {
         if (!used.add(feature.id())) {
           throw new IllegalStateException("the id " + feature.id() + " is used twice");
         }
-        List<String> missing =
-            Arrays.stream(feature.info().requires())
-                .filter(mod -> !FabricLoader.getInstance().isModLoaded(mod))
-                .toList();
-        if (!missing.isEmpty()) {
-          LOGGER.info("Feature {} is off, it needs {}", feature.id(), missing);
+        String mod = feature.requiredMod();
+        if (mod != null && !FabricLoader.getInstance().isModLoaded(mod)) {
+          LOGGER.info("Feature {} is off, it needs {}", feature.id(), mod);
           continue;
         }
-        if (feature instanceof HudWidget widget) {
-          hud.addWidget(widget);
+        if (feature instanceof HudFeature element) {
+          hud.add(element);
         }
         if (feature instanceof ItemOverlayFeature overlay) {
-          ItemOverlayFeature.add(overlay);
+          ItemOverlays.add(overlay);
         }
-        if (feature instanceof TablistFeature tablist) {
-          TablistFeature.use(tablist);
-        }
-        Triggers.bind(feature);
+        feature.bind();
       } catch (RuntimeException | LinkageError e) {
         LOGGER.error("Feature {} can't be started", feature.id(), e);
       }

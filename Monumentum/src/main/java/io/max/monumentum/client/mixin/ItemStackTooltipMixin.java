@@ -1,6 +1,6 @@
 package io.max.monumentum.client.mixin;
 
-import io.max.monumentum.feature.type.ItemOverlayFeature;
+import io.max.monumentum.feature.ItemOverlays;
 import java.util.Optional;
 import net.minecraft.client.item.TooltipData;
 import net.minecraft.item.ItemStack;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ItemStackTooltipMixin {
   @Inject(method = "getTooltipData", at = @At("RETURN"), cancellable = true)
   private void monumentum$tooltip(CallbackInfoReturnable<Optional<TooltipData>> cir) {
-    TooltipData data = ItemOverlayFeature.tooltipFor((ItemStack) (Object) this);
+    TooltipData data = ItemOverlays.tooltip((ItemStack) (Object) this);
     if (data != null) {
       cir.setReturnValue(Optional.of(data));
     }

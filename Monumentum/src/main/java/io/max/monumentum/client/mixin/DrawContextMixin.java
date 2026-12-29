@@ -1,7 +1,7 @@
 package io.max.monumentum.client.mixin;
 
-import io.max.monumentum.feature.type.ItemOverlayFeature;
-import io.max.monumentum.feature.type.OverlayLayer;
+import io.max.monumentum.feature.ItemOverlays;
+import io.max.monumentum.feature.OverlayLayer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.LivingEntity;
@@ -30,7 +30,7 @@ public abstract class DrawContextMixin {
       int seed,
       int z,
       CallbackInfo ci) {
-    ItemOverlayFeature.renderAll(OverlayLayer.BEHIND, (DrawContext) (Object) this, stack, x, y);
+    ItemOverlays.render(OverlayLayer.BEHIND, (DrawContext) (Object) this, stack, x, y);
   }
 
   @Inject(method = DRAW_ITEM, at = @At("TAIL"))
@@ -43,7 +43,7 @@ public abstract class DrawContextMixin {
       int seed,
       int z,
       CallbackInfo ci) {
-    ItemOverlayFeature.renderAll(OverlayLayer.TOP, (DrawContext) (Object) this, stack, x, y);
+    ItemOverlays.render(OverlayLayer.TOP, (DrawContext) (Object) this, stack, x, y);
   }
 
   @ModifyVariable(
@@ -58,6 +58,6 @@ public abstract class DrawContextMixin {
       int x,
       int y,
       String ignored) {
-    return ItemOverlayFeature.replacesCount(stack) ? "" : countOverride;
+    return ItemOverlays.replacesCount(stack) ? "" : countOverride;
   }
 }

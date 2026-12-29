@@ -1,8 +1,8 @@
 package io.max.monumentum.hud.screen;
 
 import io.max.monumentum.Monumentum;
+import io.max.monumentum.feature.HudFeature;
 import io.max.monumentum.hud.HudPosition;
-import io.max.monumentum.hud.HudWidget;
 import io.max.monumentum.hud.MonumentumHud;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -30,7 +30,7 @@ public final class HudEditorScreen extends Screen {
   private final @Nullable Screen returnTo;
 
   // the last widget that was clicked: the one being dragged, and the one the arrow keys move
-  private @Nullable HudWidget selected;
+  private @Nullable HudFeature selected;
   private boolean dragging;
   private int grabX;
   private int grabY;
@@ -46,8 +46,8 @@ public final class HudEditorScreen extends Screen {
   @Override
   public void render(DrawContext context, int mouseX, int mouseY, float delta) {
     super.render(context, mouseX, mouseY, delta);
-    HudWidget active = dragging ? selected : widgetAt(mouseX, mouseY);
-    for (HudWidget widget : hud.movableWidgets()) {
+    HudFeature active = dragging ? selected : widgetAt(mouseX, mouseY);
+    for (HudFeature widget : hud.elements()) {
       renderWidget(context, widget, widget == active, widget == selected);
     }
   }
@@ -78,7 +78,7 @@ public final class HudEditorScreen extends Screen {
   }
 
   private void renderWidget(
-      DrawContext context, HudWidget widget, boolean active, boolean isSelected) {
+      DrawContext context, HudFeature widget, boolean active, boolean isSelected) {
     Box box = boxOf(widget);
     boolean on = widget.isTurnedOn();
     int accent = !on ? 0xFFEB895B : active || isSelected ? 0xFF88CCFF : 0xFFACBAC4;
@@ -106,7 +106,7 @@ public final class HudEditorScreen extends Screen {
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
-    HudWidget widget = widgetAt(mouseX, mouseY);
+    HudFeature widget = widgetAt(mouseX, mouseY);
     if (widget == null || dragging) {
       return super.mouseClicked(mouseX, mouseY, button);
     }
@@ -172,7 +172,7 @@ public final class HudEditorScreen extends Screen {
     moved = true;
   }
 
-  private Box boxOf(HudWidget widget) {
+  private Box boxOf(HudFeature widget) {
     boolean placeholder = !widget.isVisibleNow() || widget.width() <= 0;
     int boxWidth =
         placeholder ? textRenderer.getWidth(widget.editorLabel()) + 12 : widget.width();
@@ -187,9 +187,9 @@ public final class HudEditorScreen extends Screen {
   }
 
   /** The topmost widget under the mouse. One that is turned off never covers one that is on. */
-  private @Nullable HudWidget widgetAt(double mouseX, double mouseY) {
-    HudWidget found = null;
-    for (HudWidget widget : hud.movableWidgets()) {
+  private @Nullable HudFeature widgetAt(double mouseX, double mouseY) {
+    HudFeature found = null;
+    for (HudFeature widget : hud.elements()) {
       if (boxOf(widget).contains(mouseX, mouseY)
           && (found == null || widget.isTurnedOn() || !found.isTurnedOn())) {
         found = widget;

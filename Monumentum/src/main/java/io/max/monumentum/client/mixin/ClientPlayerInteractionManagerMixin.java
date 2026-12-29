@@ -1,7 +1,6 @@
 package io.max.monumentum.client.mixin;
 
-import io.max.monumentum.feature.Trigger;
-import io.max.monumentum.feature.Triggers;
+import io.max.monumentum.feature.Hooks;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.screen.slot.SlotActionType;
@@ -15,6 +14,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
   @Inject(method = "clickSlot", at = @At("HEAD"))
   private void monumentum$slotClicked(
       int syncId, int slotId, int button, SlotActionType action, PlayerEntity player, CallbackInfo ci) {
-    Triggers.fire(Trigger.SLOT_CLICKED, player.currentScreenHandler, slotId, button, action);
+    Hooks.SLOT_CLICKED.fire(
+        listener -> listener.onClick(player.currentScreenHandler, slotId, button, action));
   }
 }

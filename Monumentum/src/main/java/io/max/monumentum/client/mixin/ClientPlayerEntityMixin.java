@@ -1,7 +1,6 @@
 package io.max.monumentum.client.mixin;
 
-import io.max.monumentum.feature.Trigger;
-import io.max.monumentum.feature.Triggers;
+import io.max.monumentum.feature.Hooks;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -19,7 +18,8 @@ public abstract class ClientPlayerEntityMixin {
               target =
                   "Lnet/minecraft/entity/player/PlayerInventory;dropSelectedItem(Z)Lnet/minecraft/item/ItemStack;"))
   private ItemStack monumentum$keepOnDrop(PlayerInventory inventory, boolean entireStack) {
-    return Triggers.any(Trigger.KEEP_ON_DROP, (ClientPlayerEntity) (Object) this)
+    ClientPlayerEntity player = (ClientPlayerEntity) (Object) this;
+    return Hooks.KEEP_ON_DROP.any(listener -> listener.test(player))
         ? ItemStack.EMPTY
         : inventory.dropSelectedItem(entireStack);
   }
