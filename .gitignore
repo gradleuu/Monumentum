@@ -7,6 +7,5 @@ out/
 .idea_modules/
 hs_err_pid*
 run
-spike.txt
 .claude
 .codex
