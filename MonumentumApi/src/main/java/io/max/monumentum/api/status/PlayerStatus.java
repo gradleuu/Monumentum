@@ -1,5 +1,6 @@
 package io.max.monumentum.api.status;
 
+import io.max.monumentum.api.util.Countdown;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -10,18 +11,15 @@ import org.jetbrains.annotations.ApiStatus;
  *     the server tells something new, you get a new object.
  */
 public final class PlayerStatus {
-  private static final long TICK_NANOS = 50_000_000L;
-  private static final long NONE_NANOS = Long.MIN_VALUE;
-
   public static final PlayerStatus NONE = new PlayerStatus(0, System.nanoTime());
 
   private final int silenceTicks;
-  private final long silenceEndsNanos;
+  private final Countdown silence;
 
   @ApiStatus.Internal
   public PlayerStatus(int silenceTicks, long nowNanos) {
     this.silenceTicks = Math.max(0, silenceTicks);
-    this.silenceEndsNanos = silenceTicks > 0 ? nowNanos + silenceTicks * TICK_NANOS : NONE_NANOS;
+    this.silence = Countdown.of(silenceTicks, nowNanos);
   }
 
   /**
@@ -39,11 +37,16 @@ public final class PlayerStatus {
    * @return the ticks left, {@code 0} when the player is not silenced
    */
   public int silenceRemainingTicks() {
-    if (silenceEndsNanos == NONE_NANOS) {
-      return 0;
-    }
-    long left = silenceEndsNanos - System.nanoTime();
-    return left <= 0 ? 0 : (int) ((left + TICK_NANOS - 1) / TICK_NANOS);
+    return silence.ticks();
+  }
+
+  /**
+   * How much of the silence is left, for drawing. Smoother than dividing the ticks.
+   *
+   * @return from {@code 1} when it has just started to {@code 0} when the player is not silenced
+   */
+  public float silenceFraction() {
+    return silence.fraction(silenceTicks);
   }
 
   /**

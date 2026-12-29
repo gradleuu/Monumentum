@@ -8,12 +8,15 @@ import java.util.Set;
  * @param previous the ability before the change. Empty if it was just added.
  * @param current the ability after the change. Empty if it was just removed.
  * @param kinds what changed. Never empty.
+ * @param cooldownReducedTicks how many game ticks (20 per second) of cooldown were cut. {@code 0}
+ *     without {@link Kind#COOLDOWN_REDUCED}.
  */
 public record AbilityChange(
     String name,
     Optional<Ability> previous,
     Optional<Ability> current,
-    Set<AbilityChange.Kind> kinds) {
+    Set<AbilityChange.Kind> kinds,
+    int cooldownReducedTicks) {
 
   /** What can change about an ability. */
   public enum Kind {
@@ -32,7 +35,13 @@ public record AbilityChange(
     /** The ability went on cooldown. */
     COOLDOWN_STARTED,
     /** The ability came off cooldown. */
-    COOLDOWN_ENDED
+    COOLDOWN_ENDED,
+    /**
+     * Something other than time shortened the cooldown, or ended it. A tick or two can be just
+     * network delay, so compare {@link AbilityChange#cooldownReducedTicks()} with what matters to
+     * you.
+     */
+    COOLDOWN_REDUCED
   }
 
   public AbilityChange {

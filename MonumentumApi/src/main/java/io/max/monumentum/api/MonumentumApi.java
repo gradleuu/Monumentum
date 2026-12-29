@@ -1,6 +1,5 @@
 package io.max.monumentum.api;
 
-import io.max.monumentum.api.ability.AbilityApi;
 import io.max.monumentum.api.effect.EffectApi;
 import io.max.monumentum.api.playerclass.ClassApi;
 import io.max.monumentum.api.server.ServerInfoApi;
@@ -71,19 +70,11 @@ public final class MonumentumApi {
   }
 
   /**
-   * @return the class service, never {@code null}
+   * @return the service for the player's class and abilities, never {@code null}
    * @throws IllegalStateException if MonumentumApi has not finished starting yet
    */
   public static ClassApi playerClass() {
     return get(ClassApi.class);
-  }
-
-  /**
-   * @return the ability service, never {@code null}
-   * @throws IllegalStateException if MonumentumApi has not finished starting yet
-   */
-  public static AbilityApi abilities() {
-    return get(AbilityApi.class);
   }
 
   /**

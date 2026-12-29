@@ -1,5 +1,6 @@
 package io.max.monumentum.api.effect;
 
+import io.max.monumentum.api.util.Countdown;
 import java.util.Objects;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -11,15 +12,13 @@ import org.jetbrains.annotations.ApiStatus;
  *     <p>Two effects are equal if they look the same. The remaining time is <b>not</b> compared.
  */
 public final class Effect {
-  private static final long TICK_NANOS = 50_000_000L;
-
   private final String id;
   private final String name;
   private final double power;
   private final boolean positive;
   private final boolean percentage;
   private final int displayPriority;
-  private final long expiresAtNanos;
+  private final Countdown remaining;
 
   @ApiStatus.Internal
   public Effect(
@@ -37,7 +36,7 @@ public final class Effect {
     this.positive = positive;
     this.percentage = percentage;
     this.displayPriority = displayPriority;
-    this.expiresAtNanos = nowNanos + durationTicks * TICK_NANOS;
+    this.remaining = Countdown.of(durationTicks, nowNanos);
   }
 
   /**
@@ -95,8 +94,7 @@ public final class Effect {
    * @return the ticks left, never below {@code 0}
    */
   public int remainingTicks() {
-    long left = expiresAtNanos - System.nanoTime();
-    return left <= 0 ? 0 : (int) ((left + TICK_NANOS - 1) / TICK_NANOS);
+    return remaining.ticks();
   }
 
   @Override

@@ -2,7 +2,6 @@ package io.max.monumentum.api.client;
 
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.MonumentumEntrypoint;
-import io.max.monumentum.api.ability.AbilityApi;
 import io.max.monumentum.api.config.ApiConfig;
 import io.max.monumentum.api.config.ApiConfigStore;
 import io.max.monumentum.api.data.ApF;
@@ -16,7 +15,6 @@ import io.max.monumentum.api.net.ClientChannel;
 import io.max.monumentum.api.net.MessageRouter;
 import io.max.monumentum.api.playerclass.ClassApi;
 import io.max.monumentum.api.server.ServerInfoApi;
-import io.max.monumentum.api.service.AbilityService;
 import io.max.monumentum.api.service.ClassService;
 import io.max.monumentum.api.service.EffectService;
 import io.max.monumentum.api.service.ServerInfoService;
@@ -46,7 +44,6 @@ public final class MonumentumApiClient implements ClientModInitializer {
     MonumentumApi.register(ServerInfoApi.class, ServerInfoService.create(router));
     MonumentumApi.register(EffectApi.class, EffectService.create(router));
     MonumentumApi.register(ClassApi.class, ClassService.create(router));
-    MonumentumApi.register(AbilityApi.class, AbilityService.create(router));
     MonumentumApi.register(StatusApi.class, StatusService.create(router));
 
     initShards(router);

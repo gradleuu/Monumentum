@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 
 /**
  * Called when an ability is added or removed, starts or stops running, enters or leaves cooldown,
- * or changes its charges or mode.
+ * has its cooldown cut, or changes its charges or mode.
  *
  * @apiNote
  *     <p>Not called as cooldowns or durations count down, or when an existing cooldown restarts.
