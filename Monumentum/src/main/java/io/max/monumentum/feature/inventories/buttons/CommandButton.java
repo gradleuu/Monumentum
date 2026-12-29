@@ -3,7 +3,9 @@ package io.max.monumentum.feature.inventories.buttons;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -17,37 +19,29 @@ final class CommandButton extends ButtonWidget {
         0,
         width,
         height,
-        icon.isEmpty() ? Text.literal(label) : Text.empty(),
+        Text.literal(icon.isEmpty() ? label : ""),
         onPress,
         DEFAULT_NARRATION_SUPPLIER);
     this.icon = icon;
-    Text name = Text.literal(label.isEmpty() ? command : label);
-    setTooltip(
-        Tooltip.of(
-            label.isEmpty()
-                ? name
-                : name.copy()
-                    .append("\n")
-                    .append(Text.literal(command).formatted(Formatting.GRAY))));
+    MutableText tooltip = Text.literal(label.isEmpty() ? command : label);
+    if (!label.isEmpty()) {
+      tooltip.append("\n").append(Text.literal(command).formatted(Formatting.GRAY));
+    }
+    setTooltip(Tooltip.of(tooltip));
   }
 
   @Override
   protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
     super.renderWidget(context, mouseX, mouseY, delta);
-    if (icon.isEmpty()) {
+    float size = Math.min(16, Math.min(width, height) - 4);
+    if (icon.isEmpty() || size <= 0) {
       return;
     }
-    float size = Math.min(16, Math.min(getWidth(), getHeight()) - 4);
-    if (size <= 0) {
-      return;
-    }
-    float scale = size / 16f;
-    context.getMatrices().push();
-    context
-        .getMatrices()
-        .translate(getX() + (getWidth() - size) / 2f, getY() + (getHeight() - size) / 2f, 0);
-    context.getMatrices().scale(scale, scale, 1);
+    MatrixStack matrices = context.getMatrices();
+    matrices.push();
+    matrices.translate(getX() + (width - size) / 2, getY() + (height - size) / 2, 0);
+    matrices.scale(size / 16, size / 16, 1);
     context.drawItem(icon, 0, 0);
-    context.getMatrices().pop();
+    matrices.pop();
   }
 }
