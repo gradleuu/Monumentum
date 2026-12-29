@@ -1,6 +1,6 @@
 name: Feature request
 description: Suggest a new feature or a change to an existing one
-labels: ["enhancement"]
+labels: ["request"]
 body:
   - type: checkboxes
     id: checks
