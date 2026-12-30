@@ -8,7 +8,6 @@ import me.fzzyhmstrs.fzzy_config.config.Config;
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedColor;
 import net.minecraft.util.Identifier;
 
-/** The settings, in the order the screen shows them. */
 public final class MonumentumConfig extends Config {
   public ValidatedColor messageColour = colour(0xFF802C62, false);
 

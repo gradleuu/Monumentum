@@ -2,7 +2,6 @@ package io.max.monumentum.config;
 
 import me.fzzyhmstrs.fzzy_config.config.ConfigSection;
 
-/** Shown as "Items &amp; Enchantments". */
 public final class ItemsConfig extends ConfigSection {
   public boolean rarityBackdrop = true;
   public boolean charmPower = true;
