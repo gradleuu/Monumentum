@@ -15,8 +15,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -41,10 +39,6 @@ public final class PoiStopwatchFeature extends HudFeature {
     }
   }
 
-  private record ClickedChest(BlockPos pos, BlockState state, long nanos) {}
-
-  private static final long OPEN_WITHIN_NANOS = 2_000_000_000L;
-
   private final KeyBinding toggleKey =
       new KeyBinding(
           "key.monumentum.poi_stopwatch",
@@ -53,7 +47,6 @@ public final class PoiStopwatchFeature extends HudFeature {
           "key.categories.monumentum");
 
   private @Nullable PoiRun run;
-  private @Nullable ClickedChest clickedChest;
   private @Nullable PoiEntrance nearby;
 
   private @Nullable String standingAt;
@@ -65,7 +58,7 @@ public final class PoiStopwatchFeature extends HudFeature {
         Monumentum.HUD_POSITIONS.poiStopwatch);
     onTick(this::tick);
     on(Hooks.PACKET_SENT, this::packetSent);
-    on(Hooks.SCREEN_OPENED, this::screenOpened);
+    on(Hooks.CHEST_LOOTED, this::chestLooted);
     on(Hooks.BLOCK_BROKEN, this::blockBroken);
   }
 
@@ -147,7 +140,6 @@ public final class PoiStopwatchFeature extends HudFeature {
 
   private void begin(String poi, ClientWorld world) {
     run = new PoiRun(poi, world);
-    clickedChest = null;
     Messenger.sendClientMessage(
         Text.translatable("monumentum.feature.poi_stopwatch.started", white(poi)));
   }
@@ -155,7 +147,6 @@ public final class PoiStopwatchFeature extends HudFeature {
   private void end(End how) {
     PoiRun ended = run;
     run = null;
-    clickedChest = null;
     Messenger.sendClientMessage(
         Text.translatable(
             how.messageKey(),
@@ -172,23 +163,14 @@ public final class PoiStopwatchFeature extends HudFeature {
     }
     BlockPos pos = click.getBlockHitResult().getBlockPos();
     BlockState state = world.getBlockState(pos);
-    if (!(state.getBlock() instanceof ChestBlock)) {
-      clickedChest = null;
-    } else if (isLastChest(world, pos)) {
+    if (state.getBlock() instanceof ChestBlock && isLastChest(world, pos)) {
       finish(pos, state);
-    } else {
-      clickedChest = new ClickedChest(pos, state, System.nanoTime());
     }
   }
 
-  private void screenOpened(Screen screen) {
-    ClickedChest chest = clickedChest;
-    if (run == null || chest == null || !(screen instanceof GenericContainerScreen)) {
-      return;
-    }
-    clickedChest = null;
-    if (System.nanoTime() - chest.nanos() <= OPEN_WITHIN_NANOS) {
-      run.chestLooted(chest.pos(), chest.state());
+  private void chestLooted(BlockPos pos, BlockState chest) {
+    if (run != null) {
+      run.chestLooted(pos, chest);
     }
   }
 
@@ -199,12 +181,8 @@ public final class PoiStopwatchFeature extends HudFeature {
     }
     if (before.isOf(Blocks.SPAWNER)) {
       run.spawnerBroken();
-    } else if (before.getBlock() instanceof ChestBlock) {
-      if (isLastChest(world, pos)) {
-        finish(pos, before);
-      } else {
-        run.chestLooted(pos, before);
-      }
+    } else if (before.getBlock() instanceof ChestBlock && isLastChest(world, pos)) {
+      finish(pos, before);
     }
   }
 

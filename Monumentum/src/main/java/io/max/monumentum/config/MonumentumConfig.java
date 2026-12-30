@@ -1,6 +1,7 @@
 package io.max.monumentum.config;
 
 import io.max.monumentum.Monumentum;
+import io.max.monumentum.util.Kaleidoscope;
 import java.awt.Color;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
@@ -9,11 +10,11 @@ import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedColor;
 import net.minecraft.util.Identifier;
 
 public final class MonumentumConfig extends Config {
-  public ValidatedColor messageColour = colour(0xFF802C62, false);
+  public ValidatedColor messageColour = colour(Kaleidoscope.BERRY.argb(), false);
 
   public ItemsConfig items = new ItemsConfig();
   public EffectsHudConfig effectsHud = new EffectsHudConfig();
-  public StrikeChestsConfig strikeChests = new StrikeChestsConfig();
+  public ContentTrackerConfig contentTracker = new ContentTrackerConfig();
   public PoiStopwatchConfig poiStopwatch = new PoiStopwatchConfig();
   public CompassConfig compass = new CompassConfig();
   public PlayersConfig players = new PlayersConfig();

@@ -1,5 +1,6 @@
 package io.max.monumentum.feature;
 
+import io.max.monumentum.api.client.event.WorldEnterCallback;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -31,14 +32,19 @@ public final class Hooks {
   public static final Hook<Consumer<Screen>> SCREEN_OPENED = new Hook<>("SCREEN_OPENED");
   public static final Hook<Consumer<Text>> GAME_MESSAGE = new Hook<>("GAME_MESSAGE");
   public static final Hook<Consumer<HitResult>> PICK_PRESSED = new Hook<>("PICK_PRESSED");
+  public static final Hook<Runnable> WORLD_CHANGED = new Hook<>("WORLD_CHANGED");
 
   // fired from mixins
   public static final Hook<Consumer<Packet<?>>> PACKET_SENT = new Hook<>("PACKET_SENT");
+  public static final Hook<Consumer<Text>> ACTION_BAR = new Hook<>("ACTION_BAR");
+  public static final Hook<BiConsumer<Text, Text>> TITLE_SHOWN = new Hook<>("TITLE_SHOWN");
   public static final Hook<SlotClickListener> SLOT_CLICKED = new Hook<>("SLOT_CLICKED");
 
   // fired with the block that was there before
   public static final Hook<BiConsumer<BlockPos, BlockState>> BLOCK_BROKEN =
       new Hook<>("BLOCK_BROKEN");
+  public static final Hook<BiConsumer<BlockPos, BlockState>> CHEST_LOOTED =
+      new Hook<>("CHEST_LOOTED");
 
   // listeners return the line to show instead
   public static final Hook<UnaryOperator<Text>> CHAT_LINE = new Hook<>("CHAT_LINE");
@@ -90,12 +96,16 @@ public final class Hooks {
     HudRenderCallback.EVENT.register((context, tickDelta) ->
         HUD_RENDER.fire(listener -> listener.onHudRender(context, tickDelta)));
     ScreenEvents.AFTER_INIT.register(
-        (client, screen, width, height) -> SCREEN_OPENED.fire(listener -> listener.accept(screen)));
+        (client, screen, width, height) -> {
+          ChestLoots.screenOpened(screen);
+          SCREEN_OPENED.fire(listener -> listener.accept(screen));
+        });
     ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
       if (!overlay) {
         GAME_MESSAGE.fire(listener -> listener.accept(message));
       }
     });
+    WorldEnterCallback.EVENT.register(() -> WORLD_CHANGED.fire(Runnable::run));
     ClientPickBlockGatherCallback.EVENT.register((player, target) -> {
       PICK_PRESSED.fire(listener -> listener.accept(target));
       return ItemStack.EMPTY;

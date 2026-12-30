@@ -6,6 +6,7 @@ import static io.max.monumentum.util.Splicer.runs;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.ShardId;
 import io.max.monumentum.config.TablistConfig;
+import io.max.monumentum.util.Kaleidoscope;
 import io.max.monumentum.util.Splicer.Run;
 import io.max.monumentum.util.TablistMosaic;
 import java.util.Locale;
@@ -22,39 +23,38 @@ import net.minecraft.text.Text;
 import org.jetbrains.annotations.Nullable;
 
 enum TablistSection {
-  TIMERS(null, 0xFFFFFFFF, false, h -> false, (raw, o) -> raw),
+  TIMERS(null, Kaleidoscope.WHITE, false, h -> false, (raw, o) -> raw),
   PATREON_SHRINE(
-      "Shrines", 0xFFFFAA00, true, h -> h.contains("patreon"), (raw, o) -> shrines(raw)),
+      "Shrines", Kaleidoscope.GOLD, true, h -> h.contains("patreon"), (raw, o) -> shrines(raw)),
   CUSTOM_EFFECTS(
       "Effects",
-      0xFFFFAA00,
+      Kaleidoscope.GOLD,
       false,
       h -> h.contains("effects"),
       (raw, o) -> Text.literal(raw.getString())),
   FRIENDS(
       "Friends",
-      0xFF55FFFF,
+      Kaleidoscope.AQUA,
       true,
       h -> h.equals("friends"),
       (raw, o) -> TablistMosaic.replaceShards(raw, o.showShardEmojis)),
-  GUILD("Guild", 0xFF79EF61, true, h -> h.equals("guild"), TablistSection::guild),
+  GUILD("Guild", Kaleidoscope.SOFT_GREEN, true, h -> h.equals("guild"), TablistSection::guild),
   MODERATORS(
       "Moderators",
-      0xFFD35C56,
+      Kaleidoscope.CORAL_RED,
       true,
       h -> h.equals("moderators"),
       (raw, o) -> TablistMosaic.replaceShards(raw, o.showShardEmojis)),
   PLAYERS(
       "Players",
-      0xFFFFFFFF,
+      Kaleidoscope.WHITE,
       true,
       h -> h.equals("players"),
       (raw, o) ->
           onShardServer() ? sameShard(raw) : TablistMosaic.replaceShards(raw, o.showShardEmojis)),
-  UNKNOWN("Null", 0xFFFFFFFF, false, h -> false, (raw, o) -> raw);
+  UNKNOWN("Null", Kaleidoscope.WHITE, false, h -> false, (raw, o) -> raw);
 
   private static final Pattern GUILD_PREFIX = Pattern.compile("\\[.*?]\\s*");
-  private static final int GREY = 0xAAAAAA;
 
   private static final Set<String> SHARD_SERVERS =
       Set.of(
@@ -79,12 +79,12 @@ enum TablistSection {
    */
   TablistSection(
       @Nullable String title,
-      int titleColor,
+      Kaleidoscope titleColor,
       boolean hasPlayerHeads,
       Predicate<String> isHeader,
       BiFunction<Text, TablistConfig, Text> entry) {
     this.title = title;
-    this.titleColor = titleColor;
+    this.titleColor = titleColor.argb();
     this.hasPlayerHeads = hasPlayerHeads;
     this.isHeader = isHeader;
     this.entry = entry;
@@ -177,9 +177,7 @@ enum TablistSection {
         String status = text.substring(split + 1).trim();
         if (status.matches(".*\\d+m.*")) {
           out.append(Text.literal(text.substring(0, split).trim()).setStyle(run.own()));
-          out.append(
-              Text.literal(" ~" + TablistMosaic.stripLegacy(status))
-                  .styled(s -> s.withColor(GREY)));
+          out.append(TimerRow.time("~" + TablistMosaic.stripLegacy(status)));
           any = true;
         }
       } else if (!text.isBlank()) {

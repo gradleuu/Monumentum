@@ -48,6 +48,7 @@ public final class BlockBreaks {
       Broken broken = sent.broken();
       if (!world.getBlockState(broken.pos()).isOf(broken.before().getBlock())) {
         Hooks.BLOCK_BROKEN.fire(listener -> listener.accept(broken.pos(), broken.before()));
+        ChestLoots.blockBroken(broken.pos(), broken.before());
       }
     }
   }

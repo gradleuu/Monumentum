@@ -4,6 +4,7 @@ import io.max.monumentum.Monumentum;
 import io.max.monumentum.feature.ItemOverlayFeature;
 import io.max.monumentum.feature.ItemTarget;
 import io.max.monumentum.util.Anacosmia;
+import io.max.monumentum.util.Kaleidoscope;
 import java.util.Locale;
 import net.minecraft.text.Text;
 
@@ -21,6 +22,6 @@ public final class TreasureTreeItemOverlayFeature extends ItemOverlayFeature {
 
   @Override
   protected Label label(Anacosmia item) {
-    return new Label(Text.literal("✦").withColor(0xFFD700));
+    return new Label(Text.literal("✦").withColor(Kaleidoscope.GOLDEN_YELLOW.rgb()));
   }
 }

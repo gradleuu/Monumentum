@@ -2,6 +2,7 @@ package io.max.monumentum.config;
 
 import static io.max.monumentum.config.MonumentumConfig.colour;
 
+import io.max.monumentum.util.Kaleidoscope;
 import java.util.List;
 import me.fzzyhmstrs.fzzy_config.config.ConfigSection;
 import me.fzzyhmstrs.fzzy_config.util.AllowableStrings;
@@ -34,10 +35,10 @@ public final class TablistConfig extends ConfigSection {
   @ValidatedInt.Restrict(min = 0, max = 64)
   public int boxPadding = 5;
 
-  public ValidatedColor backgroundColor = colour(0x20FFFFFF, true);
+  public ValidatedColor backgroundColor = colour(Kaleidoscope.WHITE.argb(0x20), true);
   public boolean inheritServerColors = true;
   public boolean showBackdrop = true;
-  public ValidatedColor backdropColor = colour(0x80000000, true);
+  public ValidatedColor backdropColor = colour(Kaleidoscope.BLACK.argb(0x80), true);
   @ValidatedInt.Restrict(min = 0, max = 64)
   public int backdropPadding = 4;
 

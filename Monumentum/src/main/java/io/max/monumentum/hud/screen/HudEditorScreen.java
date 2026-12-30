@@ -4,6 +4,7 @@ import io.max.monumentum.Monumentum;
 import io.max.monumentum.feature.HudFeature;
 import io.max.monumentum.hud.HudPosition;
 import io.max.monumentum.hud.MonumentumHud;
+import io.max.monumentum.util.Kaleidoscope;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -59,7 +60,7 @@ public final class HudEditorScreen extends Screen {
         dragging
             ? 0f
             : MathHelper.clamp((System.currentTimeMillis() - droppedAt - 600) / 400f, 0f, 1f);
-    context.fill(0, 0, width, height, MathHelper.lerp(idle, 0x10, 0x58) << 24);
+    context.fill(0, 0, width, height, Kaleidoscope.BLACK.argb(MathHelper.lerp(idle, 0x10, 0x58)));
     if (idle < 0.05f) {
       return; // the font draws nearly transparent text as opaque
     }
@@ -69,8 +70,13 @@ public final class HudEditorScreen extends Screen {
     int hintRight = width - hintLeft;
     int hintTop = height - 60; // above the hotbar, as widgets mostly sit at the top
     context.drawText(
-        textRenderer, hint, hintLeft, hintTop, MathHelper.lerp(idle, 0, 0xDD) << 24 | 0xFFFFFF, true);
-    int ruleColor = MathHelper.lerp(idle, 0, 0x55) << 24 | 0xAABBCC;
+        textRenderer,
+        hint,
+        hintLeft,
+        hintTop,
+        Kaleidoscope.WHITE.argb(MathHelper.lerp(idle, 0, 0xDD)),
+        true);
+    int ruleColor = Kaleidoscope.MIST_GREY.argb(MathHelper.lerp(idle, 0, 0x55));
     if (hintLeft > 18) {
       context.fill(12, hintTop + 4, hintLeft - 6, hintTop + 5, ruleColor);
       context.fill(hintRight + 6, hintTop + 4, width - 12, hintTop + 5, ruleColor);
@@ -81,9 +87,20 @@ public final class HudEditorScreen extends Screen {
       DrawContext context, HudFeature widget, boolean active, boolean isSelected) {
     Box box = boxOf(widget);
     boolean on = widget.isTurnedOn();
-    int accent = !on ? 0xFFEB895B : active || isSelected ? 0xFF88CCFF : 0xFFACBAC4;
+    Kaleidoscope accentColor =
+        !on
+            ? Kaleidoscope.SALMON
+            : active || isSelected ? Kaleidoscope.SKY_BLUE : Kaleidoscope.BLUE_GREY;
+    int accent = accentColor.argb();
     // a real widget is visible through its box, so that one is only tinted
-    int fill = !on ? 0x40F9361E : !box.placeholder() ? 0x1888CCFF : active ? 0x88305070 : 0x88213448;
+    int fill;
+    if (!on) {
+      fill = Kaleidoscope.SCARLET.argb(0x40);
+    } else if (!box.placeholder()) {
+      fill = Kaleidoscope.SKY_BLUE.argb(0x18);
+    } else {
+      fill = (active ? Kaleidoscope.STEEL_BLUE : Kaleidoscope.NAVY_BLUE).argb(0x88);
+    }
     context.fill(
         box.left(), box.top(), box.left() + box.width(), box.top() + box.height(), fill);
     context.drawBorder(box.left(), box.top(), box.width(), box.height(), accent);

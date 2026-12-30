@@ -6,6 +6,7 @@ import io.max.monumentum.api.playerclass.ClassApi;
 import io.max.monumentum.config.PlayerVitalsConfig;
 import io.max.monumentum.feature.Feature;
 import io.max.monumentum.feature.Hooks;
+import io.max.monumentum.util.Kaleidoscope;
 import io.max.monumentum.util.Projector;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -122,14 +123,19 @@ public final class PlayerVitalsFeature extends Feature {
     PlayerSkinDrawer.draw(
         context, player.getSkinTextures(), left, top + (rowHeight - face) / 2, face);
     context.drawTextWithShadow(
-        font, entry.name(), left + face + GAP, top + (rowHeight - font.fontHeight) / 2 + 1, 0xFFFFFF);
+        font,
+        entry.name(),
+        left + face + GAP,
+        top + (rowHeight - font.fontHeight) / 2 + 1,
+        Kaleidoscope.WHITE.rgb());
 
     float scale = entry.vitals().scale();
     context.getMatrices().push();
     try {
       context.getMatrices().translate(pos.x, top + rowHeight + GAP, 0);
       context.getMatrices().scale(scale, scale, 1f);
-      context.drawTextWithShadow(font, entry.label(), -entry.labelWidth() / 2, 0, 0xFFFFFF);
+      context.drawTextWithShadow(
+          font, entry.label(), -entry.labelWidth() / 2, 0, Kaleidoscope.WHITE.rgb());
     } finally {
       context.getMatrices().pop();
     }

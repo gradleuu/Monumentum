@@ -2,6 +2,7 @@ package io.max.monumentum.feature;
 
 import io.max.monumentum.feature.ItemOverlayFeature.Label;
 import io.max.monumentum.util.Anacosmia;
+import io.max.monumentum.util.Kaleidoscope;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -109,7 +110,7 @@ public final class ItemOverlays {
     try {
       matrices.translate(left, label.y() > 4 ? label.y() + 8 * (1f - scale) : label.y(), 0f);
       matrices.scale(scale, scale, 1f);
-      context.drawText(renderer, label.text(), 0, 0, 0xFFFFFF, true);
+      context.drawText(renderer, label.text(), 0, 0, Kaleidoscope.WHITE.rgb(), true);
     } finally {
       matrices.pop();
     }

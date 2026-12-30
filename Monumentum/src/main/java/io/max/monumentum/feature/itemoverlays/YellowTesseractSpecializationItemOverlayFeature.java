@@ -4,6 +4,7 @@ import io.max.monumentum.Monumentum;
 import io.max.monumentum.feature.ItemOverlayFeature;
 import io.max.monumentum.feature.ItemTarget;
 import io.max.monumentum.util.Anacosmia;
+import io.max.monumentum.util.Kaleidoscope;
 import net.minecraft.text.Text;
 import org.apache.commons.lang3.StringUtils;
 
@@ -21,7 +22,7 @@ public final class YellowTesseractSpecializationItemOverlayFeature extends ItemO
       String specialization = StringUtils.substringAfter(line, PREFIX).trim();
       if (!specialization.isEmpty()) {
         String shortName = StringUtils.left(specialization, 3);
-        return new Label(Text.literal(shortName).withColor(0xFFC300));
+        return new Label(Text.literal(shortName).withColor(Kaleidoscope.HONEY_YELLOW.rgb()));
       }
     }
     return null;

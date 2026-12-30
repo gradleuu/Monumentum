@@ -28,29 +28,29 @@ public enum Glyph {
   GLYPH_EC0C('\uEC0C'),
   GLYPH_EC0D('\uEC0D'),
 
-  CHEST('\uEC0E', 0xF1C40F),
-  SPAWNER('\uEC0F', 0x3874FF),
+  CHEST('\uEC0E', Kaleidoscope.SUNFLOWER_YELLOW),
+  SPAWNER('\uEC0F', Kaleidoscope.ROYAL_BLUE),
   HOURGLASS('\uEC10'),
   GLYPH_EC11('\uEC11'),
-  GLYPH_EC12('\uEC12'),
-  GLYPH_EC13('\uEC13'),
-  GLYPH_EC14('\uEC14'),
+  MAP_MARKER('\uEC12'),
+  MINIMAP('\uEC13'),
+  DOOR('\uEC14'),
 
   CHARM_POWER('\uEC15'),
-  GLYPH_EC16('\uEC16'),
+  TROPHY('\uEC16'),
   GLYPH_EC17('\uEC17'),
   GLYPH_EC18('\uEC18'),
   GLYPH_EC19('\uEC19'),
   GLYPH_EC1A('\uEC1A'),
   GLYPH_EC1B('\uEC1B'),
 
-  GLYPH_EC1C('\uEC1C'),
-  GLYPH_EC1D('\uEC1D'),
-  GLYPH_EC1E('\uEC1E'),
-  GLYPH_EC1F('\uEC1F'),
-  GLYPH_EC20('\uEC20'),
-  GLYPH_EC21('\uEC21'),
-  GLYPH_EC22('\uEC22'),
+  SKULL('\uEC1C'),
+  ANCHOR('\uEC1D'),
+  RIFT('\uEC1E'),
+  SPIDER('\uEC1F'),
+  EMERALD('\uEC20'),
+  TOTEM('\uEC21'),
+  BEACON('\uEC22'),
 
   GLYPH_EC23('\uEC23'),
   GLYPH_EC24('\uEC24'),
@@ -80,8 +80,8 @@ public enum Glyph {
     this(character, (TextColor) null);
   }
 
-  Glyph(char character, int hexRgb) {
-    this(character, TextColor.fromRgb(hexRgb));
+  Glyph(char character, Kaleidoscope color) {
+    this(character, TextColor.fromRgb(color.rgb()));
   }
 
   Glyph(char character, Formatting formatting) {

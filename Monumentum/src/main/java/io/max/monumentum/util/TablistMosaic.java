@@ -34,7 +34,8 @@ public final class TablistMosaic {
         String number = m.group(2) == null ? "1" : m.group(2);
         Shard shard = emojis ? MonumentumApi.shards().byId(m.group(1)) : Shard.UNKNOWN;
         if (shard.isUnknown()) {
-          out.append(Text.literal(m.group(1) + "-" + number).styled(s -> s.withColor(0xAAAAAA)));
+          out.append(
+              Text.literal(m.group(1) + "-" + number).withColor(Kaleidoscope.GREY.rgb()));
         } else {
           out.append(shardEmoji(shard));
           out.append(

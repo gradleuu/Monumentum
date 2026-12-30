@@ -1,13 +1,11 @@
 package io.max.monumentum.feature.tablist;
 
-import static io.max.monumentum.util.Splicer.runs;
-
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.effect.Effect;
 import io.max.monumentum.client.mixin.accessor.PlayerListHudAccessor;
 import io.max.monumentum.config.TablistConfig;
 import io.max.monumentum.util.EffectFormat;
-import io.max.monumentum.util.Splicer.Run;
+import io.max.monumentum.util.Kaleidoscope;
 import io.max.monumentum.util.TablistMosaic;
 import io.max.monumentum.util.Orasomn;
 import io.max.monumentum.util.font.Glyph;
@@ -15,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -73,7 +70,7 @@ final class TablistModel {
           current = header;
           if (settings.inheritServerColors && header != TablistSection.GUILD) {
             Integer rgb = TablistMosaic.leadingColor(name);
-            section(header).serverColor = rgb == null ? null : 0xFF000000 | rgb;
+            section(header).serverColor = rgb == null ? null : Kaleidoscope.withAlpha(rgb, 0xFF);
           }
           continue;
         }
@@ -103,10 +100,11 @@ final class TablistModel {
 
   private void addOwnRows(TablistConfig settings) {
     if (settings.showResetTimers) {
-      addLine(TablistSection.TIMERS, timerRow("Next day", Orasomn.untilNextDay()));
-      addLine(TablistSection.TIMERS, timerRow("Next week", Orasomn.untilNextWeek()));
+      Text clock = Glyph.CLOCK.text(Kaleidoscope.WHITE);
+      addLine(TablistSection.TIMERS, TimerRow.of(clock, "Next day", Orasomn.untilNextDay()));
+      addLine(TablistSection.TIMERS, TimerRow.of(clock, "Next week", Orasomn.untilNextWeek()));
     }
-    for (Text bossTimer : footerTimers(footer(), settings.inheritServerColors)) {
+    for (Text bossTimer : BossTimers.rows(footer(), settings.showShardEmojis)) {
       addLine(TablistSection.TIMERS, bossTimer);
     }
     List<Effect> effects = MonumentumApi.effects().effects();
@@ -123,24 +121,14 @@ final class TablistModel {
     section(section).entries.add(new TablistEntry(line, null));
   }
 
-  private static Text timerRow(String label, String value) {
-    return Text.empty()
-        .append(Glyph.CLOCK.text(0xFFFFFF))
-        .append(Text.literal(" "))
-        .append(Text.literal(label + ": ").styled(s -> s.withColor(0xAAAAAA)))
-        .append(Text.literal(value).styled(s -> s.withColor(0xFFFFFF)));
-  }
-
   private static MutableText effectRow(Effect effect) {
-    MutableText line =
-        Text.literal(effect.name())
-            .styled(s -> s.withColor(effect.positive() ? 0x55FF55 : 0xFF5555));
+    Kaleidoscope nameColor = effect.positive() ? Kaleidoscope.GREEN : Kaleidoscope.RED;
+    MutableText line = Text.literal(effect.name()).withColor(nameColor.rgb());
     if (effect.power() != 0) {
       String power = EffectFormat.power(effect.power(), effect.percentage());
-      line.append(Text.literal(" " + power).styled(s -> s.withColor(0xFFFFFF)));
+      line.append(Text.literal(" " + power).withColor(Kaleidoscope.WHITE.rgb()));
     }
-    return line.append(
-        Text.literal(" " + Orasomn.ticks(effect.remainingTicks())).styled(s -> s.withColor(0x777777)));
+    return line.append(TimerRow.time(Orasomn.ticks(effect.remainingTicks())));
   }
 
   private static Text footer() {
@@ -148,33 +136,5 @@ final class TablistModel {
         ((PlayerListHudAccessor) MinecraftClient.getInstance().inGameHud.getPlayerListHud())
             .monumentum$getFooter();
     return footer == null ? Text.empty() : footer;
-  }
-
-  private static List<Text> footerTimers(Text footer, boolean keepStyle) {
-    List<MutableText> segments = new ArrayList<>();
-    MutableText current = Text.empty();
-    for (Run run : runs(footer)) {
-      String[] parts = run.text().replace(":", "").split("\\s*\\|\\s*", -1);
-      for (int i = 0; i < parts.length; i++) {
-        if (i > 0) {
-          segments.add(current);
-          current = Text.empty();
-        }
-        if (!parts[i].isEmpty()) {
-          MutableText piece = Text.literal(parts[i]);
-          current.append(keepStyle ? piece.setStyle(run.effective()) : piece);
-        }
-      }
-    }
-    segments.add(current);
-
-    List<Text> result = new ArrayList<>();
-    for (MutableText segment : segments) {
-      String flat = segment.getString();
-      if (!flat.isBlank() && !flat.toLowerCase(Locale.ROOT).contains("total players")) {
-        result.add(segment);
-      }
-    }
-    return result;
   }
 }

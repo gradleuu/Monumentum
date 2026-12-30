@@ -6,6 +6,7 @@ import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.ShardContext;
 import io.max.monumentum.api.shard.ShardId;
 import io.max.monumentum.config.TablistConfig;
+import io.max.monumentum.util.Kaleidoscope;
 import io.max.monumentum.util.Sprites;
 import io.max.monumentum.util.TablistMosaic;
 import java.util.ArrayList;
@@ -320,7 +321,8 @@ final class TablistLayout {
         int headOffset = heads ? HEAD_OFFSET : 0;
         for (int i = 0; i < rows.size(); i++) {
           Text name = rows.get(i).displayName();
-          context.drawText(font, name, rowX(i) + headOffset, rowY(i), 0xFFFFFFFF, true);
+          context.drawText(
+              font, name, rowX(i) + headOffset, rowY(i), Kaleidoscope.WHITE.argb(), true);
         }
       } finally {
         context.getMatrices().pop();
@@ -391,7 +393,7 @@ final class TablistLayout {
         TablistSection section, TablistModel.TablistSectionRows content, @Nullable Text guildTag) {
       TextColor guildColor = guildTag == null ? null : guildTag.getStyle().getColor();
       if (guildColor != null) {
-        return 0xFF000000 | guildColor.getRgb();
+        return Kaleidoscope.withAlpha(guildColor.getRgb(), 0xFF);
       }
       Integer server = content.serverColor;
       return server != null ? server : section.titleColor();

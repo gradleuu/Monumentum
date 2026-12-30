@@ -6,6 +6,7 @@ import io.max.monumentum.feature.ItemOverlayFeature;
 import io.max.monumentum.feature.ItemTarget;
 import io.max.monumentum.feature.OverlayLayer;
 import io.max.monumentum.util.Anacosmia;
+import io.max.monumentum.util.Kaleidoscope;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtElement;
@@ -26,9 +27,8 @@ public final class RarityBackdropItemOverlayFeature extends ItemOverlayFeature {
 
   @Override
   protected void render(DrawContext context, ItemStack stack, Anacosmia item) {
-    int tint = tint(item);
-    context.setShaderColor(
-        (tint >> 16 & 0xFF) / 255f, (tint >> 8 & 0xFF) / 255f, (tint & 0xFF) / 255f, 1f);
+    Kaleidoscope tint = tint(item);
+    context.setShaderColor(tint.red() / 255f, tint.green() / 255f, tint.blue() / 255f, 1f);
     RenderSystem.enableBlend();
     RenderSystem.defaultBlendFunc();
     try {
@@ -38,23 +38,24 @@ public final class RarityBackdropItemOverlayFeature extends ItemOverlayFeature {
     }
   }
 
-  private static int tint(Anacosmia item) {
+  private static Kaleidoscope tint(Anacosmia item) {
     return switch (item.tier()) {
-      case "obfuscated" -> 0x703663;
-      case "legendary" -> 0xE49B20;
-      case "epic", "epiccharm" -> 0xAA00FF;
-      case "artifact" -> 0x971607;
-      case "relic", "reliccharm" -> 0x00A735;
-      case "rare", "rarecharm" -> 0x2CBAA8;
-      case "key" -> 0x00AAAA;
-      case "fish", "event" -> 0x28FACC;
-      case "currency", "event_currency", "eventcurrency" -> 0xEB7114;
-      case "unique" -> 0xC8A2C8;
-      case "uncommon" -> 0x70BC6D;
-      case "patron" -> 0x55FF55;
-      case "charm" -> 0xFFFF55;
-      case "tier" -> 0xCCCCCC;
-      default -> 0x444444;
+      case "obfuscated" -> Kaleidoscope.PLUM;
+      case "legendary" -> Kaleidoscope.AMBER;
+      case "epic", "epiccharm" -> Kaleidoscope.VIVID_PURPLE;
+      case "artifact" -> Kaleidoscope.BRICK_RED;
+      case "relic", "reliccharm" -> Kaleidoscope.EMERALD_GREEN;
+      case "rare", "rarecharm" -> Kaleidoscope.TURQUOISE;
+      case "key" -> Kaleidoscope.DARK_AQUA;
+      case "fish" -> Kaleidoscope.AQUAMARINE;
+      case "event" -> Kaleidoscope.TURQUOISE;
+      case "currency", "event_currency", "eventcurrency" -> Kaleidoscope.ORANGE;
+      case "unique" -> Kaleidoscope.LILAC;
+      case "uncommon" -> Kaleidoscope.SAGE_GREEN;
+      case "patron" -> Kaleidoscope.GREEN;
+      case "charm" -> Kaleidoscope.YELLOW;
+      case "tier" -> Kaleidoscope.LIGHT_GREY;
+      default -> Kaleidoscope.DARK_GREY;
     };
   }
 }

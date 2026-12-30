@@ -4,6 +4,7 @@ import io.max.monumentum.Monumentum;
 import io.max.monumentum.feature.ItemOverlayFeature;
 import io.max.monumentum.feature.ItemTarget;
 import io.max.monumentum.util.Anacosmia;
+import io.max.monumentum.util.Kaleidoscope;
 import net.minecraft.text.Text;
 
 @ItemTarget
@@ -19,6 +20,6 @@ public final class CelestialGemUsedItemOverlayFeature extends ItemOverlayFeature
 
   @Override
   protected Label label(Anacosmia item) {
-    return new Label(Text.literal("❃").withColor(0x9374FF));
+    return new Label(Text.literal("❃").withColor(Kaleidoscope.LAVENDER.rgb()));
   }
 }

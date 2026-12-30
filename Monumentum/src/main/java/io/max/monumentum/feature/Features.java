@@ -3,10 +3,10 @@ package io.max.monumentum.feature;
 import static io.max.monumentum.Monumentum.LOGGER;
 
 import io.max.monumentum.feature.chat.enhancer.ChatEnhancerFeature;
+import io.max.monumentum.feature.content.ContentTrackerFeature;
 import io.max.monumentum.feature.huds.HideActionBarFeature;
 import io.max.monumentum.feature.huds.HideHeldItemTooltipFeature;
 import io.max.monumentum.feature.huds.MultiloadHudFeature;
-import io.max.monumentum.feature.huds.StrikeChestsHudFeature;
 import io.max.monumentum.feature.huds.effects.EffectsHudFeature;
 import io.max.monumentum.feature.poi.PoiStopwatchFeature;
 import io.max.monumentum.feature.inventories.RightClickPreventionFeature;
@@ -45,6 +45,7 @@ public final class Features {
           CelestialGemUsedItemOverlayFeature::new,
           CharmPowerItemOverlayFeature::new,
           CompassWaypointFeature::new,
+          ContentTrackerFeature::new,
           CrimsonContractSwitchReminderFeature::new,
           CZAscensionSelectorItemOverlayFeature::new,
           EffectsHudFeature::new,
@@ -69,7 +70,6 @@ public final class Features {
           QuiverCountItemOverlayFeature::new,
           RarityBackdropItemOverlayFeature::new,
           RightClickPreventionFeature::new,
-          StrikeChestsHudFeature::new,
           TreasureTreeItemOverlayFeature::new,
           YellowTesseractSpecializationItemOverlayFeature::new);
 

@@ -7,6 +7,7 @@ import io.max.monumentum.feature.HudFeature;
 import io.max.monumentum.feature.huds.effects.EffectCombiner.CombineMode;
 import io.max.monumentum.hud.HudBackground;
 import io.max.monumentum.util.EffectFormat;
+import io.max.monumentum.util.Kaleidoscope;
 import io.max.monumentum.util.Orasomn;
 import java.util.ArrayList;
 import java.util.List;
@@ -106,7 +107,7 @@ public final class EffectsHudFeature extends HudFeature {
             .formatted(row.positive() ? Formatting.GREEN : Formatting.RED);
     line.append(Text.literal(power).formatted(Formatting.WHITE));
     line.append(Text.literal(stacks).formatted(Formatting.DARK_GRAY));
-    line.append(Text.literal(time).formatted(Formatting.GRAY));
+    line.append(Text.literal(time).withColor(Kaleidoscope.LIGHT_GREY.rgb()));
     return line;
   }
 
