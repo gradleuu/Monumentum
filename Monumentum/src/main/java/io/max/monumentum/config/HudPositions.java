@@ -14,6 +14,7 @@ public final class HudPositions extends Config {
   public Placement effectsHud = new Placement(0f, 0.45f, 2, 0);
   public Placement multiload = new Placement(0.5f, 0.05f, 0, 0);
   public Placement strikeChests = new Placement(0.5f, 0.05f, 0, 18);
+  public Placement poiStopwatch = new Placement(0f, 0.25f, 2, 0);
 
   public HudPositions() {
     super(new Identifier(Monumentum.MOD_ID, "hud"), "", "", "monumentum-hud");

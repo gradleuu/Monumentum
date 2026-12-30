@@ -3,6 +3,7 @@ package io.max.monumentum.util;
 import static io.max.monumentum.Monumentum.LOGGER;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -89,6 +90,16 @@ public final class Orasomn {
       return minutes + "m " + rest + "s";
     }
     return rest + "s";
+  }
+
+  public static String stopwatch(long nanos) {
+    long hundredths = nanos / 10_000_000L;
+    long seconds = hundredths / 100;
+    String rest = String.format(Locale.ROOT, "%02d.%02d", seconds % 60, hundredths % 100);
+    long minutes = seconds / 60;
+    return minutes < 60
+        ? minutes + ":" + rest
+        : String.format(Locale.ROOT, "%d:%02d:%s", minutes / 60, minutes % 60, rest);
   }
 
   private static long secondsUntilNext(long anchorEpochSeconds, long periodSeconds) {

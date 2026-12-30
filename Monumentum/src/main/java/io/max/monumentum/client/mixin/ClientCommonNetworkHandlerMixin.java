@@ -1,5 +1,6 @@
 package io.max.monumentum.client.mixin;
 
+import io.max.monumentum.feature.BlockBreaks;
 import io.max.monumentum.feature.Hooks;
 import net.minecraft.client.network.ClientCommonNetworkHandler;
 import net.minecraft.network.packet.Packet;
@@ -12,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientCommonNetworkHandlerMixin {
   @Inject(method = "sendPacket", at = @At("HEAD"))
   private void monumentum$packetSent(Packet<?> packet, CallbackInfo ci) {
+    BlockBreaks.packetSent(packet);
     Hooks.PACKET_SENT.fire(listener -> listener.accept(packet));
   }
 }

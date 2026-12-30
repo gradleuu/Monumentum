@@ -1,5 +1,6 @@
 package io.max.monumentum.feature;
 
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -11,6 +12,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPickBlockGatherCallback;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -20,6 +22,7 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
 
 public final class Hooks {
   // fired from install()
@@ -33,6 +36,10 @@ public final class Hooks {
   public static final Hook<Consumer<Packet<?>>> PACKET_SENT = new Hook<>("PACKET_SENT");
   public static final Hook<SlotClickListener> SLOT_CLICKED = new Hook<>("SLOT_CLICKED");
   public static final Hook<Runnable> CHAT_CLEARED = new Hook<>("CHAT_CLEARED");
+
+  // fired with the block that was there before
+  public static final Hook<BiConsumer<BlockPos, BlockState>> BLOCK_BROKEN =
+      new Hook<>("BLOCK_BROKEN");
 
   // listeners return the line to show instead
   public static final Hook<UnaryOperator<Text>> CHAT_LINE = new Hook<>("CHAT_LINE");
@@ -67,6 +74,7 @@ public final class Hooks {
   private Hooks() {}
 
   public static void register() {
+    BlockBreaks.register();
     ClientTickEvents.END_CLIENT_TICK.register(client -> {
       boolean nowInGame = client.player != null && client.world != null;
       if (inGame && !nowInGame) {

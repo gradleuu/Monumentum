@@ -29,8 +29,8 @@ public enum Glyph {
   GLYPH_EC0D('\uEC0D'),
 
   CHEST('\uEC0E', 0xF1C40F),
-  GLYPH_EC0F('\uEC0F'),
-  GLYPH_EC10('\uEC10'),
+  SPAWNER('\uEC0F', 0x3874FF),
+  HOURGLASS('\uEC10'),
   GLYPH_EC11('\uEC11'),
   GLYPH_EC12('\uEC12'),
   GLYPH_EC13('\uEC13'),
