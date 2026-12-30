@@ -5,6 +5,7 @@ import me.fzzyhmstrs.fzzy_config.config.ConfigSection;
 public final class ItemsConfig extends ConfigSection {
   public boolean rarityBackdrop = true;
   public boolean charmPower = true;
+  public boolean fishTier = true;
   public boolean celestialGemUsed = true;
   public boolean treasureTree = true;
   public boolean zenithAscension = true;

@@ -14,6 +14,7 @@ import io.max.monumentum.feature.itemoverlays.BookOfSoulsItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.CZAscensionSelectorItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.CelestialGemUsedItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.CharmPowerItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.FishTierItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.InjectorsShulkerItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.LimeTesseractAnvilCountItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.LoomFirmamentCountItemOverlayFeature;
@@ -47,6 +48,7 @@ public final class Features {
           CZAscensionSelectorItemOverlayFeature::new,
           EffectsHudFeature::new,
           FirmamentAntighostFeature::new,
+          FishTierItemOverlayFeature::new,
           HideActionBarFeature::new,
           HideHeldItemTooltipFeature::new,
           InfinitePotionFeature::new,

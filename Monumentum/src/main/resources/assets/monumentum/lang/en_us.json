@@ -76,6 +76,8 @@
   "monumentum.config.items.charmPower": "Charm power stars",
   "monumentum.config.items.charmPower.desc": "Draws a star on charms for each point of their charm power.",
   "monumentum.config.items.desc": "Item overlays and enchantment features.",
+  "monumentum.config.items.fishTier": "Fish tier stars",
+  "monumentum.config.items.fishTier.desc": "Draws a star on fish for each level of their quality.",
   "monumentum.config.items.injectorCount": "Injector count",
   "monumentum.config.items.injectorCount.desc": "Shows how many filled slots are inside Injectors and Syringes.",
   "monumentum.config.items.loomFirmamentCount": "Building blocks left",
