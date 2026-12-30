@@ -12,6 +12,7 @@ public final class ItemsConfig extends ConfigSection {
   public boolean lootbox = true;
   public boolean injectorCount = true;
   public boolean loomFirmamentCount = true;
+  public boolean quiverCount = true;
   public boolean tesseractAnvilCount = true;
   public boolean tesseractSpecialization = true;
   public boolean placeholderCount = true;

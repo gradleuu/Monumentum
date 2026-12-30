@@ -100,6 +100,8 @@
   "monumentum.config.items.multitool.trigger.desc": "Action that swaps your Multitool. Must match your setting on the server.",
   "monumentum.config.items.placeholderCount": "Menu item amounts",
   "monumentum.config.items.placeholderCount.desc": "Shows the real amount on menu items that only have it in their name.",
+  "monumentum.config.items.quiverCount": "Quiver count",
+  "monumentum.config.items.quiverCount.desc": "Shows how many arrows are left in a quiver.",
   "monumentum.config.items.rarityBackdrop": "Rarity backdrop",
   "monumentum.config.items.rarityBackdrop.desc": "Colours the slot behind items by their tier.",
   "monumentum.config.items.tesseractAnvilCount": "Tesseract anvil count",

@@ -19,6 +19,7 @@ import io.max.monumentum.feature.itemoverlays.LimeTesseractAnvilCountItemOverlay
 import io.max.monumentum.feature.itemoverlays.LoomFirmamentCountItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.LootboxItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.PlaceholderCountItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.QuiverCountItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.RarityBackdropItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.TreasureTreeItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.YellowTesseractSpecializationItemOverlayFeature;
@@ -62,6 +63,7 @@ public final class Features {
           PlaceholderCountItemOverlayFeature::new,
           PlayerVitalsFeature::new,
           PoiStopwatchFeature::new,
+          QuiverCountItemOverlayFeature::new,
           RarityBackdropItemOverlayFeature::new,
           StrikeChestsHudFeature::new,
           TreasureTreeItemOverlayFeature::new,
