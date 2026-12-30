@@ -48,7 +48,7 @@ Get every service from `MonumentumApi`:
 | [`playerClass()`↗](#class-and-abilities) | Class, specialization and abilities |
 | [`effects()`↗](#effects) | Active Monumenta effects |
 | [`status()`↗](#silence) | Whether the player is silenced |
-| [`strikes()`↗](#strike-chests) | Chests in the current strike |
+| [`strikes()`↗](#strike-chests) | Chests in the current strike, or another place the server sends them for |
 | [`serverInfo()`↗](#server-info) | One setting the server sends when the player joins |
 
 ```java
@@ -111,7 +111,7 @@ A `Shard` has an `id`, `displayName`, `type` (`OVERWORLD`, `DUNGEON` or `STRIKE`
 > [!NOTE]
 > MonumentumApi downloads the list when the game starts, so the list is empty until the download finishes. If the download fails, the list stays empty until the game restarts.
 >
-> Without the list, `shard()` and `content()` are unknown, `ShardEnterCallback` isn't called and there are no [strike chests↗](#strike-chests).
+> Without the list, `shard()` and `content()` are unknown and `ShardEnterCallback` isn't called.
 >
 > The emoji only shows correctly with Monumentum's font.
 
@@ -199,13 +199,13 @@ status.silenceFraction();        // 1 to 0, for drawing
 ```java
 StrikeChests chests = MonumentumApi.strikes().chests();
 if (chests.isKnown()) {
-    chests.limit();              // maximum chests in this strike
+    chests.limit();              // maximum chests in this place
     chests.count();              // opened so far, empty if the server didn't say
 }
 ```
 
 > [!IMPORTANT]
-> This is `StrikeChests.NONE` outside a strike, and in a strike until the server sends the numbers. Check `isKnown()` before you use the numbers.
+> This is `StrikeChests.NONE` until the server sends the numbers for the place the player is in. It can also send them outside strikes, so check `context.content().type()` if you only want strikes. Check `isKnown()` before you use the numbers.
 
 ## Server info
 

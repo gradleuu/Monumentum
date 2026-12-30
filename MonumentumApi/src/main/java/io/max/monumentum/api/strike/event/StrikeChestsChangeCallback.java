@@ -6,9 +6,9 @@ import net.fabricmc.fabric.api.event.EventFactory;
 
 /**
  * Called when the chest numbers change:
- * <li>When a strike starts
+ * <li>When a strike, or another place the server sends them for, starts
  * <li>When a chest is opened
- * <li>When player leaves the strike.
+ * <li>When the player leaves it
  */
 @FunctionalInterface
 public interface StrikeChestsChangeCallback {

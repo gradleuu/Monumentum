@@ -1,7 +1,6 @@
 package io.max.monumentum.api.service;
 
-import static io.max.monumentum.api.MonumentumApi.LOGGER;
-
+import io.max.monumentum.api.client.event.WorldEnterCallback;
 import io.max.monumentum.api.shard.ShardApi;
 import io.max.monumentum.api.shard.ShardContext;
 import io.max.monumentum.api.shard.ShardType;
@@ -33,54 +32,53 @@ public final class StrikeChestService implements StrikeApi {
     StrikeChestService service = new StrikeChestService(shards);
     router.subscribe(ServerMessage.StrikeChest.class, service::onMessage);
     ShardChangeCallback.EVENT.register(service::onContextChange);
+    WorldEnterCallback.EVENT.register(service::onWorldEnter);
     return service;
   }
 
   private void onMessage(ServerMessage.StrikeChest message) {
     if (inStrike(shards.context())) {
       pending = null;
-      set(from(message));
     } else {
+      // the numbers for a place can arrive just before the player does
       pending = message;
       pendingAtMs = nowMs();
     }
+    set(from(message));
   }
 
   private void onContextChange(ShardContext previous, ShardContext current) {
     boolean worldChanged = !previous.world().equals(current.world());
 
-    if (!inStrike(current)) {
-      if (worldChanged) {
-        // it was meant for a strike that never came
-        pending = null;
+    if (inStrike(current)) {
+      if (worldChanged // always replaces the old numbers, never keeps them
+          || !chests.isKnown() // for example the shard list just finished loading
+      ) {
+        set(takePending(current.content().maxChests()));
       }
-      set(StrikeChests.NONE);
-      return;
-    }
-    if (worldChanged // always replaces the old numbers, never keeps them
-        || !chests.isKnown() // for example the shard list just finished loading
-    ) {
-      set(takePending(current));
+    } else if (worldChanged) {
+      set(takePending(OptionalInt.empty()));
     }
   }
 
-  private StrikeChests takePending(ShardContext current) {
-    ServerMessage.StrikeChest message = pending;
-    pending = null;
-    if (message == null || nowMs() - pendingAtMs > HOLD_MS) {
-      return StrikeChests.NONE;
+  /** Some places, like Silver Knight Remnants, share their world's name with the one outside */
+  private void onWorldEnter() {
+    if (!inStrike(shards.context())) {
+      set(pendingIsRecent() ? from(pending) : StrikeChests.NONE);
     }
-    StrikeChests candidate = from(message);
-    OptionalInt expected = current.content().maxChests();
-    if (expected.isPresent() && expected.getAsInt() != candidate.limit()) {
-      LOGGER.debug(
-          "Ignoring held chest packet: limit {} does not match {} for {}",
-          candidate.limit(),
-          expected.getAsInt(),
-          current.content().id());
+  }
+
+  private StrikeChests takePending(OptionalInt expectedLimit) {
+    StrikeChests candidate = pendingIsRecent() ? from(pending) : StrikeChests.NONE;
+    pending = null;
+    if (expectedLimit.isPresent() && expectedLimit.getAsInt() != candidate.limit()) {
       return StrikeChests.NONE;
     }
     return candidate;
+  }
+
+  private boolean pendingIsRecent() {
+    return pending != null && nowMs() - pendingAtMs <= HOLD_MS;
   }
 
   private static boolean inStrike(ShardContext context) {

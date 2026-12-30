@@ -6,9 +6,9 @@ public interface StrikeApi {
    *
    * @implNote
    *     <p>The result never changes after you get it.
-   * @return The current number, never {@code null}. It is {@link StrikeChests#NONE} when the player
-   *     is not in a strike, or when the server hasn't sent anything yet. The numbers usually arrive
-   *     right as the strike world does.
+   * @return The current number, never {@code null}. It is {@link StrikeChests#NONE} when the
+   *     server hasn't sent anything for the place the player is in. That isn't always a strike. The
+   *     numbers usually arrive right as the world does.
    */
   StrikeChests chests();
 }

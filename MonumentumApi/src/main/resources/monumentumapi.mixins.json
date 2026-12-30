@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "io.max.monumentum.api.client.mixin",
   "compatibilityLevel": "JAVA_17",
-  "client": ["MinecraftClientMixin", "PlayerListHudMixin"],
+  "client": ["ClientPlayNetworkHandlerMixin", "MinecraftClientMixin", "PlayerListHudMixin"],
   "injectors": {
     "defaultRequire": 1
   }
