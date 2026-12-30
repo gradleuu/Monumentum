@@ -49,6 +49,7 @@ public final class Hooks {
       new Hook<>("PLACEMENT_PREVIEW");
 
   // listeners return true to make it so
+  public static final Hook<SlotClickFilter> PREVENT_SLOT_CLICK = new Hook<>("PREVENT_SLOT_CLICK");
   public static final Hook<Predicate<ClientPlayerEntity>> KEEP_ON_DROP = new Hook<>("KEEP_ON_DROP");
   public static final Hook<Predicate<ItemStack>> KEEP_THROWN = new Hook<>("KEEP_THROWN");
   public static final Hook<Predicate<ItemStack>> CROSSBOW_CHARGED = new Hook<>("CROSSBOW_CHARGED");
@@ -64,6 +65,11 @@ public final class Hooks {
   @FunctionalInterface
   public interface SlotClickListener {
     void onClick(ScreenHandler handler, int slotId, int button, SlotActionType action);
+  }
+
+  @FunctionalInterface
+  public interface SlotClickFilter {
+    boolean prevents(ScreenHandler handler, int slotId, int button, SlotActionType action);
   }
 
   @FunctionalInterface

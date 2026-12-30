@@ -11,9 +11,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPlayerInteractionManager.class)
 public abstract class ClientPlayerInteractionManagerMixin {
-  @Inject(method = "clickSlot", at = @At("HEAD"))
+  @Inject(method = "clickSlot", at = @At("HEAD"), cancellable = true)
   private void monumentum$slotClicked(
       int syncId, int slotId, int button, SlotActionType action, PlayerEntity player, CallbackInfo ci) {
+    if (Hooks.PREVENT_SLOT_CLICK.any(
+        listener -> listener.prevents(player.currentScreenHandler, slotId, button, action))) {
+      ci.cancel();
+      return;
+    }
     Hooks.SLOT_CLICKED.fire(
         listener -> listener.onClick(player.currentScreenHandler, slotId, button, action));
   }

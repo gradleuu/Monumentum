@@ -9,6 +9,7 @@ import io.max.monumentum.feature.huds.MultiloadHudFeature;
 import io.max.monumentum.feature.huds.StrikeChestsHudFeature;
 import io.max.monumentum.feature.huds.effects.EffectsHudFeature;
 import io.max.monumentum.feature.poi.PoiStopwatchFeature;
+import io.max.monumentum.feature.inventories.RightClickPreventionFeature;
 import io.max.monumentum.feature.inventories.buttons.InventoryButtonsFeature;
 import io.max.monumentum.feature.itemoverlays.BookOfSoulsItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.CZAscensionSelectorItemOverlayFeature;
@@ -67,6 +68,7 @@ public final class Features {
           PoiStopwatchFeature::new,
           QuiverCountItemOverlayFeature::new,
           RarityBackdropItemOverlayFeature::new,
+          RightClickPreventionFeature::new,
           StrikeChestsHudFeature::new,
           TreasureTreeItemOverlayFeature::new,
           YellowTesseractSpecializationItemOverlayFeature::new);
