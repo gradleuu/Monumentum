@@ -28,7 +28,7 @@ public final class QuiverCountItemOverlayFeature extends ItemOverlayFeature {
         return Label.count(
             count < 256
                 ? text.formatted(Formatting.RED, Formatting.BOLD)
-                : text);
+                : text, true);
       }
     }
     return null;
