@@ -33,7 +33,7 @@ public final class RightClickPreventionFeature extends Feature {
   }
 
   private static boolean anyEnabled() {
-    RightClickPreventionConfig o = Monumentum.CONFIG.rightClickPrevention;
+    RightClickPreventionConfig o = Monumentum.CONFIG.inventories.rightClickPrevention;
     return o.shulkers || o.barrels || o.inventory;
   }
 
@@ -67,7 +67,7 @@ public final class RightClickPreventionFeature extends Feature {
     if (slot.hasStack()) {
       return false;
     }
-    RightClickPreventionConfig o = Monumentum.CONFIG.rightClickPrevention;
+    RightClickPreventionConfig o = Monumentum.CONFIG.inventories.rightClickPrevention;
     if (slot.inventory instanceof PlayerInventory) {
       return o.inventory;
     }

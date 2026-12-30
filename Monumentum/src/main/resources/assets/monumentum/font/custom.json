@@ -43,26 +43,6 @@
       ]
     },
     {
-      "type": "bitmap",
-      "file": "monumentum:font/flags.png",
-      "ascent": 8,
-      "height": 9,
-      "chars": [
-        "\uEC40\uEC41\uEC42\uEC43\uEC44\uEC45\uEC46",
-        "\uEC47\uEC48\uEC49\uEC4A\uEC4B\uEC4C\uEC4D",
-        "\uEC4E\uEC4F\uEC50\uEC51\uEC52\uEC53\u0000"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "monumentum:font/910.png",
-      "ascent": 9,
-      "height": 10,
-      "chars": [
-        "\uEC54"
-      ]
-    },
-    {
       "type": "reference",
       "id": "minecraft:default"
     }

@@ -6,7 +6,7 @@ import io.max.monumentum.feature.Hooks;
 
 public final class HideActionBarFeature extends Feature {
   public HideActionBarFeature() {
-    super("hide_action_bar", () -> Monumentum.CONFIG.vanilla.hideActionBar);
+    super("hide_action_bar", () -> Monumentum.CONFIG.misc.vanilla.hideActionBar);
     on(Hooks.HIDE_ACTION_BAR, () -> true);
   }
 }

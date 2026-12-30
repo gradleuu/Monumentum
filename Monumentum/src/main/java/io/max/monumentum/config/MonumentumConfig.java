@@ -18,10 +18,8 @@ public final class MonumentumConfig extends Config {
   public CompassConfig compass = new CompassConfig();
   public PlayersConfig players = new PlayersConfig();
   public TablistConfig tablist = new TablistConfig();
-  public InventoryButtonsConfig inventoryButtons = new InventoryButtonsConfig();
-  public RightClickPreventionConfig rightClickPrevention = new RightClickPreventionConfig();
+  public InventoriesConfig inventories = new InventoriesConfig();
   public ChatConfig chat = new ChatConfig();
-  public VanillaConfig vanilla = new VanillaConfig();
   public MiscConfig misc = new MiscConfig();
 
   public MonumentumConfig() {

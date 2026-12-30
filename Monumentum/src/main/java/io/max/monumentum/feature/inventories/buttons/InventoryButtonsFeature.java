@@ -24,7 +24,7 @@ public final class InventoryButtonsFeature extends Feature {
   private static final int MAX_COMMAND_LENGTH = 256;
 
   public InventoryButtonsFeature() {
-    super("inventory_buttons", () -> Monumentum.CONFIG.inventoryButtons.enabled);
+    super("inventory_buttons", () -> Monumentum.CONFIG.inventories.inventoryButtons.enabled);
     on(Hooks.SCREEN_OPENED, this::attach);
   }
 
@@ -32,7 +32,7 @@ public final class InventoryButtonsFeature extends Feature {
     if (!(opened instanceof InventoryScreen screen)) {
       return;
     }
-    InventoryButtonsConfig o = Monumentum.CONFIG.inventoryButtons;
+    InventoryButtonsConfig o = Monumentum.CONFIG.inventories.inventoryButtons;
     List<CommandButton> buttons = new ArrayList<>();
     for (String line : o.buttons) {
       // the added bars stand in for the optional parts

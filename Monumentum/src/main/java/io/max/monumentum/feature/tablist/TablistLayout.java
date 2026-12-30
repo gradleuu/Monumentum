@@ -231,7 +231,7 @@ final class TablistLayout {
     int y;
 
     private final List<TablistEntry> rows;
-    private final Text title;
+    @Nullable private final Text title;
     private final int titleColor;
     private final int background;
     private final int padding;
@@ -263,7 +263,7 @@ final class TablistLayout {
       this.perColumn = settings.maxEntriesPerColumn;
       int count = Math.max(1, (rows.size() + perColumn - 1) / perColumn);
       int[] columnWidths = new int[count];
-      this.titleHeight = font.fontHeight + TITLE_GAP;
+      this.titleHeight = title == null ? 0 : font.fontHeight + TITLE_GAP;
       int headOffset = heads ? HEAD_OFFSET : 0;
       for (int i = 0; i < rows.size(); i++) {
         int column = i / perColumn;
@@ -277,7 +277,7 @@ final class TablistLayout {
       }
 
       int chrome = 2 * (INSET + padding);
-      int titleWidth = font.getWidth(title);
+      int titleWidth = title == null ? 0 : font.getWidth(title);
       if (rows.isEmpty()) {
         this.width = chrome + titleWidth;
         this.height = chrome + font.fontHeight;
@@ -289,7 +289,7 @@ final class TablistLayout {
         int shown = Math.min(rows.size(), perColumn);
         this.width = chrome + Math.max(contentWidth, titleWidth);
         this.height =
-            chrome + font.fontHeight + TITLE_GAP + (shown - 1) * lineHeight + font.fontHeight;
+            chrome + titleHeight + (shown - 1) * lineHeight + font.fontHeight;
       }
     }
 
@@ -314,7 +314,9 @@ final class TablistLayout {
       try {
         context.getMatrices().translate(0, 0, Z);
         int left = x + INSET + padding;
-        context.drawText(font, title, left, y + INSET + padding, titleColor, true);
+        if (title != null) {
+          context.drawText(font, title, left, y + INSET + padding, titleColor, true);
+        }
         int headOffset = heads ? HEAD_OFFSET : 0;
         for (int i = 0; i < rows.size(); i++) {
           Text name = rows.get(i).displayName();
@@ -360,12 +362,15 @@ final class TablistLayout {
       return out;
     }
 
-    private static Text title(TablistSection section, int count, @Nullable Text guildTag) {
+    private static @Nullable Text title(TablistSection section, int count, @Nullable Text guildTag) {
       if (section == TablistSection.PLAYERS) {
         return shardTitle(count);
       }
       if (guildTag != null) {
         return Text.literal(guildTag.getString() + " • " + count).setStyle(guildTag.getStyle());
+      }
+      if (section.title() == null) {
+        return null;
       }
       Text title = Text.literal(section.title());
       return section.hasPlayerHeads() && section != TablistSection.PATREON_SHRINE ? title.copy().append(" • " + count) : title;

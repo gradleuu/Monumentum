@@ -5,6 +5,7 @@ import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt;
 
 public final class MiscConfig extends ConfigSection {
   public CrimsonContract crimsonContract = new CrimsonContract();
+  public VanillaConfig vanilla = new VanillaConfig();
 
   public boolean firmamentAntighost = true;
   public boolean infinitePotion = true;

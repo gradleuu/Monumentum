@@ -66,28 +66,7 @@ public enum Glyph {
   HAMMER('\uEC2D'),
   RHOMBUS('\uEC2E'),
   PATREON('\uEC2F'),
-  GLYPH_EC30('\uEC30'),
-
-  FLAG_TAIL('\uEC40'),
-  FLAG_EXCLAMATION_MARK('\uEC41'),
-  FLAG_WINDOW('\uEC42'),
-  FLAG_MOUTH('\uEC43'),
-  FLAG_EYE('\uEC44'),
-  FLAG_EXCHANGE('\uEC45'),
-  FLAG_FIRST_LINE('\uEC46'),
-  FLAG_WRENCH('\uEC47'),
-  FLAG_CALENDAR('\uEC48'),
-  FLAG_CHAT('\uEC49'),
-  FLAG_ZH('\uEC4D'),
-  FLAG_ES('\uEC46'),
-  FLAG_HAMMER('\uEC4A'),
-  FLAG_DISCORD('\uEC4E'),
-  FLAG_BOMB('\uEC4F'),
-  FLAG_SORCERER('\uEC50'),
-  FLAG_PARTY('\uEC51'),
-  FLAG_GUILD('\uEC52'),
-  FLAG_DEVELOPER('\uEC53'),
-  FLAG_CONTINUATION('\uEC54');
+  GLYPH_EC30('\uEC30');
 
   private static final Identifier FONT_ID = new Identifier(Monumentum.MOD_ID, "custom");
   private final char character;

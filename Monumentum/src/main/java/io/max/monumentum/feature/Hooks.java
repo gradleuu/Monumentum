@@ -35,7 +35,6 @@ public final class Hooks {
   // fired from mixins
   public static final Hook<Consumer<Packet<?>>> PACKET_SENT = new Hook<>("PACKET_SENT");
   public static final Hook<SlotClickListener> SLOT_CLICKED = new Hook<>("SLOT_CLICKED");
-  public static final Hook<Runnable> CHAT_CLEARED = new Hook<>("CHAT_CLEARED");
 
   // fired with the block that was there before
   public static final Hook<BiConsumer<BlockPos, BlockState>> BLOCK_BROKEN =

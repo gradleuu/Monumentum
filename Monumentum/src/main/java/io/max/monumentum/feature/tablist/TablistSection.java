@@ -22,7 +22,7 @@ import net.minecraft.text.Text;
 import org.jetbrains.annotations.Nullable;
 
 enum TablistSection {
-  TIMERS("Clocks", 0xFFFFFFFF, false, h -> false, (raw, o) -> raw),
+  TIMERS(null, 0xFFFFFFFF, false, h -> false, (raw, o) -> raw),
   PATREON_SHRINE(
       "Shrines", 0xFFFFAA00, true, h -> h.contains("patreon"), (raw, o) -> shrines(raw)),
   CUSTOM_EFFECTS(
@@ -64,21 +64,21 @@ enum TablistSection {
           "server-as.playmonumenta.com",
           "server-na.playmonumenta.com");
 
-  private final String title;
+  @Nullable private final String title;
   private final int titleColor;
   private final boolean hasPlayerHeads;
   private final Predicate<String> isHeader;
   private final BiFunction<Text, TablistConfig, Text> entry;
 
   /**
-   * @param title the name drawn in the box's title
+   * @param title the name drawn in the box's title; null = no title
    * @param titleColor the title color used when the server does not send one
    * @param hasPlayerHeads whether the rows are players, drawn with their heads
    * @param isHeader whether a cleaned-up header text starts this section
    * @param entry cleans one row of this section; null means the row is hidden
    */
   TablistSection(
-      String title,
+      @Nullable String title,
       int titleColor,
       boolean hasPlayerHeads,
       Predicate<String> isHeader,
@@ -90,6 +90,7 @@ enum TablistSection {
     this.entry = entry;
   }
 
+  @Nullable
   String title() {
     return title;
   }

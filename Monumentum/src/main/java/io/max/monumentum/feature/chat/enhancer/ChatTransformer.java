@@ -3,7 +3,6 @@ package io.max.monumentum.feature.chat.enhancer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.text.MutableText;
@@ -21,22 +20,21 @@ final class ChatTransformer {
 
   private ChatTransformer() {}
 
-  static Text transform(Text root, Predicate<String> continues) {
+  static Text transform(Text root) {
     String flat = root.getString();
     if (!flat.contains(ARROW)) {
       return root;
     }
     Matcher tag = CHANNEL_TAG.matcher(flat);
     if (tag.find()) {
-      String channel = tag.group(1);
-      Style name = styleAt(root, tag.start(1));
-      Text flag =
-          continues.test(channel)
-              ? ChannelFlag.stripe(name)
-              : ChannelFlag.of(channel).text(name);
+      Text channel = Text.literal("#" + tag.group(1)).setStyle(styleAt(root, tag.start(1)));
       Text rest = skip(root, tag.end());
-      boolean arrowTaken = tag.group(2) != null;
-      return Text.empty().append(flag).append(arrowTaken ? rest : replaceFirstArrow(rest));
+      if (tag.group(2) == null) {
+        return Text.empty().append(channel).append(" ").append(replaceFirstArrow(rest));
+      }
+      // no sender, so the arrow comes right after the channel
+      Text separator = Text.literal(SEPARATOR + " ").setStyle(styleAt(root, tag.start(2)));
+      return Text.empty().append(channel).append(separator).append(rest);
     }
     return flat.contains(WHISPER_MARKER) ? replaceFirstArrow(root) : root;
   }
