@@ -20,6 +20,7 @@ import io.max.monumentum.feature.itemoverlays.LootboxItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.PlaceholderCountItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.RarityBackdropItemOverlayFeature;
 import io.max.monumentum.feature.itemoverlays.TreasureTreeItemOverlayFeature;
+import io.max.monumentum.feature.itemoverlays.YellowTesseractSpecializationItemOverlayFeature;
 import io.max.monumentum.feature.vitals.PlayerVitalsFeature;
 import io.max.monumentum.feature.optigui.OptiguiMonumentaFixFeature;
 import io.max.monumentum.feature.predictions.multitool.MultitoolPredictionFeature;
@@ -61,7 +62,8 @@ public final class Features {
           PlayerVitalsFeature::new,
           RarityBackdropItemOverlayFeature::new,
           StrikeChestsHudFeature::new,
-          TreasureTreeItemOverlayFeature::new);
+          TreasureTreeItemOverlayFeature::new,
+          YellowTesseractSpecializationItemOverlayFeature::new);
 
   private Features() {}
 

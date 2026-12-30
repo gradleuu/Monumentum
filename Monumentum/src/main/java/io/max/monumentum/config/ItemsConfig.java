@@ -13,6 +13,7 @@ public final class ItemsConfig extends ConfigSection {
   public boolean injectorCount = true;
   public boolean loomFirmamentCount = true;
   public boolean tesseractAnvilCount = true;
+  public boolean tesseractSpecialization = true;
   public boolean placeholderCount = true;
 
   public MultiloadConfig multiload = new MultiloadConfig();

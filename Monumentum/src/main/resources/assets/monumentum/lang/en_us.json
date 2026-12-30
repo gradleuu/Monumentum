@@ -103,6 +103,8 @@
   "monumentum.config.items.rarityBackdrop.desc": "Colours the slot behind items by their tier.",
   "monumentum.config.items.tesseractAnvilCount": "Tesseract anvil count",
   "monumentum.config.items.tesseractAnvilCount.desc": "Shows how many anvils are stored in a Tesseract of Knowledge.",
+  "monumentum.config.items.tesseractSpecialization": "Tesseract specialization",
+  "monumentum.config.items.tesseractSpecialization.desc": "Shows the first letters of the specialization stored in a yellow Tesseract.",
   "monumentum.config.items.treasureTree": "Treasure score mark",
   "monumentum.config.items.treasureTree.desc": "Draws a golden ✦ on items that increase your treasure score.",
   "monumentum.config.items.zenithAscension": "Zenith ascension level",
