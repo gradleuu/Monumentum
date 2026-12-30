@@ -12,8 +12,8 @@ Monumentum is <b>not</b> affiliated with Team Monumenta - Monumentum is only tes
 
 
 > [!WARNING]
-> Neither Monumentum or [MonumentumAPI↗](https://github.com/gradleuu/Monumentum/packages/3458904) is compatible with the [UMM's↗](https://github.com/Njol/UnofficialMonumentaMod) ability HUD and I believe some of its other functionality too. You can instead use a mod [Potentia↗](https://github.com/gradleuu/Potentia/), which I've made as an alternative for it, with some of my own tweaks and additional functionality [MonumentumAPI↗](https://github.com/gradleuu/Monumentum/packages/3458904).
+> Neither Monumentum nor MonumentumAPI is compatible with the [UMM's↗](https://github.com/Njol/UnofficialMonumentaMod) ability HUD and I believe some of its other functionality too. You can instead use a mod [Potentia↗](https://github.com/gradleuu/Potentia/), which I've made as an alternative for it, with some of my own tweaks and additional functionality.
 
 ## What's MonumentumAPI?
-MonumentumAPI is a small library mod for handling sent by Monumenta packets that I use. For more information read [its documentation](https://gradleuu.github.io/Monumentum/docs/).
+MonumentumAPI is a small library mod for handling, sent by Monumenta, packets and which I use. For more information [read its documentation](https://gradleuu.github.io/Monumentum/docs/).
 
