@@ -11,6 +11,8 @@ import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPickBlockGatherCallback;
 import net.minecraft.block.Block;
@@ -31,6 +33,8 @@ public final class Hooks {
   // fired from install()
   public static final Hook<Runnable> LEFT_GAME = new Hook<>("LEFT_GAME");
   public static final Hook<HudRenderCallback> HUD_RENDER = new Hook<>("HUD_RENDER");
+  public static final Hook<Consumer<WorldRenderContext>> WORLD_RENDER =
+      new Hook<>("WORLD_RENDER");
   public static final Hook<Consumer<Screen>> SCREEN_OPENED = new Hook<>("SCREEN_OPENED");
   public static final Hook<Consumer<Text>> GAME_MESSAGE = new Hook<>("GAME_MESSAGE");
   public static final Hook<Consumer<HitResult>> PICK_PRESSED = new Hook<>("PICK_PRESSED");
@@ -108,6 +112,8 @@ public final class Hooks {
     });
     HudRenderCallback.EVENT.register((context, tickDelta) ->
         HUD_RENDER.fire(listener -> listener.onHudRender(context, tickDelta)));
+    WorldRenderEvents.AFTER_ENTITIES.register(
+        context -> WORLD_RENDER.fire(listener -> listener.accept(context)));
     ScreenEvents.AFTER_INIT.register(
         (client, screen, width, height) -> {
           ChestLoots.screenOpened(screen);

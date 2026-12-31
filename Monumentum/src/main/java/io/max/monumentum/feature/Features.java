@@ -51,6 +51,7 @@ public final class Features {
           CZAscensionSelectorItemOverlayFeature::new,
           EffectsHudFeature::new,
           EnderChestSearchFeature::new,
+          ExcavatorHighlightFeature::new,
           FirmamentAntighostFeature::new,
           FishTierItemOverlayFeature::new,
           HideActionBarFeature::new,

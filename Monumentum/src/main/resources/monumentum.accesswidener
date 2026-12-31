@@ -10,3 +10,5 @@ accessible class net/minecraft/entity/player/ItemCooldownManager$Entry
 accessible field net/minecraft/entity/player/ItemCooldownManager entries Ljava/util/Map;
 accessible field net/minecraft/entity/player/ItemCooldownManager tick I
 accessible field net/minecraft/entity/player/ItemCooldownManager$Entry endTick I
+
+accessible method net/minecraft/client/render/WorldRenderer drawCuboidShapeOutline (Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;Lnet/minecraft/util/shape/VoxelShape;DDDFFFF)V

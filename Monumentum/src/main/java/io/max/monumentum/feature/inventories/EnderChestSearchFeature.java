@@ -15,7 +15,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Formatting;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
@@ -31,7 +32,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class EnderChestSearchFeature extends Feature {
   private static final String TITLE = "Ender Chest";
-  private static final Text VANILLA_TITLE = Text.translatable("container.enderchest");
+  private static final String TITLE_KEY = "container.enderchest";
   private static final Text HINT =
       Text.translatable("gui.recipebook.search_hint").formatted(Formatting.GRAY);
 
@@ -54,7 +55,7 @@ public final class EnderChestSearchFeature extends Feature {
   }
 
   private void attach(Screen opened) {
-    if (!(opened instanceof HandledScreen<?> screen) || !isEnderChest(screen)) {
+    if (!(opened instanceof GenericContainerScreen screen) || !isEnderChest(screen)) {
       return;
     }
     if (screen != openChest) {
@@ -81,11 +82,13 @@ public final class EnderChestSearchFeature extends Feature {
   }
 
   private static boolean isEnderChest(Screen screen) {
-    String title = screen.getTitle().getString();
-    return title.equals(TITLE) || title.equals(VANILLA_TITLE.getString());
+    Text title = screen.getTitle();
+    return title.getContent() instanceof TranslatableTextContent translatable
+        ? translatable.getKey().equals(TITLE_KEY)
+        : title.getString().strip().equals(TITLE);
   }
 
-  private TextFieldWidget createBox(HandledScreen<?> screen) {
+  private TextFieldWidget createBox(GenericContainerScreen screen) {
     TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
     int right = screen.backgroundWidth - PADDING;
     int afterTitle = 2 * PADDING + textRenderer.getWidth(screen.getTitle());
@@ -125,7 +128,7 @@ public final class EnderChestSearchFeature extends Feature {
     return true;
   }
 
-  private void dimMisses(DrawContext context, HandledScreen<?> screen) {
+  private void dimMisses(DrawContext context, GenericContainerScreen screen) {
     if (query.isEmpty()) {
       return;
     }

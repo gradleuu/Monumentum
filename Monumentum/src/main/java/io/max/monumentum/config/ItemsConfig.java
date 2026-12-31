@@ -19,6 +19,7 @@ public final class ItemsConfig extends ConfigSection {
   public boolean placeholderCount = true;
   public boolean itemCooldown = true;
 
+  public ExcavatorConfig excavator = new ExcavatorConfig();
   public MultiloadConfig multiload = new MultiloadConfig();
   public MultitoolConfig multitool = new MultitoolConfig();
 }
