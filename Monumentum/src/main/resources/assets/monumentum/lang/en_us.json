@@ -56,6 +56,8 @@
   "monumentum.config.enum.MultitoolTrigger.SWAP_HANDS": "Swap hands (F)",
   "monumentum.config.inventories": "Inventories",
   "monumentum.config.inventories.desc": "Features for your inventory and containers.",
+  "monumentum.config.inventories.enderChestSearch": "Ender chest search",
+  "monumentum.config.inventories.enderChestSearch.desc": "Adds a search box to your ender chest that dims everything else. Also finds items inside shulkers.",
   "monumentum.config.inventories.inventoryButtons": "Inventory buttons",
   "monumentum.config.inventories.inventoryButtons.buttonHeight": "Button height",
   "monumentum.config.inventories.inventoryButtons.buttonHeight.desc": "Height of each button.",
