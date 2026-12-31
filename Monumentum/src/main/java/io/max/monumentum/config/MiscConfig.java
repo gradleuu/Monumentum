@@ -8,6 +8,7 @@ public final class MiscConfig extends ConfigSection {
   public VanillaConfig vanilla = new VanillaConfig();
 
   public boolean firmamentAntighost = true;
+  public boolean hideSpawnerEntities = false;
   public boolean infinitePotion = true;
   public boolean optiguiFix = true;
   public boolean teamRemovalFix = true;

@@ -53,6 +53,7 @@ public final class Features {
           FishTierItemOverlayFeature::new,
           HideActionBarFeature::new,
           HideHeldItemTooltipFeature::new,
+          HideSpawnerEntitiesFeature::new,
           InfinitePotionFeature::new,
           InjectorsShulkerItemOverlayFeature::new,
           InventoryButtonsFeature::new,

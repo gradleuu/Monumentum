@@ -63,6 +63,8 @@ public final class Hooks {
   public static final Hook<BooleanSupplier> HIDE_ACTION_BAR = new Hook<>("HIDE_ACTION_BAR");
   public static final Hook<BooleanSupplier> HIDE_HELD_ITEM_TOOLTIP =
       new Hook<>("HIDE_HELD_ITEM_TOOLTIP");
+  public static final Hook<BooleanSupplier> HIDE_SPAWNER_ENTITIES =
+      new Hook<>("HIDE_SPAWNER_ENTITIES");
   public static final Hook<BiPredicate<Team, Team>> SKIP_TEAM_REMOVAL =
       new Hook<>("SKIP_TEAM_REMOVAL");
 
