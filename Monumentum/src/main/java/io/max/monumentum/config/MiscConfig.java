@@ -10,6 +10,7 @@ public final class MiscConfig extends ConfigSection {
   public boolean firmamentAntighost = true;
   public boolean infinitePotion = true;
   public boolean optiguiFix = true;
+  public boolean teamRemovalFix = true;
 
   public static final class CrimsonContract extends ConfigSection {
     public boolean enabled = true;

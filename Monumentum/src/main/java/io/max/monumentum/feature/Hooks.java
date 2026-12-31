@@ -2,6 +2,7 @@ package io.max.monumentum.feature;
 
 import io.max.monumentum.api.client.event.WorldEnterCallback;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -19,6 +20,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.scoreboard.Team;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
@@ -61,6 +63,8 @@ public final class Hooks {
   public static final Hook<BooleanSupplier> HIDE_ACTION_BAR = new Hook<>("HIDE_ACTION_BAR");
   public static final Hook<BooleanSupplier> HIDE_HELD_ITEM_TOOLTIP =
       new Hook<>("HIDE_HELD_ITEM_TOOLTIP");
+  public static final Hook<BiPredicate<Team, Team>> SKIP_TEAM_REMOVAL =
+      new Hook<>("SKIP_TEAM_REMOVAL");
 
   // listeners return true when they drew the tablist, so that vanilla doesn't
   public static final Hook<TablistRenderer> TABLIST_RENDER = new Hook<>("TABLIST_RENDER");

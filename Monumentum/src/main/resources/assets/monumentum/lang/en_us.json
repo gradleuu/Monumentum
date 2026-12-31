@@ -146,6 +146,8 @@
   "monumentum.config.misc.infinitePotion.desc": "Stops your last Infinity potion from disappearing for a moment after you throw it.",
   "monumentum.config.misc.optiguiFix": "OptiGUI container fix",
   "monumentum.config.misc.optiguiFix.desc": "Makes OptiGUI textures work on shulkers and ender chests opened from your inventory.",
+  "monumentum.config.misc.teamRemovalFix": "MC-270728 fix",
+  "monumentum.config.misc.teamRemovalFix.desc": "Stops the \"Cannot remove from team\" error when the server removes a player from a team they aren't in.",
   "monumentum.config.misc.vanilla": "Vanilla",
   "monumentum.config.misc.vanilla.desc": "Changes to vanilla features of the game.",
   "monumentum.config.misc.vanilla.hideActionBar": "Hide action bar",

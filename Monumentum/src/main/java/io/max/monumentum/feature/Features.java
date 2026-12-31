@@ -70,6 +70,7 @@ public final class Features {
           QuiverCountItemOverlayFeature::new,
           RarityBackdropItemOverlayFeature::new,
           RightClickPreventionFeature::new,
+          TeamRemovalFixFeature::new,
           TreasureTreeItemOverlayFeature::new,
           YellowTesseractSpecializationItemOverlayFeature::new);
 
