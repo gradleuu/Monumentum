@@ -6,8 +6,9 @@ package io.max.monumentum.api.shard;
  *     snapshot is made. Read all the values from the same snapshot so they match each other.
  *     <p>There are two different kinds of "place" here:
  *     <ul>
- *       <li>The <b>shard</b> is the server the player is on, like {@code ring-4}. {@link #shard()}
- *           gives information about it and {@link #shardId()} gives its name and number.
+ *       <li>The <b>shard</b> is the server the player is on, like {@code ring-4} or {@code
+ *           ring-eu-11}. {@link #shard()} gives information about it and {@link #shardId()} gives
+ *           its name, region and number.
  *       <li>The <b>content</b> is a special place inside a shard, like a strike. The player can
  *           enter and leave it without changing shard. {@link #content()} gives information about
  *           it. It is {@link Shard#UNKNOWN} when the player is not in any known special place.
@@ -24,7 +25,7 @@ package io.max.monumentum.api.shard;
  *     UNKNOWN} value instead. When the player is in no world at all (for example, in between two
  *     shards), everything is {@code UNKNOWN}.
  * @param shard information about the shard the player is on, or {@link Shard#UNKNOWN}
- * @param shardId the shard name and shard number, or {@link ShardId#UNKNOWN}
+ * @param shardId the shard name, region and number, or {@link ShardId#UNKNOWN}
  * @param world the world name and world number, or {@link WorldId#UNKNOWN}
  * @param content information about the special place the player is in, or {@link Shard#UNKNOWN}
  */

@@ -76,7 +76,8 @@ ShardContext context = MonumentumApi.shards().context();
 
 context.shard().displayName();   // "Architect's Ring"
 context.shardId().name();        // "ring"
-context.shardId().instance();    // 2 for ring-2, -1 if there is no number
+context.shardId().region();      // "eu" for ring-eu-11, "" if there is no region
+context.shardId().instance();    // 2 for ring-2, 11 for ring-eu-11, -1 if there is no number
 context.content();               // the strike the player is in, for example
 ```
 
@@ -84,7 +85,7 @@ A `ShardContext` has four parts:
 
 | Part | Meaning |
 |---|---|
-| `shardId()` | Name and number of the server the player is on, like `ring-2` |
+| `shardId()` | Name, region and number of the server the player is on, like `ring-2` or `ring-eu-11` |
 | `shard()` | Details of that shard from the shard list, or `Shard.UNKNOWN` |
 | `world()` | Name and number of the world the player is in |
 | `content()` | The entry in the shard list that has the world's name, for example a strike. `Shard.UNKNOWN` if there is none |
@@ -94,9 +95,9 @@ A `ShardContext` has four parts:
 > [!IMPORTANT]
 > The world can change without the shard changing, for example when the player enters a strike. Take all parts from one `ShardContext` so that they match each other.
 >
-> Not every shard has a number, so check `hasInstance()` before you use `instance()`.
+> Not every shard has a region or a number, so check `hasRegion()` and `hasInstance()` before you use `region()` and `instance()`.
 
-You can also look up any shard by name, without its number:
+You can also look up any shard by name, without its region and number:
 
 ```java
 Shard ring = MonumentumApi.shards().byId("ring");
@@ -200,7 +201,7 @@ status.silenceFraction();        // 1 to 0, for drawing
 StrikeChests chests = MonumentumApi.strikes().chests();
 if (chests.isKnown()) {
     chests.limit();              // maximum chests in this place
-    chests.count();              // opened so far, empty if the server didn't say
+    chests.count();              // opened so far, empty if the server hasn't said
 }
 ```
 
