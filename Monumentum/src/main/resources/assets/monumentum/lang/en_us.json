@@ -125,7 +125,7 @@
   "monumentum.config.items.quiverCount": "Quiver count",
   "monumentum.config.items.quiverCount.desc": "Shows how many arrows are left in a quiver.",
   "monumentum.config.items.rarityBackdrop": "Rarity backdrop",
-  "monumentum.config.items.rarityBackdrop.desc": "Colours the slot behind items by their tier.",
+  "monumentum.config.items.rarityBackdrop.desc": "Colours the slot behind items by their tier, and behind Depths and Zenith abilities by their rarity.",
   "monumentum.config.items.tesseractAnvilCount": "Tesseract anvil count",
   "monumentum.config.items.tesseractAnvilCount.desc": "Shows how many anvils are stored in a Tesseract of Knowledge.",
   "monumentum.config.items.tesseractSpecialization": "Tesseract specialization",
