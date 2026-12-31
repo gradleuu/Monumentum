@@ -26,16 +26,16 @@ repositories {
 }
 
 dependencies {
-    modImplementation 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.0.2'
+    modImplementation 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.1.0'
 }
 ```
 
-[GitHub Packages↗](https://github.com/gradleuu/Monumentum/packages/3458904) has it too, as `io.max:monumentumapi:3.0.2`.
+[GitHub Packages↗](https://github.com/gradleuu/Monumentum/packages/3458904) has it too, as `io.max:monumentumapi:3.1.0`.
 
 Players need MonumentumApi installed as well. To ship it inside your mod instead, add this next to `modImplementation`:
 
 ```groovy
-include 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.0.2'
+include 'com.github.gradleuu.Monumentum:MonumentumApi:api-v3.1.0'
 ```
 
 ## Basics
