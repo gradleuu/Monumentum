@@ -5,7 +5,6 @@ import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.Shard;
 import io.max.monumentum.api.shard.ShardContext;
 import io.max.monumentum.api.shard.ShardType;
-import io.max.monumentum.api.strike.StrikeChests;
 import io.max.monumentum.feature.Hooks;
 import io.max.monumentum.feature.HudFeature;
 import io.max.monumentum.feature.content.ContentRun.Place;
@@ -64,7 +63,7 @@ public final class ContentTrackerFeature extends HudFeature {
     for (Counter counter : run.counters()) {
       lines.add(counter.line(run.values()));
     }
-    lines.replaceAll(line -> Text.literal(" ").append(line));
+    lines.replaceAll(line -> Text.literal("").append(line));
     if (!lines.isEmpty()) {
       lines.add(0, TablistMosaic.shardEmoji(content).append(white(" " + content.displayName())));
     }
@@ -86,9 +85,7 @@ public final class ContentTrackerFeature extends HudFeature {
     if (lastRun == null || !lastRun.place().equals(here)) {
       lastRun = new ContentRun(here);
     }
-    if (remnants.current() != null) {
-      lastRun.serverChests(MonumentumApi.strikes().chests());
-    }
+    lastRun.serverChests(MonumentumApi.strikes().chests());
     return lastRun;
   }
 
@@ -110,16 +107,11 @@ public final class ContentTrackerFeature extends HudFeature {
   private @Nullable Text chestLine(Shard content, ContentRun run) {
     OptionalInt looted = OptionalInt.of(run.chests());
     OptionalInt max = run.maxChests().isPresent() ? run.maxChests() : content.maxChests();
-    if (content.type() == ShardType.STRIKE) {
-      StrikeChests strike = MonumentumApi.strikes().chests();
-      if (strike.isKnown()) {
-        max = OptionalInt.of(strike.limit());
-      } else if (!run.isCountedByServer()) {
+    if (content.type() == ShardType.STRIKE && !run.isCountedByServer()) {
+      if (run.maxChests().isEmpty()) {
         return null;
       }
-      if (strike.count().isPresent() || !run.isCountedByServer()) {
-        looted = strike.count();
-      }
+      looted = OptionalInt.empty();
     }
     if (max.isEmpty()) {
       return remnants.current() == null

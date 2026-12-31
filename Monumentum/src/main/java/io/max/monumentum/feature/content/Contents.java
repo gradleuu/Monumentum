@@ -18,9 +18,8 @@ final class Contents {
   static {
     content(
         "white",
-        yesOrNo("cave_of_winds").yesOn(text("The Cave of Winds has been opened!")),
-        upTo(2, "hawk_statues").icon(Glyph.TOTEM)
-            .addOn(regex("The (?:first|second) Hawk Statue has been activated!")));
+        upTo(3, "levers").addOn(regex("Lever \\d has been activated\\.")),
+        yesOrNo("fan").yesOn(text("The giant fan has been activated!")));
     content(
         "orange",
         upTo(2, "door_keys").icon(Glyph.DOOR).addOn(regex("Door Key #\\d has been activated!")));
@@ -71,9 +70,7 @@ final class Contents {
             .readFrom(regex("S\\.O\\.U\\.L\\. Collected\\s*:\\s*(\\d+)/")));
     content(
         "ruin",
-        upTo(450, "mobs")
-            .icon(Glyph.SKULL)
-            .readFrom(regex("Masked Killed\\s*:\\s*(\\d+)/")));
+        upTo(450, "mobs").icon(Glyph.SKULL).readFrom(regex("Masked Killed\\s*:\\s*(\\d+)/")));
 
     Pattern roundStarts = regex("Starting round (\\d+)");
     content(

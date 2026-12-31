@@ -67,14 +67,13 @@ final class ContentRun {
   }
 
   void serverChests(StrikeChests chests) {
-    if (chests.equals(lastFromServer)) {
-      return;
-    }
-    lastFromServer = chests;
-    if (chests.limit() > 0) {
+    if (chests.limit() != lastFromServer.limit() && chests.limit() > 0) {
       setMaxChests(chests.limit());
     }
-    chests.count().ifPresent(this::setChestsFromServer);
+    if (!chests.count().equals(lastFromServer.count())) {
+      chests.count().ifPresent(this::setChestsFromServer);
+    }
+    lastFromServer = chests;
   }
 
   void chestLooted(BlockPos pos, BlockState chest) {
