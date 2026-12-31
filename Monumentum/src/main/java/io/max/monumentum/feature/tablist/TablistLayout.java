@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import io.max.monumentum.Monumentum;
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.ShardContext;
-import io.max.monumentum.api.shard.ShardId;
 import io.max.monumentum.config.TablistConfig;
 import io.max.monumentum.util.Kaleidoscope;
 import io.max.monumentum.util.Sprites;
@@ -23,6 +22,7 @@ import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.Sprite;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 import net.minecraft.util.Formatting;
@@ -380,13 +380,8 @@ final class TablistLayout {
 
     private static Text shardTitle(int count) {
       ShardContext context = MonumentumApi.shards().context();
-      ShardId id = context.shardId();
-      String instance = "(" + (id.hasInstance() ? id.instance() : 1) + ")";
-      return TablistMosaic.shardEmoji(context.shard())
-          .append(
-              Text.literal(" " + context.shard().displayName() + " ")
-                  .append(Text.literal(instance).formatted(Formatting.DARK_GRAY))
-                  .append(" • " + count));
+      return TablistMosaic.shardTag(context.shard(), context.shardId(), Style.EMPTY)
+          .append(" " + context.shard().displayName() + " • " + count);
     }
 
     private static int titleColor(

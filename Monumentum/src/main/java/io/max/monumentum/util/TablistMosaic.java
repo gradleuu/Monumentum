@@ -5,6 +5,7 @@ import static io.max.monumentum.util.Splicer.runs;
 
 import io.max.monumentum.api.MonumentumApi;
 import io.max.monumentum.api.shard.Shard;
+import io.max.monumentum.api.shard.ShardId;
 import io.max.monumentum.util.Splicer.Run;
 import io.max.monumentum.util.font.Glyph;
 import java.util.regex.Matcher;
@@ -17,9 +18,11 @@ import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
 
 public final class TablistMosaic {
-  public static final Pattern SHARD_TAG = Pattern.compile("<([a-z0-9]+)(?:-(\\d+))?>");
+  public static final Pattern SHARD_TAG =
+      Pattern.compile("<([a-z0-9]+(?:-[a-z]{2,3})?(?:-\\d+)?)>");
   private static final Pattern GUILD_TAG = Pattern.compile("\\[(\\w+)]");
   private static final Pattern LEGACY_CODE = Pattern.compile("§.");
+  private static final String SMALL_CAPS = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡxʏᴢ";
 
   private TablistMosaic() {}
 
@@ -31,23 +34,43 @@ public final class TablistMosaic {
       int last = 0;
       while (m.find()) {
         appendPiece(out, text.substring(last, m.start()), run.own());
-        String number = m.group(2) == null ? "1" : m.group(2);
-        Shard shard = emojis ? MonumentumApi.shards().byId(m.group(1)) : Shard.UNKNOWN;
-        if (shard.isUnknown()) {
-          out.append(
-              Text.literal(m.group(1) + "-" + number).withColor(Kaleidoscope.GREY.rgb()));
-        } else {
-          out.append(shardEmoji(shard));
-          out.append(
-              Text.literal(" (" + number + ")")
-                  .setStyle(run.own())
-                  .formatted(Formatting.DARK_GRAY));
-        }
+        ShardId id = ShardId.parse(m.group(1));
+        Shard shard = emojis ? MonumentumApi.shards().byId(id.name()) : Shard.UNKNOWN;
+        out.append(shardTag(shard, id, run.own()));
         last = m.end();
       }
       appendPiece(out, text.substring(last), run.own());
     }
     return out;
+  }
+
+  public static MutableText shardTag(Shard shard, ShardId id, Style style) {
+    Style bright = style.withColor(Kaleidoscope.LIGHT_GREY.rgb());
+    if (shard.isUnknown()) {
+      String region = id.hasRegion() ? "-" + id.region() : "";
+      String instance = id.hasInstance() ? "-" + id.instance() : "";
+      return Text.literal(id.name() + region + instance).setStyle(bright);
+    }
+    MutableText tag = Text.empty().append(shardEmoji(shard));
+    if (id.hasInstance()) {
+      tag.append(Glyph.thinSpace())
+          .append(Text.literal(String.valueOf(id.instance())).setStyle(bright));
+    }
+    if (id.hasRegion()) {
+      tag.append(Glyph.thinSpace())
+          .append(
+              Text.literal(smallCaps(id.region()))
+                  .setStyle(style.withColor(Kaleidoscope.GREY.rgb())));
+    }
+    return tag;
+  }
+
+  private static String smallCaps(String text) {
+    StringBuilder out = new StringBuilder(text.length());
+    for (char c : text.toCharArray()) {
+      out.append(c >= 'a' && c <= 'z' ? SMALL_CAPS.charAt(c - 'a') : c);
+    }
+    return out.toString();
   }
 
   public static MutableText shardEmoji(Shard shard) {

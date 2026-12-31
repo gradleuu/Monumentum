@@ -143,7 +143,7 @@ enum TablistSection {
     ShardId current = MonumentumApi.shards().context().shardId();
     Matcher m = TablistMosaic.SHARD_TAG.matcher(node.getString());
     while (m.find()) {
-      if (isShard(m, current)) {
+      if (isShard(ShardId.parse(m.group(1)), current)) {
         return cut(node, m.start(), m.end());
       }
     }
@@ -159,10 +159,14 @@ enum TablistSection {
     return m.find() ? cut(processed, m.start(), m.end()) : processed;
   }
 
-  private static boolean isShard(Matcher m, ShardId current) {
-    String instance = m.group(2) == null ? "1" : m.group(2);
-    String here = current.hasInstance() ? String.valueOf(current.instance()) : "1";
-    return m.group(1).equals(current.name()) && instance.equals(here);
+  private static boolean isShard(ShardId id, ShardId current) {
+    return id.name().equals(current.name())
+        && id.region().equals(current.region())
+        && instanceOrFirst(id) == instanceOrFirst(current);
+  }
+
+  private static int instanceOrFirst(ShardId id) {
+    return id.hasInstance() ? id.instance() : 1;
   }
 
   @Nullable

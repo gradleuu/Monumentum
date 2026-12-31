@@ -69,11 +69,16 @@ public enum Glyph {
   GLYPH_EC30('\uEC30');
 
   private static final Identifier FONT_ID = new Identifier(Monumentum.MOD_ID, "custom");
+  private static final String THIN_SPACE = " \u200D\u200D";
   private final char character;
   @Nullable private final TextColor defaultColor;
 
   public static Identifier customFont() {
     return FONT_ID;
+  }
+
+  public static MutableText thinSpace() {
+    return Text.literal(THIN_SPACE).setStyle(Style.EMPTY.withFont(FONT_ID));
   }
 
   Glyph(char character) {

@@ -17,7 +17,7 @@ import net.minecraft.text.Text;
 final class BossTimers {
   private static final Pattern BOSS =
       Pattern.compile(
-          "(?<name>.+?)(?: <?(?<shard>(?:valley|isles|ring)(?:-\\d+)?)>?)?"
+          "(?<name>.+?)(?: <?(?<shard>(?:valley|isles|ring)(?:-[a-z]{2,3})?(?:-\\d+)?)>?)?"
               + " (?<status>in[- ]progress|\\d+[dhms](?: \\d+[dhms])*)",
           Pattern.CASE_INSENSITIVE);
   private static final Pattern MAINTENANCE =
