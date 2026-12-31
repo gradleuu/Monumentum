@@ -79,7 +79,9 @@ public abstract class ItemOverlayFeature extends Feature {
   /** Draws over the item, with 0, 0 being its top left corner. */
   protected void render(DrawContext context, ItemStack stack, Anacosmia item) {
     Label label = labelOf(item);
-    if (label != null) {
+    if (label != null
+        && (label.y() != VANILLA_TEXT_Y
+            || !Hooks.HIDE_COUNT.any(listener -> listener.test(stack)))) {
       ItemOverlays.drawLabel(context, label);
     }
   }

@@ -17,6 +17,7 @@ public final class ItemsConfig extends ConfigSection {
   public boolean tesseractAnvilCount = true;
   public boolean tesseractSpecialization = true;
   public boolean placeholderCount = true;
+  public boolean itemCooldown = true;
 
   public MultiloadConfig multiload = new MultiloadConfig();
   public MultitoolConfig multitool = new MultitoolConfig();

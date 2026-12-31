@@ -1,5 +1,6 @@
 package io.max.monumentum.client.mixin;
 
+import io.max.monumentum.feature.Hooks;
 import io.max.monumentum.feature.ItemOverlays;
 import io.max.monumentum.feature.OverlayLayer;
 import net.minecraft.client.font.TextRenderer;
@@ -59,5 +60,20 @@ public abstract class DrawContextMixin {
       int y,
       String ignored) {
     return ItemOverlays.replacesCount(stack) ? "" : countOverride;
+  }
+
+  @Inject(
+      method =
+          "drawItemInSlot(Lnet/minecraft/client/font/TextRenderer;Lnet/minecraft/item/ItemStack;IILjava/lang/String;)V",
+      at = @At("TAIL"))
+  private void monumentum$slotItemDrawn(
+      TextRenderer textRenderer,
+      ItemStack stack,
+      int x,
+      int y,
+      String countOverride,
+      CallbackInfo ci) {
+    Hooks.SLOT_ITEM_DRAWN.fire(
+        listener -> listener.onDrawn((DrawContext) (Object) this, stack, x, y));
   }
 }

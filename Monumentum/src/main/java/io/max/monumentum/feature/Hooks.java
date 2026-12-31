@@ -41,6 +41,7 @@ public final class Hooks {
   public static final Hook<Consumer<Text>> ACTION_BAR = new Hook<>("ACTION_BAR");
   public static final Hook<BiConsumer<Text, Text>> TITLE_SHOWN = new Hook<>("TITLE_SHOWN");
   public static final Hook<SlotClickListener> SLOT_CLICKED = new Hook<>("SLOT_CLICKED");
+  public static final Hook<SlotItemListener> SLOT_ITEM_DRAWN = new Hook<>("SLOT_ITEM_DRAWN");
 
   // fired with the block that was there before
   public static final Hook<BiConsumer<BlockPos, BlockState>> BLOCK_BROKEN =
@@ -60,6 +61,7 @@ public final class Hooks {
   public static final Hook<Predicate<ClientPlayerEntity>> KEEP_ON_DROP = new Hook<>("KEEP_ON_DROP");
   public static final Hook<Predicate<ItemStack>> KEEP_THROWN = new Hook<>("KEEP_THROWN");
   public static final Hook<Predicate<ItemStack>> CROSSBOW_CHARGED = new Hook<>("CROSSBOW_CHARGED");
+  public static final Hook<Predicate<ItemStack>> HIDE_COUNT = new Hook<>("HIDE_COUNT");
   public static final Hook<BooleanSupplier> HIDE_ACTION_BAR = new Hook<>("HIDE_ACTION_BAR");
   public static final Hook<BooleanSupplier> HIDE_HELD_ITEM_TOOLTIP =
       new Hook<>("HIDE_HELD_ITEM_TOOLTIP");
@@ -76,6 +78,11 @@ public final class Hooks {
   @FunctionalInterface
   public interface SlotClickListener {
     void onClick(ScreenHandler handler, int slotId, int button, SlotActionType action);
+  }
+
+  @FunctionalInterface
+  public interface SlotItemListener {
+    void onDrawn(DrawContext context, ItemStack stack, int x, int y);
   }
 
   @FunctionalInterface

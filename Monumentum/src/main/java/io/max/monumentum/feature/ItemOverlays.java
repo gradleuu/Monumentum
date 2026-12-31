@@ -51,6 +51,9 @@ public final class ItemOverlays {
   }
 
   public static boolean replacesCount(ItemStack stack) {
+    if (Hooks.HIDE_COUNT.any(listener -> listener.test(stack))) {
+      return true;
+    }
     Label replacement =
         first(
             stack,

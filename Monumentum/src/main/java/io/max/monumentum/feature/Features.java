@@ -59,6 +59,7 @@ public final class Features {
           InfinitePotionFeature::new,
           InjectorsShulkerItemOverlayFeature::new,
           InventoryButtonsFeature::new,
+          ItemCooldownFeature::new,
           LimeTesseractAnvilCountItemOverlayFeature::new,
           LoomFirmamentCountItemOverlayFeature::new,
           LootboxItemOverlayFeature::new,

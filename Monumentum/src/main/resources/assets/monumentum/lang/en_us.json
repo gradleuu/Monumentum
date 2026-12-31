@@ -98,6 +98,8 @@
   "monumentum.config.items.fishTier.desc": "Draws a star on fish for each level of their quality.",
   "monumentum.config.items.injectorCount": "Injector count",
   "monumentum.config.items.injectorCount.desc": "Shows how many filled slots are inside Injectors and Syringes.",
+  "monumentum.config.items.itemCooldown": "Item cooldowns",
+  "monumentum.config.items.itemCooldown.desc": "Shows the time left on items that are on cooldown, in ticks (τ) during the last second.",
   "monumentum.config.items.loomFirmamentCount": "Building blocks left",
   "monumentum.config.items.loomFirmamentCount.desc": "Shows how many blocks are left inside a Worldshaper's Loom, Firmament and Doorway from Eternity.",
   "monumentum.config.items.lootbox": "Lootbox contents",
